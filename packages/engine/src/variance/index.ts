@@ -349,9 +349,12 @@ export function varianceReport(factory: Factory, period: ActualPeriod): Variance
     const material = materialById(factory, am.materialId);
     const bomLine = prod.bom.find((b) => b.materialId === am.materialId);
     if (!bomLine) throw new Error(`${material.name} is not on the bill of materials for ${prod.name}.`);
+    // The standard allowed is the gross quantity: expected scrap is part of the
+    // standard, so losing exactly the expected amount is not a variance.
+    const perUnit = bomLine.standardQty / (1 - (bomLine.scrapRate ?? 0));
     return materialVariances({
       subject: material.name,
-      standardQty: bomLine.standardQty * output,
+      standardQty: perUnit * output,
       standardRate: material.standardRate,
       actualQty: am.actualQty,
       actualRate: am.actualRate,

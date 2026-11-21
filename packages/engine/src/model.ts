@@ -18,12 +18,28 @@ export interface Material {
   readonly standardRate: number;
 }
 
-/** One line of a product's bill of materials. */
+/**
+ * One line of a product's bill of materials.
+ *
+ * A line is either a purchased material or a sub-assembly this plant makes
+ * itself. Sub-assemblies are what make a real bill of materials a tree rather
+ * than a list: a bench has a frame, the frame has legs, the legs have teak.
+ * The standard cost engine explodes the whole tree and rolls the cost back up.
+ */
 export interface BomLine {
   readonly id: string;
-  readonly materialId: string;
-  /** Standard quantity required per finished unit. */
+  /** A bought-in material. Exactly one of this or `componentProductId` is set. */
+  readonly materialId?: string;
+  /** A sub-assembly produced in-house, named by its own product id. */
+  readonly componentProductId?: string;
+  /** Net standard quantity required per finished unit, before scrap. */
   readonly standardQty: number;
+  /**
+   * Expected process loss on this line, as a fraction: 0.05 means 5% of what
+   * is issued is scrapped. The gross requirement is qty / (1 - scrapRate),
+   * because the loss falls on the quantity issued, not on the quantity used.
+   */
+  readonly scrapRate?: number;
 }
 
 /* ------------------------------------------------------------- shop structure */

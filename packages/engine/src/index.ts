@@ -23,4 +23,6 @@ export * from './standard-cost/index.js';
 export * from './cost-sheet/index.js';
 export * from './marginal/index.js';
 export * from './variance/index.js';
+export * from './validate.js';
+export * from './plant.js';
 export * from './chain.js';

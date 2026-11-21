@@ -125,6 +125,7 @@ pre,
   flex: 1 1 2rem;
   min-width: 1.5rem;
   height: 1px;
+  align-self: center;
   background: linear-gradient(90deg, var(--line-strong), transparent);
 }
 

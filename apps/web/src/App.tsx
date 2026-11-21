@@ -3,14 +3,23 @@
  *
  * `/` is the landing page -- the story, told once, for someone who has never
  * seen a cost sheet. `/app` is the console, where the work happens. They share
- * tokens and type but not layout, the same split Synapse uses.
+ * tokens and type but not layout.
  */
 
 import type { ReactElement } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Shell } from './console/Shell';
+import { CostFlow } from './console/CostFlow';
+import { ProductMaster } from './console/ProductMaster';
+import { Overheads } from './console/Overheads';
+import { CostSheet } from './console/CostSheet';
+import { BreakEven } from './console/BreakEven';
+import { Variances } from './console/Variances';
+import { Scenarios } from './console/Scenarios';
+import { Foreman } from './console/Foreman';
 import { Proof } from './console/Proof';
-import { Placeholder } from './console/Placeholder';
+import { Landing } from './landing/Landing';
+import './console/screens.css';
 
 export function App(): ReactElement {
   return (
@@ -19,19 +28,19 @@ export function App(): ReactElement {
     <HashRouter>
       <div className="grain" aria-hidden="true" />
       <Routes>
-        <Route path="/" element={<Navigate to="/app/proof" replace />} />
+        <Route path="/" element={<Landing />} />
         <Route path="/app" element={<Shell />}>
-          <Route index element={<Placeholder title="Cost flow" ordinal="01" />} />
-          <Route path="product" element={<Placeholder title="Product master" ordinal="02" />} />
-          <Route path="overheads" element={<Placeholder title="Overheads" ordinal="03" />} />
-          <Route path="cost-sheet" element={<Placeholder title="Cost sheet" ordinal="04" />} />
-          <Route path="break-even" element={<Placeholder title="Break-even" ordinal="05" />} />
-          <Route path="variances" element={<Placeholder title="Variances" ordinal="06" />} />
-          <Route path="scenarios" element={<Placeholder title="Scenarios" ordinal="07" />} />
-          <Route path="foreman" element={<Placeholder title="Foreman" ordinal="08" />} />
+          <Route index element={<CostFlow />} />
+          <Route path="product" element={<ProductMaster />} />
+          <Route path="overheads" element={<Overheads />} />
+          <Route path="cost-sheet" element={<CostSheet />} />
+          <Route path="break-even" element={<BreakEven />} />
+          <Route path="variances" element={<Variances />} />
+          <Route path="scenarios" element={<Scenarios />} />
+          <Route path="foreman" element={<Foreman />} />
           <Route path="proof" element={<Proof />} />
         </Route>
-        <Route path="*" element={<Navigate to="/app/proof" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
   );

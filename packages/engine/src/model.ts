@@ -180,6 +180,8 @@ export interface Factory {
     readonly officeOverhead?: number;
     readonly sellingOverhead?: number;
     readonly distributionOverhead?: number;
+    /** The profit the period is aiming at, for the target-volume calculation. */
+    readonly targetProfit?: number;
   };
   readonly stocks?: StockAdjustments;
   readonly actuals?: readonly ActualPeriod[];

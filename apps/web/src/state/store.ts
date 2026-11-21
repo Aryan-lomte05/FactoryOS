@@ -1,0 +1,234 @@
+/**
+ * Application state.
+ *
+ * The engine is pure, so the store's only job is to hold factories, hand them
+ * to the engine, and remember them between sessions. Everything derived --
+ * standard costs, rates, break-even, variances -- is recomputed from the
+ * factory on every render rather than stored, because a cached figure is a
+ * figure that can disagree with its own inputs.
+ *
+ * Persistence is localStorage, deliberately: the demo runs from a laptop in a
+ * room with no network, and a saved factory must survive a refresh without a
+ * server being involved. Every read and write is guarded, because storage can
+ * be unavailable (private window, blocked site data) and the app must still work.
+ */
+
+import { create } from 'zustand';
+import type { Factory, PlanLine } from '@factoryos/engine';
+import { validateFactory } from '@factoryos/engine';
+import { benchFactory, clothFactory, abxFactory, reciprocalFactory } from '@factoryos/proof';
+import { emptyFactory } from './templates';
+
+const STORAGE_KEY = 'factoryos.workspace.v1';
+
+export interface Workspace {
+  readonly factories: Record<string, Factory>;
+  readonly activeFactoryId: string;
+  readonly activeProductId: string | null;
+  readonly plans: Record<string, PlanLine[]>;
+}
+
+interface Actions {
+  readonly setActiveFactory: (id: string) => void;
+  readonly setActiveProduct: (id: string | null) => void;
+  /** Replace the active factory with a modified copy. The only way to edit. */
+  readonly updateFactory: (fn: (f: Factory) => Factory) => void;
+  readonly replaceFactory: (f: Factory) => void;
+  readonly addFactory: (f: Factory) => void;
+  readonly removeFactory: (id: string) => void;
+  readonly duplicateFactory: (id: string, name: string) => string;
+  readonly setPlan: (factoryId: string, plan: PlanLine[]) => void;
+  readonly resetToSamples: () => void;
+}
+
+export type Store = Workspace & Actions;
+
+/* ------------------------------------------------------------- the samples */
+
+/** The factories the app ships with: Sir's problems, plus a blank one. */
+export const SAMPLE_FACTORIES: readonly Factory[] = [
+  benchFactory,
+  clothFactory,
+  abxFactory,
+  reciprocalFactory,
+  emptyFactory(),
+];
+
+function defaultWorkspace(): Workspace {
+  const factories: Record<string, Factory> = {};
+  for (const f of SAMPLE_FACTORIES) factories[f.id] = f;
+  return {
+    factories,
+    activeFactoryId: benchFactory.id,
+    activeProductId: benchFactory.products[0]?.id ?? null,
+    plans: {
+      [benchFactory.id]: [{ productId: 'PRD-BENCH', units: 500 }],
+    },
+  };
+}
+
+/* ------------------------------------------------------------- persistence */
+
+function load(): Workspace {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultWorkspace();
+    const parsed = JSON.parse(raw) as Partial<Workspace>;
+    if (!parsed.factories || typeof parsed.factories !== 'object') return defaultWorkspace();
+
+    // A stored workspace from an older build may be missing samples added
+    // since. Merge rather than discard: the user's own factories are the
+    // part that matters, and losing them to a version bump is unforgivable.
+    const merged: Record<string, Factory> = { ...parsed.factories };
+    for (const f of SAMPLE_FACTORIES) if (!merged[f.id]) merged[f.id] = f;
+
+    const activeFactoryId =
+      parsed.activeFactoryId && merged[parsed.activeFactoryId] ? parsed.activeFactoryId : benchFactory.id;
+
+    return {
+      factories: merged,
+      activeFactoryId,
+      activeProductId: parsed.activeProductId ?? merged[activeFactoryId]?.products[0]?.id ?? null,
+      plans: parsed.plans ?? {},
+    };
+  } catch {
+    // Corrupt or unavailable storage must never stop the app from opening.
+    return defaultWorkspace();
+  }
+}
+
+function save(w: Workspace): void {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        factories: w.factories,
+        activeFactoryId: w.activeFactoryId,
+        activeProductId: w.activeProductId,
+        plans: w.plans,
+      }),
+    );
+  } catch {
+    /* Storage full or blocked. The session still works; it just will not persist. */
+  }
+}
+
+/* ------------------------------------------------------------------- store */
+
+export const useStore = create<Store>((set, get) => ({
+  ...load(),
+
+  setActiveFactory: (id) =>
+    set((s) => {
+      const f = s.factories[id];
+      const next = { ...s, activeFactoryId: id, activeProductId: f?.products[0]?.id ?? null };
+      save(next);
+      return next;
+    }),
+
+  setActiveProduct: (id) =>
+    set((s) => {
+      const next = { ...s, activeProductId: id };
+      save(next);
+      return next;
+    }),
+
+  updateFactory: (fn) =>
+    set((s) => {
+      const current = s.factories[s.activeFactoryId];
+      if (!current) return s;
+      const updated = fn(current);
+      const next = { ...s, factories: { ...s.factories, [updated.id]: updated } };
+      // An edit may rename the id; drop the old key so it does not linger.
+      if (updated.id !== current.id) delete next.factories[current.id];
+      if (updated.id !== current.id) next.activeFactoryId = updated.id;
+      save(next);
+      return next;
+    }),
+
+  replaceFactory: (f) =>
+    set((s) => {
+      const next = { ...s, factories: { ...s.factories, [f.id]: f } };
+      save(next);
+      return next;
+    }),
+
+  addFactory: (f) =>
+    set((s) => {
+      const next = {
+        ...s,
+        factories: { ...s.factories, [f.id]: f },
+        activeFactoryId: f.id,
+        activeProductId: f.products[0]?.id ?? null,
+      };
+      save(next);
+      return next;
+    }),
+
+  removeFactory: (id) =>
+    set((s) => {
+      const factories = { ...s.factories };
+      delete factories[id];
+      const remaining = Object.keys(factories);
+      const activeFactoryId = s.activeFactoryId === id ? (remaining[0] ?? '') : s.activeFactoryId;
+      const next = {
+        ...s,
+        factories,
+        activeFactoryId,
+        activeProductId: factories[activeFactoryId]?.products[0]?.id ?? null,
+      };
+      save(next);
+      return next;
+    }),
+
+  duplicateFactory: (id, name) => {
+    const source = get().factories[id];
+    if (!source) return id;
+    const newId = uniqueId(Object.keys(get().factories), `${id}-copy`);
+    const copy: Factory = { ...structuredClone(source), id: newId, name };
+    get().addFactory(copy);
+    return newId;
+  },
+
+  setPlan: (factoryId, plan) =>
+    set((s) => {
+      const next = { ...s, plans: { ...s.plans, [factoryId]: plan } };
+      save(next);
+      return next;
+    }),
+
+  resetToSamples: () =>
+    set(() => {
+      const next = defaultWorkspace();
+      save(next);
+      return next;
+    }),
+}));
+
+/* ---------------------------------------------------------------- selectors */
+
+export const useActiveFactory = (): Factory | undefined =>
+  useStore((s) => s.factories[s.activeFactoryId]);
+
+export function usePlan(): PlanLine[] {
+  const factory = useActiveFactory();
+  const stored = useStore((s) => (factory ? s.plans[factory.id] : undefined));
+  if (stored && stored.length > 0) return stored;
+  // A factory with no plan is planned at one unit of each product, which is
+  // enough to show every per-unit figure without the user entering anything.
+  return (factory?.products ?? []).map((p) => ({ productId: p.id, units: 1 }));
+}
+
+export function useValidation(): ReturnType<typeof validateFactory> | undefined {
+  const factory = useActiveFactory();
+  return factory ? validateFactory(factory) : undefined;
+}
+
+/* ------------------------------------------------------------------- helpers */
+
+export function uniqueId(existing: readonly string[], base: string): string {
+  if (!existing.includes(base)) return base;
+  let n = 2;
+  while (existing.includes(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}

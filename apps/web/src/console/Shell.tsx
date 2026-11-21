@@ -20,6 +20,9 @@ import {
   Split,
   TrendingUp,
 } from 'lucide-react';
+import { useMemo } from 'react';
+import { runProofs, summarise } from '@factoryos/proof';
+import { Workspace } from './Workspace';
 import './shell.css';
 
 interface Item {
@@ -66,6 +69,10 @@ const GROUPS: readonly Group[] = [
 ];
 
 export function Shell(): ReactElement {
+  // Counted, not written down: a hand-typed figure here would drift the
+  // moment a proof case is added, on the one screen claiming to be exact.
+  const proof = useMemo(() => summarise(runProofs()), []);
+
   return (
     <div className="shell">
       <aside className="rail">
@@ -97,15 +104,18 @@ export function Shell(): ReactElement {
             is, offline or not, without being asked. */}
         <div className="rail-status">
           <p className="rail-status-line">
-            <span className="dot dot-ok" aria-hidden="true" />
+            <span className={`dot ${proof.failed === 0 ? 'dot-ok' : 'dot-bad'}`} aria-hidden="true" />
             Engine local &middot; offline ready
           </p>
-          <p className="rail-status-line rail-status-dim mono">v0.1.0 &middot; 82 checks green</p>
+          <p className="rail-status-line rail-status-dim mono">
+            v0.1.0 &middot; {proof.passed}/{proof.checks} checks green
+          </p>
         </div>
       </aside>
 
       <main className="stage">
         <div className="floor" aria-hidden="true" />
+        <Workspace />
         <Outlet />
       </main>
     </div>

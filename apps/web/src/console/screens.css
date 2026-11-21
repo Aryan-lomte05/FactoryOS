@@ -1,0 +1,404 @@
+/* Screen-specific layout. Anything reusable belongs in ui.css instead. */
+
+.mt { margin-top: 14px; }
+
+/* ---- product master ------------------------------------------------------- */
+
+.pm-identity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.pm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pm-comp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 190px;
+}
+
+/* ---- overheads -------------------------------------------------------------- */
+
+.oh-basis {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.oh-add-basis {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* The solver panel: quiet when a ratio suffices, lit when it does not. */
+.oh-solver {
+  border-top: 1px solid var(--line);
+  padding: 14px 16px;
+}
+
+.oh-solver-hot {
+  background: linear-gradient(180deg, var(--accent-wash), transparent 70%);
+  border-top-color: var(--line-hot);
+}
+
+.oh-solver-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.oh-working {
+  margin: 0;
+  padding: 11px 13px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+/* ---- cost sheet ---------------------------------------------------------------- */
+
+.cs-wrap { max-width: 920px; }
+
+.cs-table td:first-child { width: 58%; }
+
+.cs-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.5;
+  flex: none;
+}
+
+/* ---- break-even ------------------------------------------------------------------ */
+
+.be-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.be-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.be-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.be-key i {
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  flex: none;
+}
+
+/* ---- variances --------------------------------------------------------------------- */
+
+.var-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.var-row:last-child { border-bottom: 0; }
+
+.var-main { min-width: 0; }
+
+.var-label {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  color: var(--text-strong);
+}
+
+.var-why {
+  margin: 0;
+  font-size: 12px;
+  color: var(--faint);
+  max-width: 78ch;
+}
+
+.var-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.var-actions {
+  margin: 0;
+  padding: 0 16px 14px 16px;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.var-actions li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.var-actions li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* A bar that grows from the centre: favourable left, adverse right. */
+.var-bar {
+  position: relative;
+  height: 8px;
+  background: var(--bg-deep);
+  border-radius: 99px;
+  overflow: hidden;
+  min-width: 120px;
+  width: 160px;
+}
+
+.var-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-radius: 99px;
+}
+
+.var-bar i.adv { background: var(--adv); }
+.var-bar i.fav { background: var(--fav); transform: translateX(-100%); }
+
+.var-centre {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+/* ---- cost flow ----------------------------------------------------------------------- */
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.flow-stage {
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.flow-stage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.flow-stage-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.flow-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 12.5px;
+}
+
+.flow-line-name {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow-bars { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---- scenarios -------------------------------------------------------------------------- */
+
+.sc-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.sc-delta-up { color: var(--adv); }
+.sc-delta-down { color: var(--fav); }
+.sc-delta-flat { color: var(--faint); }
+
+/* ---- foreman ------------------------------------------------------------------------------ */
+
+.fm {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 160px);
+  min-height: 420px;
+}
+
+.fm-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 2px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fm-msg { max-width: 80ch; }
+
+.fm-msg-you {
+  align-self: flex-end;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 2px var(--radius);
+  padding: 9px 13px;
+  font-size: 13.5px;
+}
+
+.fm-msg-foreman {
+  align-self: flex-start;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.fm-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.fm-cites {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-wash);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.fm-cite {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+.fm-cite-label { color: var(--muted); }
+
+.fm-compose {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.fm-input {
+  flex: 1;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  resize: none;
+  min-height: 42px;
+  max-height: 160px;
+}
+
+.fm-input:focus { outline: none; border-color: var(--accent); }
+
+.fm-suggestions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+/* ---- workspace switcher -------------------------------------------------------------------- */
+
+.ws {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 11px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-deep);
+  position: relative;
+  z-index: 2;
+}
+
+.ws-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ghost);
+}
+
+.ws-spacer { flex: 1; }

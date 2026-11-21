@@ -133,6 +133,11 @@
   box-shadow: 0 0 8px -1px var(--fav);
 }
 
+.dot-bad {
+  background: var(--adv);
+  box-shadow: 0 0 8px -1px var(--adv);
+}
+
 /* ---- the stage -------------------------------------------------------------- */
 
 .stage {

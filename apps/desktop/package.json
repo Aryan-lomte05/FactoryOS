@@ -1,0 +1,24 @@
+{
+  "name": "@factoryos/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FactoryOS as a desktop application",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "npm run build -w @factoryos/web && electron .",
+    "pack": "npm run build -w @factoryos/web && electron-builder --dir",
+    "dist": "npm run build -w @factoryos/web && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "in.factoryos.app",
+    "productName": "FactoryOS",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "../web/dist/**/*"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

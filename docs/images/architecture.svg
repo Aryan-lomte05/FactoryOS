@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="FactoryOS architecture: a pure engine, a proof suite, an AI layer that cannot compute, and two shells that ship the same bundle">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#807d78"/>
+    </marker>
+    <style>
+      .bg { fill: #06070a; }
+      .card { fill: #0e1014; stroke: rgba(255,255,255,.09); }
+      .inner { fill: #16181e; stroke: rgba(255,255,255,.06); }
+      .head { font: 800 26px 'Segoe UI', system-ui, sans-serif; fill: #ffffff; letter-spacing: -.02em; }
+      .ord  { font: 600 11px 'JetBrains Mono', ui-monospace, monospace; fill: #e2763c; letter-spacing: .1em; }
+      .pkg  { font: 600 13px 'JetBrains Mono', ui-monospace, monospace; fill: #ffffff; }
+      .mod  { font: 500 11px 'JetBrains Mono', ui-monospace, monospace; fill: #a6a39e; }
+      .note { font: 400 11.5px 'Segoe UI', system-ui, sans-serif; fill: #807d78; }
+      .body { font: 400 12.5px 'Segoe UI', system-ui, sans-serif; fill: #a6a39e; }
+      .tag  { font: 500 9.5px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .1em; }
+      .link { stroke: #56534f; stroke-width: 1.2; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="560"/>
+  <text class="ord" x="40" y="44">ARCHITECTURE</text>
+  <text class="head" x="40" y="78">A pure core, and everything else kept away from it</text>
+  <text class="body" x="40" y="102">The engine has no dependencies, no I/O and no state. That is what lets a scenario be a copy, a test be exact, and the AI be unable to lie about a number.</text>
+
+  <!-- engine -->
+  <rect class="card" x="40" y="140" width="380" height="300" rx="10" stroke="rgba(226,118,60,.35)"/>
+  <text class="pkg" x="62" y="170">packages/engine</text>
+  <rect x="300" y="155" width="98" height="18" rx="4" fill="rgba(226,118,60,.12)" stroke="rgba(226,118,60,.4)"/>
+  <text class="tag" x="349" y="168" fill="#e2763c" text-anchor="middle">ZERO DEPS</text>
+
+  <text class="note" x="62" y="192">Pure functions. No fetch, no storage, no clock.</text>
+
+  <rect class="inner" x="62" y="206" width="336" height="28" rx="5"/>
+  <text class="mod" x="78" y="225">traced.ts        every figure carries its derivation</text>
+
+  <rect class="inner" x="62" y="240" width="336" height="28" rx="5"/>
+  <text class="mod" x="78" y="259">overhead/        5 steps + reciprocal solver</text>
+
+  <rect class="inner" x="62" y="274" width="336" height="28" rx="5"/>
+  <text class="mod" x="78" y="293">standard-cost/   BOM tree, scrap, routing</text>
+
+  <rect class="inner" x="62" y="308" width="336" height="28" rx="5"/>
+  <text class="mod" x="78" y="327">cost-sheet/ marginal/ variance/</text>
+
+  <rect class="inner" x="62" y="342" width="336" height="28" rx="5"/>
+  <text class="mod" x="78" y="361">plant.ts         capacity, mix, absorption</text>
+
+  <rect class="inner" x="62" y="376" width="336" height="28" rx="5"/>
+  <text class="mod" x="78" y="395">validate.ts      refuses rather than guesses</text>
+
+  <text class="note" x="62" y="424">A scenario is runPlant() on a modified copy.</text>
+
+  <!-- proof -->
+  <rect class="card" x="455" y="140" width="300" height="130" rx="10"/>
+  <text class="pkg" x="477" y="170">packages/proof</text>
+  <rect x="640" y="155" width="93" height="18" rx="4" fill="rgba(63,184,99,.12)" stroke="rgba(63,184,99,.4)"/>
+  <text class="tag" x="686" y="168" fill="#3fb863" text-anchor="middle">79 CHECKS</text>
+  <text class="note" x="477" y="194">Sir's classroom problems as factory models.</text>
+  <text class="note" x="477" y="212">One array drives Vitest and the Proof screen,</text>
+  <text class="note" x="477" y="230">so a case cannot pass in one and fail in</text>
+  <text class="note" x="477" y="248">the other.</text>
+
+  <!-- foreman -->
+  <rect class="card" x="455" y="290" width="300" height="150" rx="10"/>
+  <text class="pkg" x="477" y="320">packages/foreman</text>
+  <rect x="628" y="305" width="105" height="18" rx="4" fill="rgba(226,118,60,.12)" stroke="rgba(226,118,60,.4)"/>
+  <text class="tag" x="680" y="318" fill="#e2763c" text-anchor="middle">NO ARITHMETIC</text>
+  <text class="note" x="477" y="344">routeTopic()   keywords, instant, offline</text>
+  <text class="note" x="477" y="362">collectFacts() the engine computes</text>
+  <text class="note" x="477" y="380">generate()     the model only writes prose</text>
+  <text class="note" x="477" y="404">Groq → Ollama → no model. The last cannot</text>
+  <text class="note" x="477" y="422">fail, so an answer is never wrong.</text>
+
+  <!-- web -->
+  <rect class="card" x="790" y="140" width="370" height="180" rx="10"/>
+  <text class="pkg" x="812" y="170">apps/web</text>
+  <text class="note" x="812" y="194">React 19 · Vite · TypeScript strict</text>
+  <text class="note" x="812" y="216">landing/   Lenis, GSAP, three.js</text>
+  <text class="note" x="812" y="234">console/   nine screens, all editable</text>
+  <text class="note" x="812" y="252">state/     zustand over localStorage</text>
+  <text class="note" x="812" y="276">Nothing derived is stored. Every figure</text>
+  <text class="note" x="812" y="294">recomputes, because a cached number is a</text>
+  <text class="note" x="812" y="312">number that can contradict its inputs.</text>
+
+  <!-- shells -->
+  <rect class="card" x="790" y="340" width="178" height="100" rx="10"/>
+  <text class="pkg" x="812" y="368">apps/desktop</text>
+  <text class="note" x="812" y="392">Electron. Loads the</text>
+  <text class="note" x="812" y="410">same bundle. No</text>
+  <text class="note" x="812" y="428">network needed.</text>
+
+  <rect class="card" x="982" y="340" width="178" height="100" rx="10"/>
+  <text class="pkg" x="1004" y="368">api/</text>
+  <text class="note" x="1004" y="392">One edge function</text>
+  <text class="note" x="1004" y="410">holding the Groq key</text>
+  <text class="note" x="1004" y="428">server side.</text>
+
+  <!-- links -->
+  <path class="link" d="M 420 200 L 452 200" marker-end="url(#a2)"/>
+  <path class="link" d="M 420 360 L 452 360" marker-end="url(#a2)"/>
+  <path class="link" d="M 755 205 L 787 205" marker-end="url(#a2)"/>
+  <path class="link" d="M 755 360 C 770 360 770 250 787 250" marker-end="url(#a2)"/>
+  <path class="link" d="M 880 320 L 880 338" marker-end="url(#a2)"/>
+  <path class="link" d="M 1070 320 L 1070 338" marker-end="url(#a2)"/>
+
+  <!-- footer rule -->
+  <rect x="40" y="480" width="1120" height="46" rx="8" class="card" stroke="rgba(255,255,255,.07)"/>
+  <text class="tag" x="62" y="508" fill="#e2763c">INVARIANT</text>
+  <text class="body" x="150" y="508">Dependencies point inward only. The engine does not know the UI exists, and Foreman cannot produce a figure the engine did not compute.</text>
+</svg>

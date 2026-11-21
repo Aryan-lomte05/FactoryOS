@@ -3,18 +3,23 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w @factoryos/web",
     "build": "npm run build -w @factoryos/engine && npm run build -w @factoryos/web",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b --pretty",
-    "proof": "vitest run packages/proof"
+    "proof": "vitest run packages/proof",
+    "docs:proof": "tsx scripts/gen-proof-doc.ts"
   },
   "devDependencies": {
+    "@types/node": "^22.13.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5",
-    "@types/node": "^22.13.5"
+    "vitest": "^3.0.5"
   }
 }

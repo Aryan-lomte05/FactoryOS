@@ -289,8 +289,10 @@
 .fm {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 160px);
-  min-height: 420px;
+  /* Leave room for the workspace bar and the section heading above, so the
+     compose box lands inside the viewport rather than below the fold. */
+  height: calc(100vh - 330px);
+  min-height: 360px;
 }
 
 .fm-thread {

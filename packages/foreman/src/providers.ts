@@ -96,13 +96,23 @@ async function callGroq(
   const started = Date.now();
   const model = settings.groqModel ?? DEFAULT_SETTINGS.groqModel ?? 'llama-3.3-70b-versatile';
 
-  // Through a proxy when deployed (the key stays on the server), or directly
-  // with a key the user pasted in, which is how the offline laptop runs.
-  const url = settings.proxyPath ?? 'https://api.groq.com/openai/v1/chat/completions';
+  /* Two ways to reach Groq, chosen by whether a key is present.
+   *
+   * With a key, go straight to Groq: that is the laptop case, where the user
+   * pasted their own key and no server is involved.
+   *
+   * Without one, go through this site's own relay, which holds the key server
+   * side. A key that the browser can read is a key every visitor can read, so
+   * the deployed site must never ship one. */
+  const direct = Boolean(settings.groqApiKey);
+  const url = settings.proxyPath ?? (direct ? 'https://api.groq.com/openai/v1/chat/completions' : '/api/foreman');
+
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (!settings.proxyPath) {
-    if (!settings.groqApiKey) throw new Error('No Groq API key has been set.');
-    headers['Authorization'] = `Bearer ${settings.groqApiKey}`;
+  if (direct) headers['Authorization'] = `Bearer ${settings.groqApiKey}`;
+  else if (!settings.proxyPath && window.location.protocol === 'file:') {
+    // Opened from disk: there is no relay to call, and saying so is more
+    // useful than a fetch that fails with a network error.
+    throw new Error('No Groq key is set, and an offline build has no relay to fall back on.');
   }
 
   const response = await fetch(url, {

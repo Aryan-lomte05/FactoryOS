@@ -63,7 +63,12 @@ export function Foreman(): ReactElement {
   }, [settings]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: 'smooth' });
+    // Only once there is a conversation to follow. Scrolling to the anchor on
+    // an empty thread drags the whole page down and pushes the heading off
+    // screen, which is what someone opening this screen sees first.
+    if (thread.length === 0) return;
+    // `nearest` keeps the scroll inside the thread instead of moving the window.
+    bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [thread, busy]);
 
   const update = (next: Partial<ProviderSettings>): void => {

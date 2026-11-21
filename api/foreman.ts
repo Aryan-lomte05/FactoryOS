@@ -16,9 +16,10 @@ const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 /** Models this relay will forward to. An open `model` field is an open wallet. */
 const ALLOWED_MODELS = new Set([
-  'llama-3.3-70b-versatile',
-  'llama-3.1-8b-instant',
   'openai/gpt-oss-120b',
+  'openai/gpt-oss-20b',
+  'qwen/qwen3.8-27b',
+  'allam-2-7b',
 ]);
 
 interface Body {
@@ -47,7 +48,7 @@ export default async function handler(request: Request): Promise<Response> {
     return json({ error: 'Body is not valid JSON.' }, 400);
   }
 
-  const model = body.model ?? 'llama-3.3-70b-versatile';
+  const model = body.model ?? 'openai/gpt-oss-120b';
   if (!ALLOWED_MODELS.has(model)) {
     return json({ error: `Model "${model}" is not available through this relay.` }, 400);
   }

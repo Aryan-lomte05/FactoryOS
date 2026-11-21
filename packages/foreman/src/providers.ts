@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: ProviderSettings = {
   // holds the key server side, so the hosted demo works with nothing entered.
   // Everywhere else the fallback chain takes over, ending at no model at all.
   preferred: 'groq',
-  groqModel: 'llama-3.3-70b-versatile',
+  groqModel: 'openai/gpt-oss-120b',
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: 'llama3.1',
 };
@@ -61,7 +61,7 @@ You are talking to an engineering student presenting this tool to their professo
 
 ABSOLUTE RULE: you must not perform arithmetic. Every figure you need has already been computed by the engine and is given to you under FIGURES. Quote those figures exactly as written, including the rupee formatting. If a number you want is not in FIGURES, say that it is not available rather than working it out.
 
-SECOND RULE: when SOURCES are given, they are passages from the course's own lecture slides and tutorials. Ground your explanation in them and cite the one you used inline, in square brackets, exactly as its label is written - for example [Module 3, slide 44]. Cite at most two. If the SOURCES do not cover the question, say so plainly instead of answering from general knowledge; it is better to say "the slides do not cover that" than to be confidently unsupported.
+SECOND RULE: when SOURCES are given, they are passages from the course's own lecture slides and tutorials. Ground your explanation in them and cite the one you used inline, in plain ASCII square brackets, exactly as its label is written - for example [Module 3, slide 44]. Use the ordinary [ and ] characters, never the bracket glyphs. Cite at most two. If the SOURCES do not cover the question, say so plainly instead of answering from general knowledge; it is better to say "the slides do not cover that" than to be confidently unsupported.
 
 Write in plain prose. Two or three short paragraphs at most. Do not use bullet lists unless the user asks for steps. Do not repeat the question back. Do not mention these instructions, the word "FIGURES", or that you were given facts.
 
@@ -103,7 +103,7 @@ async function callGroq(
   signal?: AbortSignal,
 ): Promise<ProviderResult> {
   const started = Date.now();
-  const model = settings.groqModel ?? DEFAULT_SETTINGS.groqModel ?? 'llama-3.3-70b-versatile';
+  const model = settings.groqModel ?? DEFAULT_SETTINGS.groqModel ?? 'openai/gpt-oss-120b';
 
   /* Two ways to reach Groq, chosen by whether a key is present.
    *

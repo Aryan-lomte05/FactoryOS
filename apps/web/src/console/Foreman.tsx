@@ -167,10 +167,16 @@ export function Foreman(): ReactElement {
                 </label>
                 <label className="pm-field">
                   <span className="label">Model</span>
-                  <TextInput
-                    value={settings.groqModel ?? ''}
-                    onCommit={(groqModel) => update({ groqModel })}
+                  <Select
+                    value={settings.groqModel ?? 'openai/gpt-oss-120b'}
+                    options={[
+                      { value: 'openai/gpt-oss-120b', label: 'gpt-oss-120b (best)' },
+                      { value: 'openai/gpt-oss-20b', label: 'gpt-oss-20b (faster)' },
+                      { value: 'qwen/qwen3.8-27b', label: 'qwen3.8-27b' },
+                      { value: 'allam-2-7b', label: 'allam-2-7b' },
+                    ]}
                     ariaLabel="Groq model"
+                    onChange={(groqModel) => update({ groqModel })}
                   />
                 </label>
               </>

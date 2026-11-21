@@ -45,12 +45,16 @@ They share tokens and type but not layout.
 not a decorative gradient. When the eye finds copper it has found a figure or a control that acts on
 one.
 
-**Verdict colours are data, never decoration.** Ledger green and signal red appear *only* on a
-variance. Never on a button, never on a hover state, never on a border, never on a success toast. If
-something on screen is green, it means a variance went our way — nowhere else, ever.
+**Verdict colours are data, never decoration.** Ledger green and signal red carry exactly one
+meaning: *the engine has reached a verdict about your factory.* A variance's direction, a profit or
+a loss, a department over capacity, overhead under-absorbed, a check that failed.
 
-This is restrictive and it is the point. The moment green also means "save succeeded", green stops
-meaning anything on a screen full of numbers.
+Never on a button. Never on a hover state. Never on a border. Never on a success toast. The moment
+green also means "save succeeded", green stops meaning anything on a screen full of numbers — and
+this is a screen full of numbers.
+
+The test for any new use: *did the engine decide this, or did a designer?* If a designer decided it,
+it is not green.
 
 ### The element palette
 

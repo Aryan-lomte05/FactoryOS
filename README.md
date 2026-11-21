@@ -396,9 +396,10 @@ moves and pale ingot once it has set.
 | `--ingot` `#d9c08a` | cost that has set — a finished, final figure |
 | `--fav` `#3fb863` · `--adv` `#ef4444` | **data, never decoration** |
 
-That last rule is the one the token file exists to enforce. Green and red never appear on a button, a
-hover state or a border. If something on screen is green, it means a variance went our way — nowhere
-else, ever.
+That last rule is the one the token file exists to enforce. Green and red state a **verdict the
+engine reached about your factory** — a variance's direction, a profit or a loss, a department over
+capacity, a check that failed. They never appear on a button, a hover state, a border, or anything
+decorative. Nothing on screen is green because it looks good.
 
 Type is Archivo (extended, for statements), Instrument Serif (the ledger voice), Geist Sans (the
 interface) and JetBrains Mono with tabular figures and ligatures off — so a column of rupees lines up

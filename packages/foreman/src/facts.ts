@@ -116,7 +116,16 @@ export function routeTopic(question: string): Topic | undefined {
     return 'concept';
   }
 
-  if (has('variance', 'adverse', 'favourable', 'favorable', 'overspend', 'why did it cost', 'went wrong'))
+  if (
+    has(
+      'variance', 'adverse', 'favourable', 'favorable', 'overspend', 'went wrong',
+      // The phrasings a student actually uses for the same question. The
+      // shipped suggestion chip is "Why did actual cost differ from standard?",
+      // which none of the words above would have caught.
+      'why did it cost', 'differ from standard', 'against standard', 'than standard',
+      'actual cost', 'actual vs', 'versus standard', 'over standard', 'off standard',
+    )
+  )
     return 'variances';
   if (has('break even', 'break-even', 'bep', 'margin of safety', 'contribution', 'p/v', 'pv ratio'))
     return 'break-even';

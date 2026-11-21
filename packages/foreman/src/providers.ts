@@ -95,6 +95,24 @@ export function buildUserPrompt(question: string, facts: FactSet, sources: reado
   ].join('\n');
 }
 
+
+/**
+ * Tidy a model's citation brackets.
+ *
+ * gpt-oss reaches for the CJK fullwidth brackets 【 】 for citations
+ * regardless of being asked for ASCII ones, and asking harder does not fix it.
+ * Formatting the model is unreliable about is better normalised in code than
+ * negotiated in a prompt, so the UI gets one shape and only one.
+ */
+export function normaliseCitations(text: string): string {
+  return text
+    .replace(/【/g, '[')
+    .replace(/】/g, ']')
+    // The same habit, with the other bracket families it sometimes picks.
+    .replace(/［/g, '[')
+    .replace(/］/g, ']');
+}
+
 /* ------------------------------------------------------------------- groq */
 
 async function callGroq(
@@ -140,7 +158,7 @@ async function callGroq(
   const text = data.choices?.[0]?.message?.content?.trim();
   if (!text) throw new Error('Groq returned an empty response.');
 
-  return { text, provider: 'groq', model, ms: Date.now() - started };
+  return { text: normaliseCitations(text), provider: 'groq', model, ms: Date.now() - started };
 }
 
 /* ----------------------------------------------------------------- ollama */
@@ -180,7 +198,7 @@ async function callOllama(
   const text = data.message?.content?.trim();
   if (!text) throw new Error('Ollama returned an empty response.');
 
-  return { text, provider: 'ollama', model, ms: Date.now() - started };
+  return { text: normaliseCitations(text), provider: 'ollama', model, ms: Date.now() - started };
 }
 
 /* ---------------------------------------------------------------- offline

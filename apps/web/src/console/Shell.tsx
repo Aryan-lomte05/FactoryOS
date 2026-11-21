@@ -14,6 +14,7 @@ import {
   Flame,
   GitCompareArrows,
   LayoutDashboard,
+  BookOpen,
   MessageSquareText,
   Receipt,
   ShieldCheck,
@@ -62,6 +63,7 @@ const GROUPS: readonly Group[] = [
   {
     title: 'Assure',
     items: [
+      { to: '/app/syllabus', label: 'Syllabus', Icon: BookOpen },
       { to: '/app/proof', label: 'Proof', Icon: ShieldCheck },
       { to: '/app/foreman', label: 'Foreman', Icon: MessageSquareText },
     ],

@@ -261,6 +261,23 @@ export function Foreman(): ReactElement {
                     </p>
                   ))}
 
+                  {m.answer.sources.length > 0 ? (
+                    <div className="fm-sources">
+                      <p className="fm-sources-head">
+                        Grounded in the course material
+                      </p>
+                      {m.answer.sources.map((h) => (
+                        <details key={h.chunk.id} className="fm-source">
+                          <summary>
+                            <span className="fm-source-cite">{h.chunk.cite}</span>
+                            <span className="fm-source-head">{h.chunk.heading}</span>
+                          </summary>
+                          <pre className="fm-source-text">{h.chunk.text}</pre>
+                        </details>
+                      ))}
+                    </div>
+                  ) : null}
+
                   {m.answer.facts.length > 0 ? (
                     <div className="fm-cites">
                       <p

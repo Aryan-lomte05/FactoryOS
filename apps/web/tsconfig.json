@@ -6,7 +6,9 @@
     "types": ["vite/client"],
     "paths": {
       "@factoryos/engine": ["../../packages/engine/src/index.ts"],
-      "@factoryos/proof": ["../../packages/proof/src/index.ts"]
+      "@factoryos/proof": ["../../packages/proof/src/index.ts"],
+      "@factoryos/rag": ["../../packages/rag/src/index.ts"],
+      "@factoryos/foreman": ["../../packages/foreman/src/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]

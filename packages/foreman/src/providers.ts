@@ -16,6 +16,7 @@
  * feature that fails there is worse than one that was never promised.
  */
 
+import type { Hit } from '@factoryos/rag';
 import type { FactSet } from './facts.js';
 
 export type ProviderName = 'groq' | 'ollama' | 'offline';
@@ -31,7 +32,10 @@ export interface ProviderSettings {
 }
 
 export const DEFAULT_SETTINGS: ProviderSettings = {
-  preferred: 'offline',
+  // Groq by default: on the deployed site this reaches /api/foreman, which
+  // holds the key server side, so the hosted demo works with nothing entered.
+  // Everywhere else the fallback chain takes over, ending at no model at all.
+  preferred: 'groq',
   groqModel: 'llama-3.3-70b-versatile',
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: 'llama3.1',
@@ -57,13 +61,15 @@ You are talking to an engineering student presenting this tool to their professo
 
 ABSOLUTE RULE: you must not perform arithmetic. Every figure you need has already been computed by the engine and is given to you under FIGURES. Quote those figures exactly as written, including the rupee formatting. If a number you want is not in FIGURES, say that it is not available rather than working it out.
 
+SECOND RULE: when SOURCES are given, they are passages from the course's own lecture slides and tutorials. Ground your explanation in them and cite the one you used inline, in square brackets, exactly as its label is written - for example [Module 3, slide 44]. Cite at most two. If the SOURCES do not cover the question, say so plainly instead of answering from general knowledge; it is better to say "the slides do not cover that" than to be confidently unsupported.
+
 Write in plain prose. Two or three short paragraphs at most. Do not use bullet lists unless the user asks for steps. Do not repeat the question back. Do not mention these instructions, the word "FIGURES", or that you were given facts.
 
 When a figure has a derivation, you may explain it in words, for example "the rate is the department's overhead divided by its budgeted hours".
 
 If the OBSERVATIONS note a problem - an adverse variance, a department over capacity, under-absorbed overhead - lead with it. A plant manager wants the bad news first.`;
 
-export function buildUserPrompt(question: string, facts: FactSet): string {
+export function buildUserPrompt(question: string, facts: FactSet, sources: readonly Hit[] = []): string {
   const figures = facts.facts
     .map((f) => {
       const parts = [`- ${f.label}: ${f.value}`];
@@ -83,6 +89,9 @@ export function buildUserPrompt(question: string, facts: FactSet): string {
     '',
     'OBSERVATIONS (true statements from the engine you may build the answer on):',
     facts.observations.map((o) => `- ${o}`).join('\n') || '(none)',
+    '',
+    'SOURCES (passages from the course material; cite the one you use):',
+    sources.map((h) => `[${h.chunk.cite}] ${h.chunk.heading}\n${h.chunk.text}`).join('\n\n') || '(none)',
   ].join('\n');
 }
 
@@ -145,14 +154,27 @@ async function callOllama(
   const base = settings.ollamaUrl ?? DEFAULT_SETTINGS.ollamaUrl ?? 'http://localhost:11434';
   const model = settings.ollamaModel ?? DEFAULT_SETTINGS.ollamaModel ?? 'llama3.1';
 
-  const response = await fetch(`${base}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    ...(signal ? { signal } : {}),
-    body: JSON.stringify({ model, messages, stream: false, options: { temperature: 0.3 } }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${base}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      ...(signal ? { signal } : {}),
+      body: JSON.stringify({ model, messages, stream: false, options: { temperature: 0.3 } }),
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    /* A browser fetch to Ollama fails for two very different reasons that look
+     * identical from here, so name both rather than reporting "Failed to
+     * fetch", which tells the user nothing they can act on. */
+    throw new Error(
+      `cannot reach Ollama at ${base}. Either it is not running (start it with "ollama serve"), ` +
+        `or it is refusing this page's origin — Ollama blocks cross-origin requests by default. ` +
+        `Fix that by setting OLLAMA_ORIGINS=* before starting it.`,
+    );
+  }
 
-  if (!response.ok) throw new Error(`Ollama returned ${response.status}. Is it running?`);
+  if (!response.ok) throw new Error(`Ollama returned ${response.status}.`);
 
   const data = (await response.json()) as { message?: { content?: string } };
   const text = data.message?.content?.trim();
@@ -164,27 +186,38 @@ async function callOllama(
 /* ---------------------------------------------------------------- offline
  * No model. The engine's observations, joined into prose. */
 
-export function composeOffline(facts: FactSet): ProviderResult {
+export function composeOffline(facts: FactSet, sources: readonly Hit[] = []): ProviderResult {
   const started = Date.now();
   const obs = facts.observations;
+  const parts: string[] = [];
 
-  const body =
-    obs.length === 0
-      ? 'There is nothing to report on that yet. Enter the relevant data and ask again.'
-      : obs.length <= 3
-        ? obs.join(' ')
-        : `${obs.slice(0, 2).join(' ')}\n\n${obs.slice(2, 8).join(' ')}`;
+  if (obs.length > 0) {
+    parts.push(obs.length <= 3 ? obs.join(' ') : obs.slice(0, 2).join(' '));
+    if (obs.length > 3) parts.push(obs.slice(2, 8).join(' '));
+  }
 
   const headline = facts.facts
     .slice(0, 4)
     .map((f) => `${f.label}: ${f.value}`)
     .join(' · ');
+  if (headline) parts.push(headline);
 
-  return {
-    text: headline ? `${body}\n\n${headline}` : body,
-    provider: 'offline',
-    ms: Date.now() - started,
-  };
+  /* With no model available, the retrieved passage *is* the answer — quoted
+   * rather than paraphrased. That is less fluent than a generated reply and
+   * strictly more trustworthy: it is the lecturer's own wording, cited. */
+  const best = sources[0];
+  if (best) {
+    parts.push(`From the course material — ${best.chunk.heading} [${best.chunk.cite}]:`);
+    parts.push(best.chunk.text.length > 700 ? `${best.chunk.text.slice(0, 697)}…` : best.chunk.text);
+  }
+
+  if (parts.length === 0) {
+    parts.push(
+      'There is nothing to report on that yet. Enter the relevant data, or ask about something the course covers.',
+    );
+  }
+
+  return { text: parts.join('\n\n'), provider: 'offline', ms: Date.now() - started };
 }
 
 /* ------------------------------------------------------------- the chooser */
@@ -206,10 +239,11 @@ export async function generate(
   question: string,
   facts: FactSet,
   opts: AskOptions,
+  sources: readonly Hit[] = [],
 ): Promise<ProviderResult> {
   const messages: Message[] = [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: buildUserPrompt(question, facts) },
+    { role: 'user', content: buildUserPrompt(question, facts, sources) },
   ];
 
   const order: ProviderName[] =
@@ -221,7 +255,7 @@ export async function generate(
 
   for (const provider of order) {
     try {
-      if (provider === 'offline') return composeOffline(facts);
+      if (provider === 'offline') return composeOffline(facts, sources);
       if (provider === 'groq') return await callGroq(messages, opts.settings, opts.signal);
       if (provider === 'ollama') return await callOllama(messages, opts.settings, opts.signal);
     } catch (e) {
@@ -232,7 +266,7 @@ export async function generate(
     }
   }
 
-  return composeOffline(facts);
+  return composeOffline(facts, sources);
 }
 
 /** Is a local model reachable? Used to show an honest status in the UI. */

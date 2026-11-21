@@ -12,6 +12,8 @@ export default defineConfig({
     alias: {
       '@factoryos/engine': here('./packages/engine/src/index.ts'),
       '@factoryos/proof': here('./packages/proof/src/index.ts'),
+      '@factoryos/rag': here('./packages/rag/src/index.ts'),
+      '@factoryos/foreman': here('./packages/foreman/src/index.ts'),
     },
   },
 });

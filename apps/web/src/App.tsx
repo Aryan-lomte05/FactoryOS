@@ -18,6 +18,7 @@ import { Variances } from './console/Variances';
 import { Scenarios } from './console/Scenarios';
 import { Foreman } from './console/Foreman';
 import { Proof } from './console/Proof';
+import { Syllabus } from './console/Syllabus';
 import { Landing } from './landing/Landing';
 import './console/screens.css';
 
@@ -38,6 +39,7 @@ export function App(): ReactElement {
           <Route path="variances" element={<Variances />} />
           <Route path="scenarios" element={<Scenarios />} />
           <Route path="foreman" element={<Foreman />} />
+          <Route path="syllabus" element={<Syllabus />} />
           <Route path="proof" element={<Proof />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

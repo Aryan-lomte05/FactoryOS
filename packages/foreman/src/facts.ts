@@ -74,6 +74,7 @@ function format(t: Traced): string {
 /* ------------------------------------------------------------------- topics */
 
 export type Topic =
+  | 'concept'
   | 'standard-cost'
   | 'overheads'
   | 'break-even'
@@ -84,6 +85,7 @@ export type Topic =
   | 'overview';
 
 export const TOPICS: ReadonlyArray<{ topic: Topic; description: string }> = [
+  { topic: 'concept', description: 'what a term means, taught from the syllabus rather than this factory' },
   { topic: 'standard-cost', description: 'what a unit costs to make, and which element dominates' },
   { topic: 'overheads', description: 'where the absorption rate comes from, allocation and apportionment' },
   { topic: 'break-even', description: 'contribution, P/V ratio, break-even volume, margin of safety' },
@@ -104,6 +106,15 @@ export const TOPICS: ReadonlyArray<{ topic: Topic; description: string }> = [
 export function routeTopic(question: string): Topic | undefined {
   const q = question.toLowerCase();
   const has = (...words: string[]): boolean => words.some((w) => q.includes(w));
+
+  /* A definitional question is about the subject, not about this factory.
+   * "What is apportionment?" wants the lecture slide; "what is our overhead
+   * rate?" wants the engine. The possessives are what separate them. */
+  const aboutThisFactory = has(' our ', ' my ', ' this factory', ' we ', ' us ');
+  if (!aboutThisFactory && has('what is', 'what are', 'define', 'definition', 'meaning of',
+      'difference between', 'explain the concept', 'types of', 'what does', 'formula for')) {
+    return 'concept';
+  }
 
   if (has('variance', 'adverse', 'favourable', 'favorable', 'overspend', 'why did it cost', 'went wrong'))
     return 'variances';
@@ -292,6 +303,18 @@ export function collectFacts(topic: Topic, ctx: Context): FactSet {
               ? `The plan over-absorbs overhead by ${formatINR(p.absorption.difference.value)}.`
               : 'Overhead absorbed matches overhead incurred.',
         ].filter(Boolean),
+      };
+    }
+
+    case 'concept': {
+      // Nothing is computed. The answer is what was taught, and the passages
+      // are supplied by the retriever rather than by this function.
+      return {
+        topic,
+        facts: [],
+        observations: [
+          'This is a question about the subject rather than about this factory, so it is answered from the syllabus.',
+        ],
       };
     }
 

@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""
+Build the syllabus corpus.
+
+Reads the lecture decks and tutorial sheets, extracts the text slide by slide,
+chunks it, and writes a single JSON file that the retrieval package loads.
+
+Why a build-time script and a committed JSON file, rather than parsing at
+runtime:
+
+  * The demo runs offline from a laptop. Nothing may depend on a file sitting
+    in someone's Downloads folder at the moment a question is asked.
+  * The corpus is small enough (a few hundred KB) to ship in the bundle, so
+    retrieval needs no server, no database and no network.
+  * A committed corpus is reviewable. You can read exactly what the system is
+    allowed to quote, in a diff, before it ever answers anything.
+
+Usage:
+    python scripts/ingest_corpus.py                       # default source dir
+    python scripts/ingest_corpus.py --src "C:/path/to/decks"
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import zipfile
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+# ---------------------------------------------------------------- the corpus
+#
+# Named explicitly rather than globbed. Downloads holds a thousand files and
+# several near-identical copies of each deck; guessing which is current is how
+# a corpus quietly ends up containing last term's slides.
+
+SOURCES: list[dict] = [
+    {
+        "file": "Finance  Cost Accounting Module 1 Introduction to Accounting (RG).pptx",
+        "id": "m1",
+        "title": "Module 1 — Introduction to Accounting",
+        "kind": "module",
+        "module": 1,
+    },
+    {
+        "file": "Finance  Cost Accounting Module 2 Financial Accounting (RG) [Auto-saved].pptx",
+        "id": "m2",
+        "title": "Module 2 — Financial Accounting",
+        "kind": "module",
+        "module": 2,
+    },
+    {
+        "file": "FCA Module 3 Introduction to Cost Accounting (RG).pptx",
+        "id": "m3",
+        "title": "Module 3 — Introduction to Cost Accounting",
+        "kind": "module",
+        "module": 3,
+    },
+    {
+        "file": "FCA Module 4 Costing Methods  Techniques (RG).pptx",
+        "id": "m4",
+        "title": "Module 4 — Costing Methods & Techniques",
+        "kind": "module",
+        "module": 4,
+    },
+    {
+        "file": "FCA Module 5 Budgetary Control  Decision Making  .pptx",
+        "id": "m5",
+        "title": "Module 5 — Budgetary Control & Decision Making",
+        "kind": "module",
+        "module": 5,
+    },
+    {"file": "Tutorial 1 to 5.pptx", "id": "t1-5", "title": "Tutorials 1–5", "kind": "tutorial"},
+    {"file": "Tutorial 6 A1 .pptx", "id": "t6a1", "title": "Tutorial 6 (A1)", "kind": "tutorial"},
+    {"file": "Tutorial 6 A4 .pptx", "id": "t6a4", "title": "Tutorial 6 (A4)", "kind": "tutorial"},
+    {"file": "Tutorial 7 A1  A4 .pptx", "id": "t7a1", "title": "Tutorial 7 (A1, A4)", "kind": "tutorial"},
+    {"file": "Tutorial 7 A2  A3.pptx", "id": "t7a2", "title": "Tutorial 7 (A2, A3)", "kind": "tutorial"},
+    {"file": "Tutorial 8 A1.pptx", "id": "t8a1", "title": "Tutorial 8 (A1)", "kind": "tutorial"},
+    {"file": "Tutorial 8 A2  A3.pptx", "id": "t8a2", "title": "Tutorial 8 (A2, A3)", "kind": "tutorial"},
+    {"file": "Tutorial 9 A1  A4.pptx", "id": "t9a1", "title": "Tutorial 9 (A1, A4)", "kind": "tutorial"},
+    {"file": "Tutorial 9 A2  A3.pptx", "id": "t9a2", "title": "Tutorial 9 (A2, A3)", "kind": "tutorial"},
+    {
+        "file": "FCA_IA2_Proposal.docx",
+        "id": "ia2",
+        "title": "IA2 Project Proposal",
+        "kind": "reference",
+    },
+]
+
+DEFAULT_SRC = Path.home() / "Downloads"
+
+# Boilerplate that appears on nearly every slide and carries no information.
+# Left in, it dominates the term statistics and every query matches everything.
+BOILERPLATE = {
+    "introduction to cost accounting",
+    "costing methods & techniques",
+    "costing methods  techniques",
+    "budgetary control & decision making",
+    "budgetary control and decision making",
+    "introduction to accounting",
+    "financial accounting",
+    "write your name & roll number on the assessment sheet",
+    "write the correct answer in full sentence. you need not write the question .",
+    "write the correct answer in full sentence. you need not write the question.",
+    "instructions :",
+    "instructions:",
+    "accompanying mobile phone and bag is strictly prohibited during exam",
+}
+
+
+@dataclass
+class Chunk:
+    id: str
+    doc_id: str
+    doc_title: str
+    kind: str
+    module: int | None
+    slide: int | None
+    heading: str
+    text: str
+    cite: str
+
+
+# ------------------------------------------------------------- extraction
+
+
+def pptx_slides(path: Path) -> list[tuple[int, list[str]]]:
+    """Each slide's paragraphs, in slide order. Tables come through too."""
+    z = zipfile.ZipFile(path)
+    names = [n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)]
+    names.sort(key=lambda n: int(re.search(r"(\d+)", n.split("/")[-1]).group(1)))
+
+    out: list[tuple[int, list[str]]] = []
+    for n in names:
+        num = int(re.search(r"(\d+)", n.split("/")[-1]).group(1))
+        root = ET.fromstring(z.read(n))
+        paras: list[str] = []
+        for p in root.iter(A + "p"):
+            txt = "".join(t.text or "" for t in p.iter(A + "t")).strip()
+            # \u00a0 and the odd \u000b turn up in pasted slide text.
+            txt = txt.replace("\u00a0", " ").replace("\u000b", " ")
+            txt = re.sub(r"\s+", " ", txt).strip()
+            if txt:
+                paras.append(txt)
+        out.append((num, paras))
+    return out
+
+
+def docx_paragraphs(path: Path) -> list[str]:
+    z = zipfile.ZipFile(path)
+    root = ET.fromstring(z.read("word/document.xml"))
+    paras: list[str] = []
+    for p in root.iter(W + "p"):
+        txt = "".join(t.text or "" for t in p.iter(W + "t")).strip()
+        txt = re.sub(r"\s+", " ", txt.replace("\u00a0", " ")).strip()
+        if txt:
+            paras.append(txt)
+    return paras
+
+
+# --------------------------------------------------------------- chunking
+
+
+def clean(paras: list[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for p in paras:
+        low = p.lower().strip()
+        if low in BOILERPLATE:
+            continue
+        # A deck repeats its own title on every slide; keep the first only.
+        if low in seen:
+            continue
+        seen.add(low)
+        out.append(p)
+    return out
+
+
+def heading_of(paras: list[str]) -> str:
+    """
+    The most title-like line on the slide.
+
+    PowerPoint's XML does not reliably mark which placeholder is the title, so
+    this picks the shortest line that is not a sentence - which is what a title
+    almost always is.
+    """
+    candidates = [p for p in paras if 3 <= len(p) <= 90 and not p.rstrip().endswith(".")]
+    if not candidates:
+        return paras[0][:90] if paras else ""
+    return min(candidates, key=len)
+
+
+def chunk_deck(src: dict, slides: list[tuple[int, list[str]]]) -> list[Chunk]:
+    """
+    One chunk per slide, with thin slides folded into the next.
+
+    A slide holding only a section title is not worth retrieving on its own,
+    but it is useful context for the slide that follows it, so it is carried
+    forward rather than dropped.
+    """
+    chunks: list[Chunk] = []
+    carry: list[str] = []
+
+    for num, raw in slides:
+        paras = clean(raw)
+        if not paras:
+            continue
+
+        body = carry + paras
+        text = "\n".join(body)
+
+        # Too thin to stand alone: hold it over for the next slide.
+        if len(text) < 140 and num != slides[-1][0]:
+            carry = body
+            continue
+        carry = []
+
+        module = src.get("module")
+        cite = (
+            f"Module {module}, slide {num}"
+            if module
+            else f"{src['title']}, slide {num}"
+        )
+
+        chunks.append(
+            Chunk(
+                id=f"{src['id']}-s{num}",
+                doc_id=src["id"],
+                doc_title=src["title"],
+                kind=src["kind"],
+                module=module,
+                slide=num,
+                heading=heading_of(paras),
+                text=text,
+                cite=cite,
+            )
+        )
+
+    return chunks
+
+
+def chunk_doc(src: dict, paras: list[str]) -> list[Chunk]:
+    """A flat document: group paragraphs into chunks of roughly 900 characters."""
+    chunks: list[Chunk] = []
+    buf: list[str] = []
+    size = 0
+    part = 1
+
+    def flush() -> None:
+        nonlocal buf, size, part
+        if not buf:
+            return
+        chunks.append(
+            Chunk(
+                id=f"{src['id']}-p{part}",
+                doc_id=src["id"],
+                doc_title=src["title"],
+                kind=src["kind"],
+                module=src.get("module"),
+                slide=None,
+                heading=heading_of(buf),
+                text="\n".join(buf),
+                cite=f"{src['title']}, part {part}",
+            )
+        )
+        buf, size, part = [], 0, part + 1
+
+    for p in clean(paras):
+        buf.append(p)
+        size += len(p)
+        if size >= 900:
+            flush()
+    flush()
+    return chunks
+
+
+# ------------------------------------------------------------------- main
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Build the FactoryOS syllabus corpus.")
+    ap.add_argument("--src", default=str(DEFAULT_SRC), help="folder holding the decks")
+    ap.add_argument(
+        "--out",
+        default=str(Path(__file__).resolve().parent.parent / "packages" / "rag" / "data" / "corpus.json"),
+    )
+    args = ap.parse_args()
+
+    src_dir = Path(args.src)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    documents: list[dict] = []
+    chunks: list[Chunk] = []
+    missing: list[str] = []
+
+    for src in SOURCES:
+        path = src_dir / src["file"]
+        if not path.exists():
+            missing.append(src["file"])
+            continue
+
+        if path.suffix.lower() == ".pptx":
+            slides = pptx_slides(path)
+            got = chunk_deck(src, slides)
+            units = len(slides)
+        else:
+            paras = docx_paragraphs(path)
+            got = chunk_doc(src, paras)
+            units = len(paras)
+
+        chunks.extend(got)
+        documents.append(
+            {
+                "id": src["id"],
+                "title": src["title"],
+                "kind": src["kind"],
+                "module": src.get("module"),
+                "source": src["file"],
+                "units": units,
+                "chunks": len(got),
+            }
+        )
+        print(f"  {src['title']:<48} {units:>4} units  ->  {len(got):>3} chunks")
+
+    if missing:
+        print("\nNot found in the source folder:", file=sys.stderr)
+        for m in missing:
+            print(f"  - {m}", file=sys.stderr)
+
+    if not chunks:
+        print("\nNothing ingested. Pass --src with the folder holding the decks.", file=sys.stderr)
+        return 1
+
+    payload = {
+        "version": 1,
+        "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        # A digest of the text, so a stale corpus is visible in a diff as one
+        # changed line rather than as a thousand reordered ones.
+        "digest": hashlib.sha256(
+            "".join(c.text for c in chunks).encode("utf-8")
+        ).hexdigest()[:16],
+        "documents": documents,
+        "chunks": [asdict(c) for c in chunks],
+    }
+
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    words = sum(len(c.text.split()) for c in chunks)
+    print(
+        f"\nWrote {out_path}"
+        f"\n  {len(documents)} documents · {len(chunks)} chunks · ~{words:,} words"
+        f"\n  {out_path.stat().st_size / 1024:.0f} KB"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

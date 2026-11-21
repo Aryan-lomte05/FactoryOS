@@ -1,0 +1,193 @@
+/* The syllabus search. */
+
+.syl-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.syl-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.syl-input {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 13px 40px 13px 42px;
+  font-size: 15px;
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.syl-input::placeholder { color: var(--ghost); }
+
+.syl-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.syl-clear {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: 0;
+  color: var(--faint);
+  cursor: pointer;
+  display: flex;
+  padding: 4px;
+}
+
+.syl-clear:hover { color: var(--text); }
+
+.syl-filters {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.syl-samples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.syl-note {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--faint);
+  max-width: 82ch;
+}
+
+.syl-note code {
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+/* ---- results ------------------------------------------------------------- */
+
+.syl-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.syl-hit { overflow: hidden; }
+
+.syl-hit-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 16px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--t-fast) var(--ease-out);
+}
+
+.syl-hit-head:hover { background: rgba(255, 255, 255, 0.022); }
+
+.syl-rank {
+  flex: none;
+  font-size: 11px;
+  color: var(--ghost);
+  padding-top: 2px;
+}
+
+.syl-hit-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.syl-hit-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.syl-hit-snippet {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.syl-hit-meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 1px;
+}
+
+.syl-score {
+  font-size: 11px;
+  color: var(--ingot);
+  min-width: 34px;
+  text-align: right;
+}
+
+.syl-hit-body {
+  border-top: 1px solid var(--line);
+  padding: 14px 16px;
+  animation: pcase-in var(--t-base) var(--ease-out);
+}
+
+.syl-full {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.syl-matched {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ghost);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.syl-matched code {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--accent);
+  background: var(--accent-wash);
+  border: 1px solid var(--line-hot);
+  border-radius: 3px;
+  padding: 1px 5px;
+}

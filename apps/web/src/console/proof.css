@@ -1,0 +1,257 @@
+.proof {
+  position: relative;
+  z-index: 1;
+  padding: 40px var(--gutter) 96px;
+  max-width: 1180px;
+}
+
+.proof-head {
+  margin-bottom: 28px;
+}
+
+.proof-title {
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  margin: 10px 0 12px;
+  color: var(--text-strong);
+}
+
+.proof-lede {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* ---- the verdict banner --------------------------------------------------
+   Borrowed from Black Box's firewall verdict: the word, a ghost of the word
+   behind it at low opacity, and the evidence alongside. */
+
+.verdict-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  overflow: hidden;
+  padding: 22px 26px;
+  margin-bottom: 26px;
+  border-radius: var(--radius);
+  border: 1px solid;
+}
+
+.vb-pass {
+  background: linear-gradient(90deg, var(--fav-bg), transparent 70%), var(--panel);
+  border-color: color-mix(in srgb, var(--fav) 34%, transparent);
+}
+
+.vb-fail {
+  background: linear-gradient(90deg, var(--adv-bg), transparent 70%), var(--panel);
+  border-color: color-mix(in srgb, var(--adv) 34%, transparent);
+}
+
+.vb-ghost {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 5.5rem;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  opacity: 0.1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.vb-pass .vb-ghost,
+.vb-pass .vb-mark { color: var(--fav); }
+.vb-fail .vb-ghost,
+.vb-fail .vb-mark { color: var(--adv); }
+
+.vb-mark {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 2.6rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  padding: 10px 18px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+}
+
+.vb-body { min-width: 0; }
+
+.vb-line {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.vb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+  margin: 0;
+}
+
+.vb-stats div { display: flex; flex-direction: column; gap: 2px; }
+
+.vb-stats dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.vb-stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.vb-ok { color: var(--fav); }
+.vb-bad { color: var(--adv); }
+
+/* ---- filter chips ---------------------------------------------------------- */
+
+.proof-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  appearance: none;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 99px;
+  padding: 5px 14px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all var(--t-fast) var(--ease-out);
+}
+
+.chip:hover { color: var(--text); border-color: var(--line-strong); }
+
+.chip-on {
+  background: var(--accent-wash);
+  border-color: var(--line-hot);
+  color: var(--accent);
+}
+
+/* ---- the case list ----------------------------------------------------------- */
+
+.proof-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pcase { overflow: hidden; }
+
+.pcase-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 18px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--t-fast) var(--ease-out);
+}
+
+.pcase-head:hover { background: rgba(255, 255, 255, 0.022); }
+
+.pcase-ord {
+  flex: none;
+  font-size: 11px;
+  color: var(--ghost);
+  letter-spacing: 0.1em;
+}
+
+.pcase-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pcase-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.pcase-cite {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.pcase-badge {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.pb-ok { color: var(--fav); background: var(--fav-bg); border-color: color-mix(in srgb, var(--fav) 26%, transparent); }
+.pb-bad { color: var(--adv); background: var(--adv-bg); border-color: color-mix(in srgb, var(--adv) 26%, transparent); }
+
+.pcase-body {
+  border-top: 1px solid var(--line);
+  padding: 0 0 6px;
+  animation: pcase-in var(--t-base) var(--ease-out);
+}
+
+@keyframes pcase-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pcase-question {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  border-bottom: 1px solid var(--line);
+  max-width: 86ch;
+}
+
+.pcase-expected { color: var(--muted); }
+.pcase-actual { color: var(--ingot); font-weight: 500; }
+
+.pcase-expected .verdict,
+.pcase-actual .verdict { margin-left: 6px; }
+
+.tick {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tick-ok { color: var(--fav); }
+.tick-bad { color: var(--adv); }
+
+.tick-ok::before { content: '\2713\00a0'; }
+.tick-bad::before { content: '\2715\00a0'; }

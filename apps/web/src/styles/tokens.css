@@ -1,0 +1,105 @@
+/* ============================================================================
+   FactoryOS design tokens --- "Cost, traced."
+
+   The metaphor is a foundry floor at night. Surfaces are graphite; cost is
+   molten copper while it is still moving and pale ingot once it has set.
+
+   Two rules this file exists to enforce:
+
+     1. One accent. Copper means cost. Nothing else is copper.
+     2. Verdict colours are data, never decoration. Ledger green is Favourable
+        and signal red is Adverse, and they appear nowhere else -- not on a
+        button, not on a hover state, not on a border. If something on screen
+        is green, it means a variance went our way.
+   ========================================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- surfaces: the shop floor, darkest to raised ---------------------- */
+  --bg: #06070a;
+  --bg-deep: #030406;
+  --panel: #0e1014;
+  --raised: #16181e;
+  --raised-2: #1d2027;
+  --line: rgba(255, 255, 255, 0.075);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-hot: rgba(226, 118, 60, 0.35);
+
+  /* ---- type ------------------------------------------------------------- */
+  --text: #e8e6e3;
+  --text-strong: #ffffff;
+  --muted: #a6a39e;
+  --faint: #807d78;
+  --ghost: #56534f;
+
+  /* ---- the one accent: molten copper ------------------------------------ */
+  --accent: #e2763c;
+  --accent-hot: #ff9557;
+  --accent-dim: #8a4722;
+  --accent-wash: rgba(226, 118, 60, 0.1);
+
+  /* ---- cost, set: the finished figure ----------------------------------- */
+  --ingot: #d9c08a;
+  --ingot-dim: #8d7c56;
+
+  /* ---- verdicts (DATA ONLY) --------------------------------------------- */
+  --fav: #3fb863;          /* Favourable */
+  --fav-bg: #0b2416;
+  --adv: #ef4444;          /* Adverse */
+  --adv-bg: #2a0f12;
+  --nil: #6b7280;
+
+  /* ---- the five elements of cost, used in the flow diagram and legends --- */
+  --el-material: #c98a4b;
+  --el-labour: #6ba3d6;
+  --el-overhead: #a98ad6;
+  --el-admin: #79a89b;
+  --el-selling: #cf7fa6;
+
+  /* ---- standard vs actual ------------------------------------------------ */
+  --std: #60a5fa;
+  --act: #f59e0b;
+
+  /* ---- geometry ---------------------------------------------------------- */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+  --gutter: max(1.25rem, 4vw);
+
+  /* ---- type families ------------------------------------------------------
+     Display: an extended grotesque for statements.
+     Serif:   the ledger voice, for asides and the landing's big lines.
+     Sans:    the interface.
+     Mono:    every number, with tabular figures and ligatures off. */
+  --font-display: 'Archivo Variable', 'Geist Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* ---- motion -------------------------------------------------------------
+     One ease for entrances, one for reversible transitions. Durations are
+     named so a change of pace is a one-line change, not a search. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 140ms;
+  --t-base: 260ms;
+  --t-slow: 560ms;
+
+  /* ---- elevation ---------------------------------------------------------- */
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  --shadow-pop: 0 32px 64px -24px rgba(0, 0, 0, 0.92), 0 0 0 1px var(--line);
+}
+
+/* A printed cost sheet is the one place this product goes light. */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --raised: #f6f5f3;
+    --text: #15161a;
+    --muted: #4b4f57;
+    --line: #d8d6d2;
+  }
+}

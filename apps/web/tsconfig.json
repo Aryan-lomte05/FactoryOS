@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@factoryos/engine": ["../../packages/engine/src/index.ts"],
+      "@factoryos/proof": ["../../packages/proof/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

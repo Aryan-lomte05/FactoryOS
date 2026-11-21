@@ -1,0 +1,58 @@
+# Every push and every pull request runs the whole suite, including the
+# textbook problems. Vercel deploys main on its own; this is the gate that
+# says whether what it deployed still reproduces the source material.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, test, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Electron's postinstall downloads a ~100 MB binary that CI never runs.
+      - name: Install
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      - name: Typecheck the engine
+        run: npx tsc -p packages/engine/tsconfig.json --noEmit
+
+      - name: Typecheck Foreman
+        run: npx tsc -p packages/foreman/tsconfig.json --noEmit
+
+      - name: Typecheck the app
+        run: npx tsc -p apps/web/tsconfig.json --noEmit
+
+      # The one that matters: does it still reproduce the textbook?
+      - name: Run the proof suite and the engine tests
+        run: npx vitest run --reporter=verbose
+
+      - name: Build
+        run: npm run build
+
+      # If the generated proof document no longer matches the suite, the
+      # repository is advertising results it does not produce.
+      - name: Check docs/PROOF.md is current
+        run: |
+          npx tsx scripts/gen-proof-doc.ts
+          git diff --exit-code docs/PROOF.md \
+            || (echo "::error::docs/PROOF.md is stale. Run: npm run docs:proof" && exit 1)

@@ -1,0 +1,20 @@
+{
+  "name": "factoryos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @factoryos/web",
+    "build": "npm run build -w @factoryos/engine && npm run build -w @factoryos/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b --pretty",
+    "proof": "vitest run packages/proof"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5",
+    "@types/node": "^22.13.5"
+  }
+}

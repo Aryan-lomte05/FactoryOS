@@ -5,9 +5,9 @@
   "description": "FactoryOS as a desktop application",
   "main": "main.cjs",
   "scripts": {
-    "start": "npm run build -w @factoryos/web && electron .",
-    "pack": "npm run build -w @factoryos/web && node ../../scripts/build-desktop.mjs --dir",
-    "dist": "npm run build -w @factoryos/web && node ../../scripts/build-desktop.mjs"
+    "start": "electron .",
+    "pack": "node ../../scripts/build-desktop.mjs --dir",
+    "dist": "node ../../scripts/build-desktop.mjs"
   },
   "devDependencies": {
     "electron": "33.4.11",

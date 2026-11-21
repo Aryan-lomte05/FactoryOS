@@ -14,7 +14,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b --pretty",
     "proof": "vitest run packages/proof",
-    "docs:proof": "tsx scripts/gen-proof-doc.ts"
+    "docs:proof": "tsx scripts/gen-proof-doc.ts",
+    "desktop": "npm run build -w @factoryos/web && node scripts/build-desktop.mjs",
+    "desktop:dir": "npm run build -w @factoryos/web && node scripts/build-desktop.mjs --dir"
   },
   "devDependencies": {
     "@types/node": "^22.13.5",

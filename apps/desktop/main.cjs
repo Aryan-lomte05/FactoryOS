@@ -12,8 +12,18 @@
 
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
 
-const DIST = path.join(__dirname, '..', 'web', 'dist');
+/* Two layouts to support: packaged, where the bundle sits beside this file,
+ * and run-from-the-repo, where it is still in the web workspace. */
+const DIST = [
+  path.join(__dirname, 'dist'),
+  path.join(__dirname, '..', 'web', 'dist'),
+].find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+
+if (!DIST) {
+  throw new Error('No web bundle found. Run "npm run build -w @factoryos/web" first.');
+}
 
 function createWindow() {
   const win = new BrowserWindow({

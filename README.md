@@ -350,9 +350,18 @@ python scripts/ingest_corpus.py --src "path/to/the/decks"
 **As a desktop application** — no dev server, no browser to configure, no network:
 
 ```bash
-npm run dist -w @factoryos/desktop     # a Windows installer in apps/desktop/release
-npm start -w @factoryos/desktop        # or just run it
+npm run desktop:dir    # an app folder in apps/desktop/release/win-unpacked
+npm run desktop        # the full NSIS installer and a portable exe
 ```
+
+Packaging runs from a staging directory that declares no dependencies. That is
+deliberate: electron-builder's "install production dependencies" step, run inside an npm workspace,
+reifies the *root* tree and prunes every devDependency — including the very binary it is in the
+middle of invoking. Staging puts the build out of its own reach.
+
+On Windows the signing step fails with `Cannot create symbolic link` unless Developer Mode is on;
+the application is already fully built by that point and only the signature is missing, which an
+in-person demo does not need.
 
 All build caches stay beside the repository in `dev-cache/`, not under the user profile. Electron and
 electron-builder default to `AppData` / `~/Library`, which is the system drive — usually the one

@@ -7,11 +7,20 @@
 ```
 packages/engine     pure TypeScript — no dependencies, no I/O, no state
 packages/proof      the textbook problems as factory models
-packages/foreman    the AI layer, kept away from the arithmetic
+packages/rag        BM25 over the lecture decks and tutorials
+packages/foreman    the AI layer, kept away from both the arithmetic and the facts
 apps/web            React 19 + Vite + TypeScript strict
 apps/desktop        Electron, loading the same bundle
 api/                one edge function holding the Groq key server side
 ```
+
+Three sources of truth, and only one of them is a model:
+
+| | | |
+|---|---|---|
+| **the engine** | computes figures | arithmetic, never a model |
+| **the retriever** | finds what was taught | lexical search, never a model |
+| **Foreman** | puts them into sentences | a model, never a figure |
 
 **Dependencies point inward only.** The engine does not import from the UI, does not know the UI
 exists, and could be published as a library tomorrow without changing a line. Foreman imports the
@@ -132,13 +141,80 @@ crashing the console.
 
 ---
 
-## Foreman: the model does not do arithmetic
+## Retrieval: the corpus is a build artefact, not a runtime dependency
+
+```
+scripts/ingest_corpus.py  →  packages/rag/data/corpus.json  →  SyllabusIndex, in the browser
+```
+
+The five lecture decks, nine tutorial sheets and the project brief are extracted slide by slide by a
+Python script and committed as JSON: 260 chunks, ~27,000 words, 233 KB.
+
+Committed rather than parsed at runtime, for two reasons. The demo runs offline, so nothing may
+depend on a file sitting in someone's Downloads folder at the moment a question is asked. And a
+committed corpus is **reviewable** — you can read exactly what the system is allowed to quote, in a
+diff, before it ever answers anything.
+
+The source list is written out explicitly rather than globbed. Downloads holds a thousand files and
+several near-identical copies of each deck; guessing which is current is how a corpus quietly ends
+up containing last term's slides.
+
+### Chunking
+
+One chunk per slide. A slide holding only a section title is not worth retrieving alone but is
+useful context for the slide after it, so it is carried forward rather than dropped. Deck titles
+repeat on every slide and are deduplicated — left in, they dominate the term statistics and every
+query matches everything.
+
+### Why BM25
+
+Embeddings would mean a paid API or a runtime model download. Both are ruled out by *free* and
+*offline*.
+
+That is not a compromise here. On a single-subject corpus of exact technical terms, lexical
+retrieval is the better tool: a question about "margin of safety" wants the slide that says margin
+of safety. It is also sub-millisecond and deterministic, which matches the rest of the system.
+
+BM25's real weakness — paraphrase with no shared vocabulary — is almost entirely abbreviations in
+this domain, and `tokenize.ts` handles those directly: `BEP`, `MoS`, `WIP`, `OAR`, `EBQ`, `COGS` and
+the rest expand to their spelled forms on both sides of the match; figures normalise across
+formatting (`₹10,85,000` → `1085000`); `labour`/`labor` resolve both ways.
+
+Stemming is deliberately light. A full Porter stemmer would conflate "costing" with "cost", which is
+wrong here — costing is a named technique, not the gerund of a verb.
+
+### Scoring
+
+Standard Okapi BM25 (`k1 = 1.4`, `b = 0.72`) plus three domain adjustments:
+
+| | |
+|---|---|
+| **heading bonus** ×1.6 | a term in the slide's title beats the same term buried in a table |
+| **phrase bonus** up to ×1.42 | adjacent query pairs found in the chunk |
+| **kind weighting** | module 1.0, reference 0.92, tutorial 0.82 — a tutorial asks, a lecture answers |
+
+Results are cut relative to the best hit rather than at an absolute score, because an absolute
+threshold needs retuning every time the corpus changes. An off-topic question therefore returns
+nothing at all rather than the least-bad match — which is the behaviour that keeps Foreman from
+citing something irrelevant with confidence.
+
+---
+
+## Foreman: the model does not do arithmetic, and does not answer from memory
 
 ```
 routeTopic(question)      keywords → a topic. Instant, free, offline, right most of the time.
+syllabus().search(q)      what the course says. Lexical, no model.
 collectFacts(topic, ctx)  run the engine. These are the only numbers that exist.
-generate(q, facts, opts)  the model writes prose over figures it is handed.
+generate(q, facts, srcs)  the model writes prose over both, and cites.
 ```
+
+Both middle steps run *before* any model is consulted, and the model is handed their output as
+material it may quote but not extend. So an answer can be unfluent, or can admit it does not know,
+but it cannot invent a figure or attribute something to the syllabus that is not in it.
+
+A definitional question (`what is apportionment?`) routes to the corpus; a question about this plant
+(`what is **our** overhead rate?`) routes to the engine. The possessive is what separates them.
 
 The system prompt forbids arithmetic explicitly, and the user prompt contains a `FIGURES` block the
 model is told to quote exactly and not extend. The UI then renders those same figures *beneath* the
@@ -156,10 +232,10 @@ ollama   → groq   → offline
 offline
 ```
 
-The offline provider composes the engine's own observations into prose. It is the **floor**, not a
-degraded mode: because every number already comes from the engine and every topic already carries
-plain sentences describing it, an answer written with no model at all is still correct and still
-cites its figures. It is merely less fluent.
+The offline provider composes the engine's observations into prose and **quotes the retrieved
+passage verbatim with its citation**. It is the **floor**, not a degraded mode — and for a
+definitional question it is arguably the better answer: it is the lecturer's own wording, cited,
+rather than a paraphrase. It is merely less fluent.
 
 The demo happens in a room with no Wi-Fi. A feature that fails there is worse than one that was never
 promised.
@@ -201,8 +277,10 @@ uses, so a bad file is reported in the same words as a bad edit.
 ## Testing
 
 ```
-packages/proof/test/proof.test.ts     every textbook problem — generated from runProofs()
-packages/engine/test/general.test.ts  what no slide exercise covers
+packages/proof/test/proof.test.ts       every textbook problem — generated from runProofs()
+packages/engine/test/general.test.ts    what no slide exercise covers
+packages/rag/test/retrieval.test.ts     retrieval quality
+packages/foreman/test/foreman.test.ts   routing, prompt contents, the offline floor
 ```
 
 The second file is where the engine is pushed past its source material: sub-assembly trees and cycle
@@ -210,11 +288,11 @@ refusal, scrap grossing, every class of validation error, multi-product capacity
 and a scale test — 40 departments, 8 mutually-serving service departments, a 200-line product.
 
 ```
- Test Files  2 passed (2)
-      Tests  106 passed (106)
+ Test Files  4 passed (4)
+      Tests  143 passed (143)
 ```
 
-### A defect the tests actually caught
+### Defects the tests actually caught
 
 The mix break-even test failed by ₹2.29. Not a wrong expectation — a real rounding defect: break-even
 *unit counts* were being published at two decimals and then multiplied by a selling price, so
@@ -222,6 +300,11 @@ The mix break-even test failed by ₹2.29. Not a wrong expectation — a real ro
 
 The fix was to the rounding discipline, not the test: a quantity that other figures multiply is
 carried at working precision and rounded only for display.
+
+A second one, in Foreman's router. `routeTopic('why did actual cost differ from standard')` returned
+`undefined` and fell through to a generic overview — and that exact sentence is one of the
+suggestion chips the UI ships. It would have failed on the first click in a live demo. The keyword
+list now covers the phrasings a student actually uses, not only the ones the author thought of.
 
 ---
 

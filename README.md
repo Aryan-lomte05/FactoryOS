@@ -8,8 +8,9 @@
 absorption, cost sheet, break-even and variance forensics out — and every figure on screen opens to
 show the formula and the inputs that produced it.
 
-[![tests](https://img.shields.io/badge/tests-106%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![tests](https://img.shields.io/badge/tests-143%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![proof](https://img.shields.io/badge/textbook%20problems-14%20reproduced-d9c08a?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![rag](https://img.shields.io/badge/RAG-260%20passages%20indexed-a98ad6?style=flat-square&labelColor=0e1014)](#the-syllabus-rag-over-what-was-actually-taught)
 [![engine](https://img.shields.io/badge/engine-zero%20dependencies-e2763c?style=flat-square&labelColor=0e1014)](#architecture)
 [![typescript](https://img.shields.io/badge/TypeScript-strict-60a5fa?style=flat-square&labelColor=0e1014)](#architecture)
 [![offline](https://img.shields.io/badge/runs-fully%20offline-a6a39e?style=flat-square&labelColor=0e1014)](#running-it)
@@ -126,10 +127,13 @@ achieved** — so a factory that simply made fewer units does not come out looki
 Ask *"why did it cost more than standard?"* and Foreman answers in prose, with every figure it
 quoted listed underneath.
 
-**The model never performs a calculation.** It chooses which question is being asked; the engine
-computes; the model writes sentences over figures it is handed and told not to invent. A language
-model asked to divide 13,680 by 1,000 is usually right and occasionally wrong, and a costing tool
-that is occasionally wrong is worse than no tool at all.
+**The model never performs a calculation, and it never answers from general knowledge.** It chooses
+which question is being asked; the engine computes the figures; the retriever finds what the course
+actually taught; and the model writes sentences over both — cited, and told not to invent either.
+
+A language model asked to divide 13,680 by 1,000 is usually right and occasionally wrong, and a
+costing tool that is occasionally wrong is worse than no tool at all. The same is true of a model
+asked what a lecturer said.
 
 Three providers, tried in the order that keeps a demo alive:
 
@@ -143,6 +147,58 @@ The last one is the floor, not a degraded mode. Because every number already com
 an answer composed without any model is still correct and still cites its figures — merely less
 fluent. The demo happens in a room with no Wi-Fi, and a feature that fails there is worse than one
 that was never promised.
+
+---
+
+## The syllabus: RAG over what was actually taught
+
+The engine answers questions *about this factory*. It cannot answer what a term means — and a model
+answering that from memory is a model that will eventually attribute something to the syllabus that
+is not in it.
+
+<img src="docs/images/syllabus.png" alt="The Syllabus screen: retrieval over the course material" width="100%">
+
+So the course material is a first-class part of the system: **five lecture decks, nine tutorial
+sheets and the project brief**, extracted slide by slide at build time and committed as JSON —
+260 passages, ~27,000 words, 233 KB.
+
+```
+scripts/ingest_corpus.py  →  packages/rag/data/corpus.json  →  BM25 index, in the browser
+```
+
+Build-time and committed, rather than parsed at runtime, for two reasons: the demo runs offline and
+cannot depend on a file sitting in someone's Downloads folder, and **a committed corpus is
+reviewable** — you can read exactly what the system is allowed to quote, in a diff, before it
+answers anything.
+
+### Why BM25 and not embeddings
+
+Embeddings would mean either a paid API or a model downloaded at runtime. This has to be free and
+has to work in a room with no network, so both are out.
+
+That constraint turned out not to be a compromise. On a 27,000-word single-subject corpus full of
+exact technical terms, lexical retrieval is genuinely the better tool: someone asking about "margin
+of safety" wants the slide that *says* margin of safety, not the one that is semantically adjacent.
+It runs in about a millisecond, needs no model, and is completely deterministic — the same property
+the rest of the engine is built on.
+
+What BM25 genuinely cannot do is match a paraphrase sharing no vocabulary. In this domain nearly all
+of that gap is abbreviations, so the tokeniser closes it directly:
+
+| You type | The slide says | Why it matches |
+|---|---|---|
+| `BEP` | "break even point" | abbreviations expand before indexing **and** querying |
+| `MoS` | "margin of safety" | ″ |
+| `₹10,85,000` | `10,85,000` | figures normalise across formatting and grouping |
+| `labor` | "labour" | spelling variants resolve in both directions |
+
+On top of standard Okapi BM25: a **heading bonus** (a term in the slide's title beats one buried in
+a table of figures), a **phrase bonus** (`margin of safety` as a phrase beats three loose words),
+and **kind weighting** — a lecture slide outranks a tutorial sheet on a tie, because a tutorial asks
+the question and a lecture answers it.
+
+24 tests fix this behaviour, including the one that matters most: an off-topic question returns
+**nothing**, rather than the least-bad match.
 
 ---
 
@@ -223,14 +279,23 @@ cannot assume any of that.
 ```
 packages/engine     pure TypeScript — no dependencies, no I/O, no state
 packages/proof      the textbook problems as factory models
-packages/foreman    the AI layer, kept away from the arithmetic
+packages/rag        BM25 over the lecture decks and tutorials
+packages/foreman    the AI layer, kept away from both the arithmetic and the facts
 apps/web            React 19 + Vite + TypeScript strict
 apps/desktop        Electron, loading the same bundle
 api/                one edge function holding the Groq key server side
 ```
 
+The division of labour, stated plainly:
+
+| | | |
+|---|---|---|
+| **the engine** | computes figures | arithmetic, never a model |
+| **the retriever** | finds what was taught | lexical search, never a model |
+| **Foreman** | puts them into sentences | a model, never a figure |
+
 **Dependencies point inward only.** The engine does not know the UI exists. Foreman cannot produce a
-figure the engine did not compute. The UI stores nothing derived — every figure recomputes from the
+figure the engine did not compute, nor a citation the retriever did not return. The UI stores nothing derived — every figure recomputes from the
 factory on render, because a cached number is a number that can contradict its own inputs.
 
 The engine being pure is what buys the rest: a scenario is `runPlant()` on a modified copy, so a
@@ -273,6 +338,15 @@ npm run proof        # just the textbook problems
 npm run typecheck    # strict, with noUncheckedIndexedAccess
 ```
 
+> **Install from the repository root.** `npm install -w <workspace>` prunes the rest of the tree in
+> this layout — it will quietly remove Vite and break the web build.
+
+**Rebuilding the syllabus corpus**, only needed if the decks themselves change:
+
+```bash
+python scripts/ingest_corpus.py --src "path/to/the/decks"
+```
+
 **As a desktop application** — no dev server, no browser to configure, no network:
 
 ```bash
@@ -280,10 +354,24 @@ npm run dist -w @factoryos/desktop     # a Windows installer in apps/desktop/rel
 npm start -w @factoryos/desktop        # or just run it
 ```
 
-**Deploying.** The repo is Vercel-ready (`vercel.json`). Set `GROQ_API_KEY` in the project's
-environment and the hosted build routes Foreman through `/api/foreman`, so the key stays server side
-— a key the browser can read is a key every visitor can read. Without it the site still works; it
-falls back to the engine's own output.
+All build caches stay beside the repository in `dev-cache/`, not under the user profile. Electron and
+electron-builder default to `AppData` / `~/Library`, which is the system drive — usually the one
+with least room — and they run to several hundred megabytes with nothing in the project hinting at
+it. Override with `FACTORYOS_CACHE_DIR` if your project drive is the small one.
+
+**Deploying.** The repo is Vercel-ready (`vercel.json`) and auto-deploys on every push to `main`.
+Set `GROQ_API_KEY` in the project's environment and the hosted build routes Foreman through
+`/api/foreman`, so the key stays server side — a key the browser can read is a key every visitor can
+read. Without it the site still works; it falls back to a local model, and then to the engine and
+the retriever on their own.
+
+**Running Foreman against a local model.** Ollama refuses cross-origin requests by default, so start
+it with this page's origin allowed, or the browser's `fetch` fails with nothing useful to show:
+
+```bash
+OLLAMA_ORIGINS=* ollama serve            # macOS / Linux
+$env:OLLAMA_ORIGINS="*"; ollama serve    # PowerShell
+```
 
 ---
 

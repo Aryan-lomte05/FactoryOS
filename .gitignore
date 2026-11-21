@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-electron/
+release/
+.env
+.env.local
+*.log
+.vite/
+coverage/
+.DS_Store
+.vercel
+*.tsbuildinfo

@@ -3,12 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#06070a" />
+
+    <!-- Paper, matching --bg. The app declares color-scheme: light, so there
+         is no dark variant to offer. -->
+    <meta name="theme-color" content="#e9e3d5" />
+
+    <title>FactoryOS - Cost, traced.</title>
     <meta
       name="description"
-      content="FactoryOS - a cost accounting intelligence system. Bill of materials in, standard cost, overhead absorption, break-even and variance forensics out, with every figure traceable to its source."
+      content="A cost accounting system for a factory. Bill of materials in; standard cost, overhead absorption, cost sheet, break-even and variance forensics out, with every figure traceable to the record it came from."
     />
-    <title>FactoryOS - Cost, traced.</title>
+
+    <!-- The mark: an original and its carbon copy. SVG scales to every size a
+         browser asks for, so there is no .ico and no set of PNGs to keep in
+         step with it. -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./og.png" />
+
+    <!-- Link previews. Social platforms do not render SVG, so this one is a
+         PNG, rendered from the product's own type and tokens. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FactoryOS" />
+    <meta property="og:title" content="FactoryOS - Cost, traced." />
+    <meta
+      property="og:description"
+      content="A cost accounting system for a factory. Every figure opens to the formula, the inputs and the record behind it."
+    />
+    <meta property="og:image" content="https://factoryos-lilac.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A cost voucher showing a teak bench costing 2,300 rupees, stamped 79/79 checks pass." />
+    <meta property="og:url" content="https://factoryos-lilac.vercel.app/" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FactoryOS - Cost, traced." />
+    <meta
+      name="twitter:description"
+      content="A cost accounting system for a factory. Every figure opens to the formula, the inputs and the record behind it."
+    />
+    <meta name="twitter:image" content="https://factoryos-lilac.vercel.app/og.png" />
   </head>
   <body>
     <div id="root"></div>

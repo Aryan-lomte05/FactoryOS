@@ -16,6 +16,7 @@ import clsx from 'clsx';
 import { syllabus, CORPUS, type Hit } from '@factoryos/rag';
 import { Button, Empty, Panel, Pill, Section, Segmented } from '../components/ui';
 import './syllabus.css';
+import { plain } from '../components/text';
 
 const MODULE_OPTIONS: ReadonlyArray<{ value: number | 'all'; label: string }> = [
   { value: 'all', label: 'All' },
@@ -81,7 +82,7 @@ export function Syllabus(): ReactElement {
         lede={
           <>
             Every lecture deck and tutorial sheet, indexed and searchable. This is the same retrieval
-            Foreman uses to ground its answers &mdash; shown working, so a citation under an answer can
+            Foreman uses to ground its answers, shown working, so a citation under an answer can
             be checked against the slide it came from.
           </>
         }
@@ -92,7 +93,7 @@ export function Syllabus(): ReactElement {
         <input
           className="syl-input"
           value={query}
-          placeholder="Ask the syllabus — &ldquo;how is a service department re-apportioned?&rdquo;"
+          placeholder="Ask the syllabus: how is a service department re-apportioned?"
           aria-label="Search the syllabus"
           autoFocus
           onChange={(e) => setQuery(e.target.value)}
@@ -140,15 +141,15 @@ export function Syllabus(): ReactElement {
             ))}
           </div>
           <p className="syl-note">
-            Retrieval is BM25 over the extracted slides, with abbreviations expanded before matching
-            &mdash; so <code>BEP</code> finds a slide that only ever writes &ldquo;break even
+            Retrieval is BM25 over the extracted slides, with abbreviations expanded before matching,
+            so <code>BEP</code> finds a slide that only ever writes &ldquo;break even
             point&rdquo;, and <code>&#8377;10,85,000</code> finds one that prints{' '}
             <code>10,85,000</code>. It runs in about a millisecond and needs no model.
           </p>
         </Panel>
       ) : hits.length === 0 ? (
         <Empty>
-          Nothing in the course material matches that. The index covers Modules 1&ndash;5 and the
+          Nothing in the course material matches that. The index covers Modules 1 to 5 and the
           tutorials; it will not answer from anywhere else.
         </Empty>
       ) : (
@@ -190,11 +191,11 @@ function Result({
         <ChevronRight size={15} strokeWidth={2} className="syl-chev" aria-hidden="true" />
         <span className="syl-rank mono">{String(rank).padStart(2, '0')}</span>
         <span className="syl-hit-main">
-          <span className="syl-hit-title">{hit.chunk.heading || hit.chunk.doc_title}</span>
-          <span className="syl-hit-snippet">{highlight(hit.snippet, hit.matched)}</span>
+          <span className="syl-hit-title">{plain(hit.chunk.heading || hit.chunk.doc_title)}</span>
+          <span className="syl-hit-snippet">{highlight(plain(hit.snippet), hit.matched)}</span>
         </span>
         <span className="syl-hit-meta">
-          <Pill tone={hit.chunk.kind === 'module' ? 'cost' : 'neutral'}>{hit.chunk.cite}</Pill>
+          <Pill tone={hit.chunk.kind === 'module' ? 'cost' : 'neutral'}>{plain(hit.chunk.cite)}</Pill>
           <span className="syl-score mono" title={`relevance ${relevance}% of best hit`}>
             {relevance}%
           </span>
@@ -203,7 +204,7 @@ function Result({
 
       {open ? (
         <div className="syl-hit-body">
-          <pre className="syl-full">{hit.chunk.text}</pre>
+          <pre className="syl-full">{plain(hit.chunk.text)}</pre>
           <p className="syl-matched">
             matched&nbsp;
             {hit.matched.map((t) => (

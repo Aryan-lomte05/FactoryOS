@@ -23,6 +23,7 @@ import {
   type PlantResult,
 } from '@factoryos/engine';
 import { Button, Empty, NumberInput, Panel, Pill, Section, Select } from '../components/ui';
+import { plain } from '../components/text';
 import { usePlan } from '../state/store';
 import { useFactory, usePlant } from '../state/derive';
 
@@ -219,7 +220,7 @@ export function Scenarios(): ReactElement {
                 const good = r.higherIsBetter ? r.delta > 0 : r.delta < 0;
                 return (
                   <tr key={r.label} className={dir === 'flat' ? undefined : 'sc-row-moved'}>
-                    <td>{r.label}</td>
+                    <td>{plain(r.label)}</td>
                     <td className="num cell-dim">
                       {r.format(r.before)}
                     </td>
@@ -232,13 +233,13 @@ export function Scenarios(): ReactElement {
                     <td
                       className={clsx('num', dir === 'flat' ? 'sc-delta-flat' : good ? 'sc-delta-down' : 'sc-delta-up')}
                     >
-                      {dir === 'flat' ? '—' : `${r.delta > 0 ? '+' : '−'}${r.format(Math.abs(r.delta))}`}
+                      {dir === 'flat' ? 'nil' : `${r.delta > 0 ? '+' : '−'}${r.format(Math.abs(r.delta))}`}
                     </td>
                     <td
                       className={clsx('num', dir === 'flat' ? 'sc-delta-flat' : good ? 'sc-delta-down' : 'sc-delta-up')}
                     >
                       {dir === 'flat' || r.before === 0
-                        ? '—'
+                        ? 'nil'
                         : `${r.delta > 0 ? '+' : '−'}${Math.abs((r.delta / r.before) * 100).toFixed(1)}%`}
                     </td>
                   </tr>
@@ -281,9 +282,9 @@ function compareRows(a: PlantResult, b: PlantResult): Row[] {
   for (const p of a.products) {
     const other = b.products.find((x) => x.productId === p.productId);
     if (!other) continue;
-    push(`${p.productName} — standard cost`, p.standard.standardCost.value, other.standard.standardCost.value, false);
+    push(`${p.productName}: standard cost`, p.standard.standardCost.value, other.standard.standardCost.value, false);
     push(
-      `${p.productName} — contribution per unit`,
+      `${p.productName}: contribution per unit`,
       p.contributionPerUnit.value,
       other.contributionPerUnit.value,
       true,

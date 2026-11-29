@@ -14,7 +14,6 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { runProofs, summarise } from '@factoryos/proof';
-import { Forge } from '../components/Forge';
 import { usePersisted } from '../components/usePersisted';
 import { CommandPalette } from './CommandPalette';
 import { GROUPS } from './nav';
@@ -69,10 +68,8 @@ export function Shell(): ReactElement {
     <div className={clsx('shell', narrowRail && 'shell-narrow', drawerOpen && 'shell-drawer')}>
       <aside className="rail" aria-label="Console navigation">
         <div className="rail-top">
-          <NavLink to="/" className="rail-brand" title="FactoryOS — back to the landing page">
-            <span className="rail-mark" aria-hidden="true">
-              <span className="rail-mark-pour" />
-            </span>
+          <NavLink to="/" className="rail-brand" title="FactoryOS: back to the landing page">
+            <span className="rail-mark" aria-hidden="true" />
             <span className="rail-name">
               FACTORY<em>OS</em>
             </span>
@@ -135,10 +132,6 @@ export function Shell(): ReactElement {
       />
 
       <main className="stage">
-        <div className="stage-sky" aria-hidden="true">
-          <Forge intensity={0.55} veins={0.55} embers={0.7} focus={[0.92, 1.05]} scale={0.45} />
-        </div>
-        <div className="floor" aria-hidden="true" />
         <Workspace actions={actions} onOpenPalette={() => setPaletteOpen(true)} onToggleRail={toggleRail} />
         <div className="stage-body" key={pathname}>
           <Outlet />

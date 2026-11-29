@@ -1,5 +1,5 @@
 /* ============================================================================
-   Base layer: resets, the panel surface, and the atmosphere every screen sits in.
+   Base layer: resets, the sheet, the stamps, and the ruled ledger table.
    ========================================================================= */
 
 *,
@@ -16,7 +16,7 @@ body,
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: #2a2d35 transparent;
+  scrollbar-color: #b9ae97 transparent;
   scrollbar-width: thin;
 }
 
@@ -32,14 +32,14 @@ body {
   overflow-x: clip;
 }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #23262d;
-  border-radius: 99px;
+  background: #c4b9a2;
+  border-radius: 2px;
   border: 3px solid var(--bg);
 }
-::-webkit-scrollbar-thumb:hover { background: #343842; }
+::-webkit-scrollbar-thumb:hover { background: #a89c83; }
 
 img,
 svg,
@@ -59,7 +59,8 @@ textarea {
 
 a {
   color: var(--accent);
-  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 :root {
@@ -67,27 +68,27 @@ a {
   accent-color: var(--accent);
 }
 
+/* Selection is a carbon smear: the one ink that means "traced". */
 ::selection {
-  background: var(--accent);
-  color: #120a05;
+  background: rgba(52, 48, 166, 0.2);
+  color: var(--text-strong);
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
-/* Every number in this product is monospaced with tabular figures, so a column
-   of rupees lines up on the decimal point and a changing figure does not jitter.
-   Ligatures are off: JetBrains Mono would otherwise render "<=" as a glyph and
-   misquote a formula we print verbatim. */
+/* Every figure is monospaced with tabular numerals, so a column of rupees lines
+   up and a changing figure does not jitter. Ligatures stay off: a formula is
+   printed verbatim, never redrawn. */
 .num,
 code,
 pre,
 .mono {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
   font-variant-ligatures: none;
   font-feature-settings: 'tnum' 1;
 }
@@ -97,65 +98,28 @@ pre,
   white-space: nowrap;
 }
 
-/* ---- type scale ---------------------------------------------------------- */
+/* ---- type ------------------------------------------------------------------
+   The display face runs condensed and heavy, like the heading of a printed
+   form. */
 
 .display {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 125%;
-  font-variation-settings: 'wdth' 125;
-  letter-spacing: -0.035em;
-  line-height: 0.88;
+  font-weight: 760;
+  font-stretch: 75%;
+  letter-spacing: -0.012em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
 .display-tight {
-  font-stretch: 100%;
-  font-variation-settings: 'wdth' 100;
+  font-stretch: 75%;
 }
 
 .serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/* The numbered section header: "01 · STANDARD COST".
-   The kicker never wraps under the ordinal: the rule after it takes the slack. */
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--faint);
-  max-width: 100%;
-}
-
-.eyebrow .ord {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  min-width: 26px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 4px;
-  color: var(--accent);
-  background: var(--accent-wash);
-  border: 1px solid var(--line-hot);
-  letter-spacing: 0.06em;
-}
-
-.eyebrow::after {
-  content: '';
-  flex: 1 1 3rem;
-  min-width: 2rem;
-  max-width: 14rem;
-  height: 1px;
-  background: linear-gradient(90deg, var(--line-strong), transparent);
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
 }
 
 .label {
@@ -165,30 +129,16 @@ pre,
   color: var(--faint);
 }
 
-/* ---- the panel ------------------------------------------------------------
-   A sheet of brushed graphite: a faint light from above, a hairline edge, and
-   a deep shadow so it reads as lifted off the floor rather than drawn on it. */
+/* ---- the sheet ----------------------------------------------------------------
+   A panel is a sheet of the original lying on the book: off-white, a printed
+   hairline edge, and a soft shadow offset downward onto the board. */
 
 .panel {
   position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 120px),
-    var(--panel);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
-}
-
-/* A hairline of light along the top edge, brightest at the centre. */
-.panel::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 12%;
-  right: 12%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-  pointer-events: none;
 }
 
 .panel-flush {
@@ -197,106 +147,71 @@ pre,
   border-right: 0;
 }
 
-/* ---- the atmosphere -------------------------------------------------------
-   A slow copper glow from the top right, like the open door of a furnace, and
-   a dot lattice that fades out before it can compete with the data. */
+/* A perforated tear line, the edge between a voucher and its counterfoil. */
+.perf {
+  height: 8px;
+  background-image: radial-gradient(circle at 4px 4px, var(--bg) 2.2px, transparent 2.6px);
+  background-size: 10px 8px;
+  background-repeat: repeat-x;
+}
 
+/* Kept so older markup has something to point at; the board does not move. */
 .floor {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
   z-index: 0;
 }
 
-.floor::before {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(40% 36% at 86% 4%, rgba(226, 118, 60, 0.1), transparent 70%),
-    radial-gradient(34% 40% at 6% 96%, rgba(96, 165, 250, 0.035), transparent 70%),
-    radial-gradient(26% 30% at 48% 56%, rgba(217, 192, 138, 0.025), transparent 70%);
-  background-size: 130% 130%;
-  animation: furnace 28s var(--ease-in-out) infinite alternate;
-}
-
-.floor::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 80% 50% at 72% 0%, #000 0%, transparent 76%);
-}
-
-@keyframes furnace {
-  from {
-    background-position: 0% 0%;
-  }
-  to {
-    background-position: 100% 100%;
-  }
-}
-
-/* ---- film grain -----------------------------------------------------------
-   Fixed over everything at 4.5% so flat graphite reads as a surface with tooth
-   rather than as empty canvas. Pure decoration; it carries nothing. */
+/* ---- paper tooth -----------------------------------------------------------------
+   A still, multiplied fibre over everything, so the board and the sheets read
+   as paper rather than flat fills. It does not animate. */
 
 .grain {
   position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
+  inset: 0;
   pointer-events: none;
   z-index: 200;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 0.9s steps(6) infinite;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -3%); }
-  60% { transform: translate(-2%, -1%); }
-  80% { transform: translate(3%, 3%); }
-  100% { transform: translate(0, 0); }
-}
+/* ---- the rubber stamp (verdicts, data only) ---------------------------------------
+   An engine verdict is stamped, not badged: condensed caps inside a heavy
+   rule, set a degree off true, the ink uneven where the rubber met the paper.
+   Red is Adverse, green is Favourable, and that is all they mean. */
 
-/* ---- verdict marks (data only) -------------------------------------------- */
-
-.verdict {
+.verdict,
+.stamp {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  padding: 1px 7px;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
+  padding: 1px 7px 0;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-size: 12px;
+  font-weight: 720;
   letter-spacing: 0.08em;
-  border: 1px solid transparent;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-1.5deg);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1 1 1 .5 1 1 .72 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1 1 1 .5 1 1 .72 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 120px 60px;
+  mask-size: 120px 60px;
 }
 
-.verdict-F {
-  color: var(--fav);
-  background: var(--fav-bg);
-  border-color: color-mix(in srgb, var(--fav) 28%, transparent);
-}
+.verdict-F { color: var(--fav); }
+.verdict-A { color: var(--adv); }
+.verdict-NIL { color: var(--nil); border-style: dashed; transform: none; }
 
-.verdict-A {
-  color: var(--adv);
-  background: var(--adv-bg);
-  border-color: color-mix(in srgb, var(--adv) 28%, transparent);
-}
-
-.verdict-NIL {
-  color: var(--nil);
-  border-color: var(--line);
-}
-
-/* ---- dense data tables ----------------------------------------------------- */
+/* ---- the ruled ledger table ---------------------------------------------------------
+   Printed rules, a heading row in condensed caps, totals double-ruled the way
+   an accountant closes a column. */
 
 .dtable {
   width: 100%;
@@ -310,15 +225,16 @@ pre,
   top: 0;
   z-index: 1;
   background: var(--panel-2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: var(--muted);
   text-align: left;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 9px 14px 8px;
+  border-bottom: 1.5px solid var(--text);
   white-space: nowrap;
 }
 
@@ -338,7 +254,7 @@ pre,
 }
 
 .dtable tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.022);
+  background: rgba(43, 36, 24, 0.035);
 }
 
 .dtable tr.subtotal td {
@@ -346,14 +262,13 @@ pre,
   color: var(--text-strong);
   border-top: 1px solid var(--line-strong);
   border-bottom-color: var(--line);
-  background: rgba(255, 255, 255, 0.015);
 }
 
 .dtable tr.grand td {
   font-weight: 700;
   color: var(--ingot);
-  border-top: 1px solid rgba(217, 192, 138, 0.35);
-  background: linear-gradient(90deg, rgba(217, 192, 138, 0.07), rgba(217, 192, 138, 0.015));
+  border-top: 1.5px solid var(--text);
+  border-bottom: 4px double var(--text);
 }
 
 /* An adjustment row: Sir prints these in blue on slide 38. */
@@ -366,15 +281,9 @@ pre,
   padding-left: 30px;
 }
 
-/* ---- reduced motion ---------------------------------------------------------
-   Everything above that moves is decoration, so all of it can simply stop. */
+/* ---- reduced motion ------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .grain,
-  .floor::before {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {
@@ -385,7 +294,7 @@ pre,
   }
 }
 
-/* ---- utilities ---------------------------------------------------------------- */
+/* ---- utilities -------------------------------------------------------------------------- */
 
 .sr {
   position: absolute;
@@ -411,13 +320,12 @@ kbd,
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--muted);
-  background: var(--raised);
+  background: var(--panel);
   border: 1px solid var(--line-strong);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: 3px;
 }
 
-/* Quiet table cells: identifiers and derived, read-only values. */
 .cell-code {
   font-family: var(--font-mono);
   font-size: 11.5px;

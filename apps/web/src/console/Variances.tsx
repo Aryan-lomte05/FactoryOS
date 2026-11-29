@@ -22,6 +22,7 @@ import {
 } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
 import { Button, Empty, ErrorNote, NumberInput, Panel, Pill, Section, Select, Stat, StatRow } from '../components/ui';
+import { plain } from '../components/text';
 import { useStore } from '../state/store';
 import { useFactory } from '../state/derive';
 
@@ -132,7 +133,7 @@ export function Variances(): ReactElement {
             </Stat>
             <Stat label="Largest single cause" hint={worst?.subject}>
               <span className="var-worst">
-                {worst ? `${worst.label.split('—')[0]?.trim()} — ${formatINR(worst.figure.value)}` : 'none'}
+                {worst ? `${worst.label.split('—')[0]?.trim()}: ${formatINR(worst.figure.value)}` : 'none'}
               </span>
             </Stat>
           </StatRow>
@@ -358,7 +359,7 @@ function VarianceRow({
       >
         <ChevronRight size={15} strokeWidth={2} className="var-chev" aria-hidden="true" />
         <div className="var-main">
-          <p className="var-label">{v.label}</p>
+          <p className="var-label">{plain(v.label)}</p>
           <p className="var-why">{v.explanation}</p>
         </div>
         <div className="var-amount">

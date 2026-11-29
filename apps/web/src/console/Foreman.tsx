@@ -110,7 +110,7 @@ export function Foreman(): ReactElement {
         lede={
           <>
             Foreman reads this factory and explains it. It chooses which calculation answers your
-            question and puts the result into sentences &mdash; but it never does the arithmetic. Every
+            question and puts the result into sentences, but it never does the arithmetic. Every
             figure it quotes is listed beneath the answer, computed by the engine.
           </>
         }

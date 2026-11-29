@@ -10,9 +10,10 @@
  *
  *  - The trace opens in a layer above the page, anchored to the figure, so a
  *    figure deep inside a scrolling table is never clipped by its container.
- *  - When a figure's value changes -- because an input upstream moved -- it
- *    glows copper for a moment. That is the chain made visible: change the
- *    teak price and watch every figure downstream of it light up.
+ *  - When a figure's value changes (because an input upstream moved) it does
+ *    not snap. It settles to the new value over half a second, with weight,
+ *    and is pressed in carbon while it moves. That is the chain made visible:
+ *    change the teak price and watch every figure downstream of it travel.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
@@ -21,6 +22,7 @@ import clsx from 'clsx';
 import { Check, Copy, X } from 'lucide-react';
 import { explain, format, formatWithVerdict, walk, type Traced } from '@factoryos/engine';
 import './figure.css';
+import { plain } from './text';
 
 interface FigureProps {
   readonly of: Traced;
@@ -43,7 +45,9 @@ export function Figure({
 }: FigureProps): ReactElement {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
-  const text = showVerdict ? formatWithVerdict(of) : format(of);
+  const shown = useSettle(of.value);
+  const live = shown === of.value ? of : { ...of, value: shown };
+  const text = showVerdict ? formatWithVerdict(live) : format(live);
   const traceable = of.inputs.length > 0 || of.source !== undefined;
   const pulsing = usePulse(of.value);
 
@@ -62,7 +66,7 @@ export function Figure({
         onClick={() => traceable && setOpen((v) => !v)}
         aria-expanded={traceable ? open : undefined}
         aria-haspopup={traceable ? 'dialog' : undefined}
-        title={traceable ? `${of.label} — click to trace` : of.label}
+        title={traceable ? `${plain(of.label)}: click to see how it was made` : plain(of.label)}
         disabled={!traceable}
       >
         <span className="num">{text}</span>
@@ -70,6 +74,43 @@ export function Figure({
       {open ? <TracePanel of={of} anchor={anchor} onClose={() => setOpen(false)} /> : null}
     </span>
   );
+}
+
+const SETTLE_MS = 560;
+
+/**
+ * The displayed value travels to a new value instead of jumping: an
+ * exponential ease-out, so it moves fast and lands softly. Never on first
+ * render, and not at all under reduced motion.
+ */
+function useSettle(value: number): number {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+
+  useEffect(() => {
+    const start = from.current;
+    from.current = value;
+    if (start === value || !Number.isFinite(start) || !Number.isFinite(value)) {
+      setShown(value);
+      return;
+    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShown(value);
+      return;
+    }
+    const t0 = performance.now();
+    let frame = 0;
+    const tick = (now: number): void => {
+      const t = Math.min(1, (now - t0) / SETTLE_MS);
+      const eased = 1 - Math.pow(2, -10 * t);
+      setShown(t >= 1 ? value : start + (value - start) * eased);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return shown;
 }
 
 /** True for a moment after `value` changes, never on first render. */
@@ -188,23 +229,24 @@ function TracePanel({
     >
       <div className="trace-head">
         <div className="trace-headline">
-          <span className="trace-kicker mono">Derivation</span>
-          <span className="trace-title">{of.label}</span>
+          <span className="trace-title">{plain(of.label)}</span>
+          <span className="trace-formula mono">= {plain(of.formula) ?? 'entered value'}</span>
         </div>
         <span className="trace-value num">{formatWithVerdict(of)}</span>
       </div>
 
-      <div className="trace-formula mono">{of.formula ?? 'entered value'}</div>
-
-      {of.note ? <p className="trace-note">{of.note}</p> : null}
+      {of.note ? <p className="trace-note">{plain(of.note)}</p> : null}
 
       {rows.length > 1 ? (
         <div className="trace-rows">
           {rows.slice(1).map((r, i) => (
-            <div key={i} className="trace-row" style={{ paddingLeft: `${(r.depth - 1) * 16 + 14}px` }}>
-              <span className="trace-row-label">
+            <div key={i} className="trace-row">
+              <span className="trace-row-n mono" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="trace-row-label" style={{ paddingLeft: `${(r.depth - 1) * 16}px` }}>
                 <span className="trace-row-dot" aria-hidden="true" />
-                <span className="trace-row-text">{r.node.label}</span>
+                <span className="trace-row-text">{plain(r.node.label)}</span>
                 {r.node.source ? <em className="trace-src">{r.node.source.kind}</em> : null}
               </span>
               <span className="num trace-row-value">{formatWithVerdict(r.node)}</span>
@@ -214,7 +256,7 @@ function TracePanel({
       ) : null}
 
       <div className="trace-foot">
-        <span className="trace-cite">{of.cite ?? 'traced by the engine'}</span>
+        <span className="trace-cite">{plain(of.cite) ?? 'traced by the engine'}</span>
         <span className="trace-actions">
           <button type="button" className="trace-btn" onClick={() => void copy()} title="Copy the derivation as text">
             {copied ? <Check size={13} /> : <Copy size={13} />}

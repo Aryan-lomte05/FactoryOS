@@ -121,7 +121,7 @@ export function CostSheet(): ReactElement {
 
           <div className="grid-2 mt">
             <div className="cs-wrap">
-              <Panel title={`Cost sheet — ${sc.value.product.name}`} flush>
+              <Panel title={`Cost sheet: ${sc.value.product.name}`} flush>
                 <table className="dtable cs-table">
                   <thead>
                     <tr>
@@ -149,7 +149,7 @@ export function CostSheet(): ReactElement {
                           <Figure of={row.figure} size={row.level === 'total' ? 'md' : 'sm'} />
                         </td>
                         <td className="num cell-dim">
-                          {units > 0 ? formatINR(row.figure.value / units) : '—'}
+                          {units > 0 ? formatINR(row.figure.value / units) : 'nil'}
                         </td>
                       </tr>
                     ))}

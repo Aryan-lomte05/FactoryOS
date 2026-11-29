@@ -312,7 +312,7 @@ export function Overheads(): ReactElement {
                         const share = line?.byDepartment.get(d.id);
                         return (
                           <td key={d.id} className="num">
-                            {share ? <Figure of={share} size="sm" /> : <span className="cell-dim">&mdash;</span>}
+                            {share ? <Figure of={share} size="sm" /> : <span className="cell-dim">nil</span>}
                           </td>
                         );
                       })}
@@ -381,7 +381,7 @@ export function Overheads(): ReactElement {
 
                 {oh.value ? (
                   <tr className="subtotal">
-                    <td>Total primary overheads &mdash; 1st step</td>
+                    <td>Total primary overheads, 1st step</td>
                     <td className="num">
                       <Figure of={oh.value.primary.grandTotal} />
                     </td>
@@ -389,7 +389,7 @@ export function Overheads(): ReactElement {
                       const t = oh.value?.primary.totals.get(d.id);
                       return (
                         <td key={d.id} className="num">
-                          {t ? <Figure of={t} /> : '—'}
+                          {t ? <Figure of={t} /> : 'nil'}
                         </td>
                       );
                     })}
@@ -444,11 +444,11 @@ export function Overheads(): ReactElement {
                     return (
                       <tr key={svc.id}>
                         <td>{svc.name}</td>
-                        <td className="num">{passed ? <Figure of={passed} tone="cost" /> : '—'}</td>
+                        <td className="num">{passed ? <Figure of={passed} tone="cost" /> : 'nil'}</td>
                         {departments.map((d) => (
                           <td key={d.id} className="num">
                             {d.id === svc.id ? (
-                              <span className="cell-dim">&mdash;</span>
+                              <span className="cell-dim">nil</span>
                             ) : (
                               <NumberInput
                                 value={spec?.shares[d.id] ?? 0}
@@ -535,15 +535,15 @@ export function Overheads(): ReactElement {
                   return (
                     <tr key={d.id}>
                       <td>{d.name}</td>
-                      <td className="num">{rate ? <Figure of={rate.overhead} /> : '—'}</td>
-                      <td className="num">{rate ? <Figure of={rate.activity} /> : '—'}</td>
+                      <td className="num">{rate ? <Figure of={rate.overhead} /> : 'nil'}</td>
+                      <td className="num">{rate ? <Figure of={rate.activity} /> : 'nil'}</td>
                       <td>
                         <Pill tone="info">
                           {rate?.basis === 'machine-hour' ? 'per machine hour' : 'per labour hour'}
                         </Pill>
                       </td>
                       <td className="num">
-                        {rate ? <Figure of={rate.rate} size="lg" tone="cost" /> : '—'}
+                        {rate ? <Figure of={rate.rate} size="lg" tone="cost" /> : 'nil'}
                       </td>
                     </tr>
                   );

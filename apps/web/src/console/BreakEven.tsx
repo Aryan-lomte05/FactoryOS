@@ -103,7 +103,7 @@ export function BreakEven(): ReactElement {
               {marginal.marginOfSafetyUnits ? (
                 <Figure of={marginal.marginOfSafetyUnits} size="lg" />
               ) : (
-                '—'
+                'nil'
               )}
             </Stat>
           </StatRow>

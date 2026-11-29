@@ -1,6 +1,4 @@
-/* ---- the verdict banner --------------------------------------------------
-   Borrowed from Black Box's firewall verdict: the word, a ghost of the word
-   behind it at low opacity, and the evidence alongside. */
+/* ---- the verdict banner: a stamp and the evidence beside it ---------------- */
 
 .verdict-banner {
   position: relative;
@@ -11,52 +9,28 @@
   padding: 22px 26px;
   margin-bottom: 26px;
   border-radius: var(--radius);
-  border: 1px solid;
+  border: 1px solid var(--text);
+  box-shadow: var(--shadow-panel);
 }
 
 .vb-pass {
-  background: linear-gradient(90deg, var(--fav-bg), transparent 70%), var(--panel);
-  border-color: color-mix(in srgb, var(--fav) 34%, transparent);
+  background: var(--panel);
 }
 
 .vb-fail {
-  background: linear-gradient(90deg, var(--adv-bg), transparent 70%), var(--panel);
-  border-color: color-mix(in srgb, var(--adv) 34%, transparent);
+  background: #fbf1ec;
 }
 
-.vb-ghost {
-  position: absolute;
-  right: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 125%;
-  font-size: 5.5rem;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px currentColor;
-  opacity: 0.1;
-  pointer-events: none;
-  user-select: none;
-}
-
-.vb-pass .vb-ghost,
 .vb-pass .vb-mark { color: var(--fav); }
-.vb-fail .vb-ghost,
 .vb-fail .vb-mark { color: var(--adv); }
 
 .vb-mark {
   flex: none;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 125%;
-  font-size: 2.6rem;
-  letter-spacing: -0.03em;
+  font-size: 3rem;
   line-height: 1;
-  padding: 10px 18px;
-  border: 2px solid currentColor;
-  border-radius: 6px;
+  padding: 10px 20px 6px;
+  border-width: 4px;
+  transform: rotate(-4deg);
 }
 
 .vb-body { min-width: 0; }
@@ -77,9 +51,11 @@
 .vb-stats div { display: flex; flex-direction: column; gap: 2px; }
 
 .vb-stats dt {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--faint);
 }
@@ -107,7 +83,7 @@
   margin-left: 7px;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: var(--ghost);
+  color: var(--faint);
 }
 
 .seg-on .proof-count { color: inherit; opacity: 0.7; }
@@ -138,12 +114,12 @@
   transition: background var(--t-fast) var(--ease-out);
 }
 
-.pcase-head:hover { background: rgba(255, 255, 255, 0.022); }
+.pcase-head:hover { background: rgba(43, 36, 24, 0.035); }
 
 .pcase-ord {
   flex: none;
   font-size: 11px;
-  color: var(--ghost);
+  color: var(--faint);
   letter-spacing: 0.1em;
 }
 

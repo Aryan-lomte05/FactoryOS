@@ -79,8 +79,8 @@ export function ProductMaster(): ReactElement {
         title="Product master"
         lede={
           <>
-            What the product is made of, and what is done to it. Everything downstream &mdash; the cost
-            sheet, the break-even point, every variance &mdash; is derived from these two tables.
+            What the product is made of, and what is done to it. Everything downstream (the cost
+            sheet, the break-even point, every variance) is derived from these two tables.
           </>
         }
         actions={
@@ -359,11 +359,11 @@ export function ProductMaster(): ReactElement {
                             />
                           </td>
                           <td className="num cell-dim">
-                            {costed ? costed.grossQty.value.toFixed(4).replace(/\.?0+$/, '') : '—'}
+                            {costed ? costed.grossQty.value.toFixed(4).replace(/\.?0+$/, '') : 'nil'}
                           </td>
-                          <td className="num">{costed ? <Figure of={costed.rate} size="sm" /> : '—'}</td>
+                          <td className="num">{costed ? <Figure of={costed.rate} size="sm" /> : 'nil'}</td>
                           <td className="num">
-                            {costed ? <Figure of={costed.cost} size="sm" tone="cost" /> : '—'}
+                            {costed ? <Figure of={costed.cost} size="sm" tone="cost" /> : 'nil'}
                           </td>
                           <td>
                             <Button
@@ -481,16 +481,16 @@ export function ProductMaster(): ReactElement {
                             />
                           </td>
                           <td className="num">
-                            {costed ? <Figure of={costed.labourRate} size="sm" /> : '—'}
+                            {costed ? <Figure of={costed.labourRate} size="sm" /> : 'nil'}
                           </td>
                           <td className="num">
-                            {costed ? <Figure of={costed.labourCost} size="sm" /> : '—'}
+                            {costed ? <Figure of={costed.labourCost} size="sm" /> : 'nil'}
                           </td>
                           <td className="num" title="Computed by the overhead engine">
-                            {costed ? <Figure of={costed.overheadRate} size="sm" tone="cost" /> : '—'}
+                            {costed ? <Figure of={costed.overheadRate} size="sm" tone="cost" /> : 'nil'}
                           </td>
                           <td className="num">
-                            {costed ? <Figure of={costed.overheadCost} size="sm" /> : '—'}
+                            {costed ? <Figure of={costed.overheadCost} size="sm" /> : 'nil'}
                           </td>
                           <td>
                             <Button

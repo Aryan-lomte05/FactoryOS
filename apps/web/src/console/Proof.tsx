@@ -16,6 +16,7 @@ import { runProofs, summarise, checkPasses, type ProofCase, type ProofCheck } fr
 import { formatINR } from '@factoryos/engine';
 import { Section, Segmented } from '../components/ui';
 import './proof.css';
+import { plain } from '../components/text';
 
 function renderValue(v: number, unit: ProofCheck['unit']): string {
   switch (unit) {
@@ -54,13 +55,9 @@ export function Proof(): ReactElement {
         }
       />
 
-      {/* The verdict banner, in the Black Box idiom: one word, with its own
-          ghost echo behind it, and the evidence beneath. */}
+      {/* The verdict, stamped: the engine's own result on itself, beside the evidence. */}
       <section className={clsx('verdict-banner', allPass ? 'vb-pass' : 'vb-fail')}>
-        <span className="vb-ghost" aria-hidden="true">
-          {allPass ? 'PASS' : 'FAIL'}
-        </span>
-        <span className="vb-mark">{allPass ? 'PASS' : 'FAIL'}</span>
+        <span className="vb-mark stamp">{allPass ? 'PASS' : 'FAIL'}</span>
         <div className="vb-body">
           <p className="vb-line">
             {allPass
@@ -142,7 +139,7 @@ function ProofRow({
         <ChevronRight size={15} strokeWidth={2} className="pcase-chev" aria-hidden="true" />
         <span className="pcase-ord mono">{String(index).padStart(2, '0')}</span>
         <span className="pcase-main">
-          <span className="pcase-title">{c.title}</span>
+          <span className="pcase-title">{plain(c.title)}</span>
           <span className="pcase-cite mono">
             {c.module} &middot; {c.slide}
           </span>
@@ -154,7 +151,7 @@ function ProofRow({
 
       {open ? (
         <div className="pcase-body">
-          <p className="pcase-question">{c.question}</p>
+          <p className="pcase-question">{plain(c.question)}</p>
           <table className="dtable">
             <thead>
               <tr>
@@ -169,7 +166,7 @@ function ProofRow({
                 const pass = checkPasses(k);
                 return (
                   <tr key={k.label}>
-                    <td>{k.label}</td>
+                    <td>{plain(k.label)}</td>
                     <td className="num pcase-expected">
                       {renderValue(k.expected, k.unit)}
                       {k.expectedVerdict ? (

@@ -509,7 +509,7 @@ export function Diagnostics({ result }: { result: ValidationResult | undefined }
       {fold ? (
         <button type="button" className="diag-more" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
           <AlertTriangle size={13} aria-hidden="true" />
-          {expanded ? 'Hide warnings and notices' : `${rest.length} warnings and notices — show`}
+          {expanded ? 'Hide warnings and notices' : `Show ${rest.length} warnings and notices`}
           <ChevronDown size={13} className={clsx('diag-more-chev', expanded && 'diag-more-chev-on')} />
         </button>
       ) : null}

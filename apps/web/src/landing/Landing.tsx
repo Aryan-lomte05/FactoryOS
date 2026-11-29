@@ -25,6 +25,7 @@ import { plain } from '../components/text';
 import { DuplicateBook } from './DuplicateBook';
 import { LedgerCard } from './LedgerCard';
 import type { SheetData } from './sheets';
+import { Mark } from '../components/Mark';
 import './landing.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -128,7 +129,7 @@ export function Landing(): ReactElement {
 
       <header className="lnav">
         <Link to="/" className="lnav-brand" aria-label="FactoryOS">
-          <span className="rail-mark" aria-hidden="true" />
+          <Mark size={22} className="rail-mark" />
           <span>FACTORYOS</span>
         </Link>
         <nav className="lnav-links" aria-label="Sections">

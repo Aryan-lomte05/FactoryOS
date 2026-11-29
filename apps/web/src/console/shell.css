@@ -70,24 +70,14 @@
   color: var(--cloth-text);
 }
 
-/* The mark: an original and its carbon copy, offset by the width of a pen. */
+/* The mark is drawn by <Mark/>, not by CSS: it is the same artwork as the
+   favicon and the link preview, and one source keeps all three in step. */
 .rail-mark {
-  position: relative;
-  width: 20px;
-  height: 20px;
   flex: none;
-  margin: 0 3px 3px 0;
-  background: var(--accent);
-  border-radius: 1px;
-}
-
-.rail-mark::before {
-  content: '';
-  position: absolute;
-  inset: -0px;
-  transform: translate(4px, 4px);
-  border: 1.5px solid currentColor;
-  border-radius: 1px;
+  color: var(--cloth-text, currentColor);
+  /* The rail is near-black, where carbon at full strength disappears. Thin
+     the ink so the rule is still legible; it means the same thing. */
+  --mark-carbon: var(--accent-dim);
 }
 
 .rail-mark-pour { display: none; }

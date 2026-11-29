@@ -18,6 +18,7 @@ import { usePersisted } from '../components/usePersisted';
 import { CommandPalette } from './CommandPalette';
 import { GROUPS } from './nav';
 import { useFactoryActions } from './useFactoryActions';
+import { Mark } from '../components/Mark';
 import { Workspace } from './Workspace';
 import './shell.css';
 
@@ -69,7 +70,7 @@ export function Shell(): ReactElement {
       <aside className="rail" aria-label="Console navigation">
         <div className="rail-top">
           <NavLink to="/" className="rail-brand" title="FactoryOS: back to the landing page">
-            <span className="rail-mark" aria-hidden="true" />
+            <Mark size={21} className="rail-mark" />
             <span className="rail-name">
               FACTORY<em>OS</em>
             </span>

@@ -2,20 +2,28 @@
   <title>FactoryOS</title>
 
   <!--
-    The mark, the same one the console rail wears: an original and its carbon
-    copy, offset by the width of a pen.
+    The mark: a figure, and the carbon rule beneath it that says the figure
+    can be opened.
 
-    The paper tile is drawn rather than left transparent on purpose. A browser
-    tab strip may be light or dark and the press-black outline would disappear
-    against a dark one, so the icon carries its own sheet of paper and reads
-    the same either way.
+    Two deliberate differences from <Mark/> in the app, both forced by the
+    fact that a browser draws this at 16px.
+
+    It carries its own sheet of paper. A tab strip may be light or dark and
+    press black would disappear against a dark one; tested without the tile
+    and the figure vanished entirely.
+
+    It carries one rule, not the double rule the app's mark uses. At 16px two
+    rules separated by a 2px gap merge into a single thick band, which reads
+    as a blob rather than as a total ruled off. Simplifying the favicon while
+    the full mark keeps its detail is ordinary practice, and the silhouette —
+    a figure with a rule under it — is the same in both.
   -->
 
   <rect width="32" height="32" rx="3" fill="#e9e3d5"/>
 
-  <!-- the original: carbon violet, filled -->
-  <rect x="5" y="5" width="16" height="16" rx="1" fill="#3430a6"/>
+  <!-- the figure -->
+  <rect x="7" y="6" width="19" height="9.5" rx="1.4" fill="#0f0d09"/>
 
-  <!-- the copy underneath, offset: press black, outlined -->
-  <rect x="11" y="11" width="16" height="16" rx="1" fill="none" stroke="#0f0d09" stroke-width="2.4"/>
+  <!-- the carbon rule -->
+  <rect x="5" y="20.5" width="22" height="5" rx="2.2" fill="#3430a6"/>
 </svg>

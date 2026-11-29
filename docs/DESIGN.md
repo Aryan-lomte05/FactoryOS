@@ -4,66 +4,72 @@
 
 ## The metaphor
 
-A **foundry floor at night.** Surfaces are graphite. Cost is molten copper while it is still moving
-and pale ingot once it has set. Every rupee can be traced back to where it came from, and the
-interface's job is to make that traceability feel like an affordance rather than a claim.
+A **duplicate book** — the voucher and challan books every Indian factory office still keeps, where
+the original is written over a sheet of carbon and the copy underneath carries the same figures,
+traced.
 
-One metaphor, driving every decision. The palette, the type, the motion and the landing page's 3D
-bench are all the same idea stated in different materials.
+It is the right metaphor because it is literally what the product does. A carbon copy is a figure
+that can prove where it came from. Lifting the top sheet to check the copy underneath is exactly the
+gesture of clicking a number to see its derivation. The interface does not have to argue for
+traceability; the object it imitates already is traceable.
 
----
+> Design, front-end and engine by [**@Aryan-lomte05**](https://github.com/Aryan-lomte05).
 
 ## Two modes
 
 | | |
 |---|---|
-| **Editorial** | the landing page. Serif asides, a huge display headline, scroll-pinned 3D, generous space. One story, told once. |
-| **Instrumental** | the console. Dense tables, mono figures, a grouped rail, numbered sections. Nothing decorative competes with data. |
+| **The voucher** | the landing page. One cost voucher on a book board, the corner lifting to show the working. Big condensed display type, generous paper. |
+| **The form** | the console. Ruled tables, numbered sections, mono figures, a dense rail. Nothing decorative competes with data. |
 
 They share tokens and type but not layout.
 
 ---
 
-## Colour
+## Three inks
+
+Every colour in the product is one of three inks, and each one means something.
 
 ```css
---bg:         #06070a    /* graphite — a machine shop after hours */
---panel:      #0e1014
---raised:     #16181e
---line:       rgba(255,255,255,.075)
+/* 1. Press black — the printed form: rules, headings, labels, figures */
+--text:        #24201a   --text-strong: #0f0d09
+--muted:       #554e42   --faint:       #6e6657
 
---accent:     #e2763c    /* molten copper — cost in motion */
---ingot:      #d9c08a    /* cost that has set — a finished figure */
+/* 2. Carbon violet — the trace, and nothing else */
+--accent:      #3430a6   --accent-wash: rgba(52, 48, 166, 0.075)
 
---fav:        #3fb863    /* Favourable */
---adv:        #ef4444    /* Adverse   */
+/* 3. Stamp inks — engine verdicts only */
+--fav:         #19733f   --adv:         #bf2a20
+
+/* paper */
+--bg:          #e9e3d5   --panel:       #fbf8f1   --copy: #f3e3dc
 ```
 
-### Two rules the token file exists to enforce
+### The two rules the token file exists to enforce
 
-**One accent.** Copper means cost. Nothing else is copper — not a focus ring, not a brand flourish,
-not a decorative gradient. When the eye finds copper it has found a figure or a control that acts on
-one.
+**Carbon is the trace.** Anything you can open to see where it came from is in carbon violet, and
+nothing else is. Not a focus ring, not a brand flourish, not a heading. When the eye finds carbon it
+has found a figure that will explain itself.
 
-**Verdict colours are data, never decoration.** Ledger green and signal red carry exactly one
-meaning: *the engine has reached a verdict about your factory.* A variance's direction, a profit or
-a loss, a department over capacity, overhead under-absorbed, a check that failed.
+**Stamp inks are verdicts, never decoration.** Green and red carry exactly one meaning: *the engine
+has reached a verdict about your factory.* A variance's direction, a profit or a loss, a department
+over capacity, a check that failed.
 
 Never on a button. Never on a hover state. Never on a border. Never on a success toast. The moment
 green also means "save succeeded", green stops meaning anything on a screen full of numbers — and
 this is a screen full of numbers.
 
 The test for any new use: *did the engine decide this, or did a designer?* If a designer decided it,
-it is not green.
+it is not a stamp ink.
 
 ### The element palette
 
-Used only where cost is broken into its elements — the flow view, chart legends, the assembling cost
-sheet:
+Printers' inks, used only where cost is broken into its elements — the flow view, chart legends, the
+voucher's rules:
 
 ```css
---el-material: #c98a4b    --el-labour: #6ba3d6    --el-overhead: #a98ad6
---el-admin:    #79a89b    --el-selling: #cf7fa6
+--el-material: #a4532b   --el-labour:  #2c678c   --el-overhead: #6f7a26
+--el-admin:    #3f7a6c   --el-selling: #94466f
 ```
 
 ---
@@ -72,10 +78,9 @@ sheet:
 
 | Face | Role |
 |---|---|
-| **Archivo** (variable, `wdth 125`) | display — statements, screen titles, the hero |
-| **Instrument Serif** | the ledger voice — asides, the landing's punch lines |
-| **Geist Sans** | the interface |
-| **JetBrains Mono** | **every number**, plus labels and eyebrows |
+| **Bricolage Grotesque** | display — a condensed grotesque, the voice of a printed form heading |
+| **Schibsted Grotesk** | the interface, a newspaper grotesque |
+| **Spline Sans Mono** | **every number**, plus labels and references |
 
 ### Numbers get their own face, and it is not negotiable
 
@@ -90,7 +95,7 @@ sheet:
 
 - **Tabular figures** so a column of rupees lines up on the decimal point and a figure that changes
   does not jitter the layout beneath it.
-- **Ligatures off** because JetBrains Mono would otherwise render `<=` and `!=` as single glyphs,
+- **Ligatures off** because a mono face would otherwise render `<=` and `!=` as single glyphs,
   silently misquoting a formula printed verbatim from the engine.
 - **Right-aligned** because that is how a ledger is read.
 
@@ -103,24 +108,30 @@ rupee figure in Western grouping reads as a foreign document.
 
 ## The affordance that cannot lie
 
-```css
-.fig:not(.fig-flat)::after { /* a hairline under the figure */ }
-.fig-flat                  { cursor: default; }
-```
-
-A figure that has a derivation gets a hairline underneath — the signal that it is a door. A figure
-with nothing behind it does not get one, and is not clickable.
+A traceable figure carries a **dotted carbon rule** beneath it — the line along which a copy tears
+away. A figure with nothing behind it has no rule and is not clickable.
 
 Because the engine hands the component a `Traced`, the component *knows* which it is. The affordance
 cannot drift out of sync with the behaviour, because both are read from the same object.
+
+Opening one produces a **carbon slip**: pink duplicate paper, the working written through in carbon,
+each step numbered in a ruled margin like the lines of a voucher. It is rendered in a layer above
+the page and anchored to the figure, so a number deep inside a scrolling table is never clipped.
+
+### Figures travel
+
+When a figure changes because an input upstream moved, it does not snap. It settles over about half
+a second and is pressed in carbon while it moves. That is the chain made visible: change the teak
+price and watch every figure downstream of it travel.
+
+Disabled entirely under `prefers-reduced-motion`.
 
 ---
 
 ## Structure
 
-**Numbered sections.** `01 · MATERIALS → DEPARTMENTS → PRODUCTS → SALES`. Mono, uppercase, wide
-letter-spacing, with a copper ordinal and a rule trailing off to the right. Screens are chapters in
-one argument, not a pile of tools.
+**Numbered sections.** The rail numbers every screen `01`–`10`, and a breadcrumb names the group.
+Screens are chapters in one argument, not a pile of tools.
 
 **The rail is grouped by the work, not the syllabus:**
 
@@ -128,68 +139,59 @@ one argument, not a pile of tools.
 BUILD     Cost flow · Product master · Overheads
 REPORT    Cost sheet · Break-even
 CONTROL   Variances · Scenarios
-ASSURE    Proof · Foreman
+ASSURE    Foreman · Syllabus · Proof
 ```
 
 A plant manager does not think in modules.
 
-**The active screen is marked by a copper rule at the left edge**, not a filled block — the rail
-should stay quiet beside dense data.
-
 **The status bar states what the machine is**, unasked: `Engine local · offline ready` and
-`79/79 checks green`. That second figure is *counted at render*, not written down — a hand-typed
-number on the one screen claiming to be exact would drift the moment a case was added. It already
-had.
+`79/79 checks green`. That figure is *counted at render*, not written down — a hand-typed number on
+the one product claiming to be exact would drift the moment a case was added. It already had, once.
 
-**The verdict banner** — one word, a ghosted outline echo of the same word behind it, the evidence
-alongside. Borrowed from the firewall verdict in [SentryNet](https://github.com/Aryan-lomte05) and
-Black Box, and it earns its place on the Proof screen, which is the screen that has to land hardest.
+**A rubber stamp for a verdict.** `PASS` on the Proof screen and `79/79 CHECKS PASS` on the landing
+voucher are stamped, slightly askew, in stamp green. Both read their numbers from the live proof
+suite.
+
+**Command palette** on `Ctrl K` — the console is a desk tool, and a desk tool should not require the
+mouse.
 
 ---
 
 ## Motion
 
 ```css
---ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
---ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
---t-fast: 140ms;  --t-base: 260ms;  --t-slow: 560ms;
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* exponential: fast away, soft landing */
+--t-fast: 140ms;  --t-base: 240ms;  --t-slow: 620ms;
 ```
 
-Two easings and three durations. A change of pace is a one-line change, not a search.
+One easing for anything that arrives, three durations. A change of pace is a one-line change.
 
-**Lenis** carries the landing's scroll; **GSAP ScrollTrigger** pins the assembly section; **three.js**
-renders the bench. All of it is decoration, and all of it is disposable:
+The carbon slip opens by `clip-path` from the top down — the way pressure transfers through a sheet.
 
-- No WebGL → `Bench3D` renders nothing and the page reads identically.
-- `prefers-reduced-motion` → Lenis never initialises, the grain and the furnace glow stop, and every
-  transition drops to 0.01ms.
+**Above-the-fold content never depends on JavaScript.** The hero enters by CSS keyframes. An
+entrance written in JavaScript starts at `opacity: 0` and relies on a library having loaded to reach
+`1`; if either fails, the headline is simply invisible. A keyframe animation has a final state the
+browser applies regardless.
 
-**Above-the-fold content never depends on JavaScript.** The hero enters by CSS keyframes, not GSAP.
-An entrance written in JavaScript starts at `opacity: 0` and relies on a library having loaded and a
-frame loop running to reach `1`; if either fails, the headline is simply invisible. A keyframe
-animation cannot fail that way — the browser applies its final state regardless.
-
-That was not foresight. A headless screenshot caught the hero mid-fade, which made the failure mode
+That was not foresight — a headless screenshot caught the hero mid-fade, which made the failure mode
 obvious.
 
 ---
 
-## Atmosphere
+## Why it went light
 
-Three layers, all decoration, none carrying data:
+The first build was the opposite: a dark foundry floor, graphite and molten copper. It looked good
+and it was wrong for three reasons.
 
-- **The furnace glow** — a slow copper radial from the top right, like the open door of a furnace, drifting over 28 seconds.
-- **The dot lattice** — a 24px grid, masked to fade out before it can compete with the data.
-- **Film grain** — fixed, animated SVG noise at 5% opacity, so flat graphite reads as a surface with tooth rather than as empty canvas.
+**The room.** This is demonstrated on a projector in a lit room. Low-contrast darks that are elegant
+on a monitor vanish on a wall.
 
----
+**The subject.** Cost accounting is paper. The artefacts are vouchers, challans, cost sheets, ruled
+columns. A dark console borrowed its look from security tooling; the duplicate book borrows it from
+the thing the product is actually about.
 
-## Lineage
+**The gesture.** A hairline under a figure says "this is interactive". A dotted carbon rule says
+"lift this" — which is the specific thing the product wants you to do.
 
-The console idiom is inherited from earlier work in the same house — the near-black surfaces, the
-single accent, the numbered eyebrows, the grouped rail, the grain and the verdict banner all come
-from [Synapse](https://github.com/Aryan-lomte05) and Black Box. The editorial mode — serif headlines,
-scroll-pinned 3D, a plate counter — comes from kiaar and the AgriTech site.
-
-What is new here is the metaphor and the law. Copper-as-cost is FactoryOS's own, and so is the rule
-that every figure opens.
+The colour law survived the change unaltered, which is the part that mattered. Copper became carbon,
+and the rule about stamp inks reads the same in both token files.

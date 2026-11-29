@@ -272,6 +272,14 @@ empty box becomes `0` or `NaN` mid-typing and the cursor jumps. This is how a sp
 not a factory at all. It is parsed defensively and then run through the same validator the editor
 uses, so a bad file is reported in the same words as a bad edit.
 
+**`Figure` renders into a portal.** The trace panel is anchored to its figure but mounted at the
+document root, so a number deep inside a scrolling table is never clipped by its container. It
+flips above the figure when there is no room below.
+
+**Figures settle rather than snap.** When a value changes because an input upstream moved, it
+travels to the new number over about half a second. That is the dependency chain made visible, and
+it is the single most persuasive thing in a live demo. Off entirely under `prefers-reduced-motion`.
+
 ---
 
 ## Testing

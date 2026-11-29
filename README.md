@@ -386,25 +386,40 @@ $env:OLLAMA_ORIGINS="*"; ollama serve    # PowerShell
 
 ## Design
 
-The metaphor is a **foundry floor at night**. Surfaces are graphite; cost is molten copper while it
-moves and pale ingot once it has set.
+The metaphor is a **duplicate book** — the voucher and challan books every Indian factory office
+still keeps, where the original is written over a sheet of carbon and the copy underneath carries
+the same figures, traced.
+
+It is the right metaphor because it is literally what the product does. Lifting the top sheet to
+check the copy underneath is exactly the gesture of clicking a number to see its derivation.
+
+Everything on screen is one of **three inks**:
 
 | | |
 |---|---|
-| `--bg` `#06070a` | graphite — a machine shop after hours |
-| `--accent` `#e2763c` | **molten copper.** Cost in motion. The only accent; nothing else is copper |
-| `--ingot` `#d9c08a` | cost that has set — a finished, final figure |
-| `--fav` `#3fb863` · `--adv` `#ef4444` | **data, never decoration** |
+| **Press black** `#24201a` | the printed form — rules, headings, labels, figures |
+| **Carbon violet** `#3430a6` | **the trace.** Anything you can open to see where it came from, and nothing else |
+| **Stamp red / green** `#bf2a20` · `#19733f` | **engine verdicts only** |
 
-That last rule is the one the token file exists to enforce. Green and red state a **verdict the
+Those last two are the rules the token file exists to enforce. Stamp inks state a **verdict the
 engine reached about your factory** — a variance's direction, a profit or a loss, a department over
-capacity, a check that failed. They never appear on a button, a hover state, a border, or anything
-decorative. Nothing on screen is green because it looks good.
+capacity, a check that failed. Never a button, never a hover, never a border. The test for any new
+use: *did the engine decide this, or did a designer?*
 
-Type is Archivo (extended, for statements), Instrument Serif (the ledger voice), Geist Sans (the
-interface) and JetBrains Mono with tabular figures and ligatures off — so a column of rupees lines up
-on the decimal point, a changing figure does not jitter, and a printed formula is never silently
+A traceable figure carries a **dotted carbon rule** beneath it — the line a copy tears along.
+Opening one produces a carbon slip: pink duplicate paper, the working written through in carbon,
+each step numbered in a ruled margin. Figures *travel* to new values rather than snapping, so when
+you change the teak price you watch every figure downstream of it move.
+
+Type is Bricolage Grotesque (condensed, for form headings), Schibsted Grotesk (the interface) and
+Spline Sans Mono with tabular figures and ligatures off — so a column of rupees lines up on the
+decimal point, a changing figure does not jitter, and a printed formula is never silently
 re-rendered as a different glyph.
+
+> The first build was the opposite — a dark foundry floor in graphite and copper. It looked good and
+> it was wrong: it vanishes on a projector, it borrowed its look from security tooling rather than
+> from the paper this subject is made of, and a hairline says "clickable" where a carbon rule says
+> "lift this". [`docs/DESIGN.md`](docs/DESIGN.md) has the full argument.
 
 ---
 

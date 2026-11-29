@@ -15,10 +15,12 @@ import { Link } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Github } from 'lucide-react';
+import { ArrowRight, Check, Github, X } from 'lucide-react';
 import { formatINR, runOverheads, standardCostOf } from '@factoryos/engine';
-import { benchFactory, runProofs, summarise } from '@factoryos/proof';
+import { benchFactory, checkPasses, runProofs, summarise } from '@factoryos/proof';
+import { Forge } from '../components/Forge';
 import { Bench3D } from './Bench3D';
+import { LedgerCard } from './LedgerCard';
 import './landing.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,7 +33,8 @@ export function Landing(): ReactElement {
 
   /* The figures: computed, not written. */
   const bench = useMemo(() => standardCostOf(benchFactory, 'PRD-BENCH', runOverheads(benchFactory)), []);
-  const proof = useMemo(() => summarise(runProofs()), []);
+  const cases = useMemo(() => runProofs(), []);
+  const proof = useMemo(() => summarise(cases), [cases]);
 
   /* ---- smooth scroll ---------------------------------------------------- */
 
@@ -77,12 +80,12 @@ export function Landing(): ReactElement {
       // The hero is deliberately not animated here. Anything above the fold
       // is entered by CSS (see .hero .rise in landing.css), so the headline
       // cannot be left invisible if GSAP fails to load or a trigger misfires.
-      // Below the fold: reveal on approach.
+      // Below the fold: a short lift on approach. Only position moves -- the
+      // content is never hidden, so a trigger that misfires costs nothing.
       gsap.utils.toArray<HTMLElement>('.rise').forEach((node) => {
         if (node.closest('.hero')) return;
         gsap.from(node, {
           y: 28,
-          opacity: 0,
           duration: 0.9,
           ease: 'power3.out',
           scrollTrigger: { trigger: node, start: 'top 86%' },
@@ -108,7 +111,9 @@ export function Landing(): ReactElement {
       <header className="lnav">
         <span className="lnav-brand">
           <span className="rail-mark" aria-hidden="true" />
-          FACTORY<em>OS</em>
+          <span>
+            FACTORY<em>OS</em>
+          </span>
         </span>
         <nav className="lnav-links">
           <a href="#assembly">The bench</a>
@@ -131,30 +136,35 @@ export function Landing(): ReactElement {
       {/* ---- hero ---------------------------------------------------------- */}
 
       <section className="hero">
-        <p className="eyebrow rise">
-          <span className="ord">00</span> COST ACCOUNTING INTELLIGENCE
-        </p>
-        <h1 className="hero-title display rise">
-          Cost,
-          <br />
-          <span className="hero-traced">traced.</span>
-        </h1>
-        <p className="hero-lede rise">
-          Every factory knows what it spent. Almost none can say, line by line, <em>why</em>. FactoryOS
-          starts from what a product is made of and ends with why it cost more than it should &mdash; and
-          every figure on screen opens to show the formula and the inputs that produced it.
-        </p>
-        <div className="hero-cta rise">
-          <Link to="/app" className="btn btn-primary btn-md">
-            Open the console <ArrowRight size={14} />
-          </Link>
-          <Link to="/app/proof" className="btn btn-ghost btn-md">
-            See it reproduce {proof.cases} textbook problems
-          </Link>
+        <div className="hero-sky" aria-hidden="true">
+          <Forge intensity={0.95} veins={0.9} embers={1} focus={[0.8, 0.5]} scale={0.5} />
         </div>
-        <p className="hero-sub rise">
-          Built on Modules 3, 4 and 5. Runs entirely offline. {proof.checks} checks, {proof.passed} passing.
-        </p>
+        <div className="hero-copy">
+          <h1 className="hero-title display rise">
+            Cost,
+            <br />
+            <span className="hero-traced">traced.</span>
+          </h1>
+          <p className="hero-lede rise">
+            Every factory knows what it spent. Almost none can say, line by line, <em>why</em>. FactoryOS
+            starts from what a product is made of and ends with why it cost more than it should &mdash; and
+            every figure on screen opens to show the formula and the inputs that produced it.
+          </p>
+          <div className="hero-cta rise">
+            <Link to="/app" className="btn btn-primary btn-md">
+              Open the console <ArrowRight size={14} />
+            </Link>
+            <Link to="/app/proof" className="btn btn-ghost btn-md">
+              See it reproduce {proof.cases} textbook problems
+            </Link>
+          </div>
+          <p className="hero-sub rise">
+            Built on Modules 3, 4 and 5. Runs entirely offline. {proof.checks} checks, {proof.passed} passing.
+          </p>
+        </div>
+        <div className="hero-ledger rise">
+          <LedgerCard of={bench.standardCost} title="Teak bench, standard cost per unit" cite="Module 3 · slides 19–21" />
+        </div>
       </section>
 
       {/* ---- the pinned assembly -------------------------------------------- */}
@@ -170,9 +180,7 @@ export function Landing(): ReactElement {
             </div>
 
             <div className="assembly-sheet">
-              <p className="eyebrow">
-                <span className="ord">01</span> WHAT SHOULD ONE BENCH COST?
-              </p>
+              <p className="assembly-q">What should one bench cost?</p>
               <h2 className="assembly-title serif">
                 A bill of materials and a routing. Nothing else is entered.
               </h2>
@@ -213,15 +221,14 @@ export function Landing(): ReactElement {
       {/* ---- the chain -------------------------------------------------------- */}
 
       <section className="chain" id="chain">
-        <p className="eyebrow rise">
-          <span className="ord">02</span> FIVE TOPICS, ONE CALCULATION
-        </p>
-        <h2 className="section-title display rise">The chain</h2>
-        <p className="chain-lede rise">
-          Three modules are usually taught as three unrelated techniques. They are not. Each one is the
-          input to the next, and FactoryOS wires them into a single calculation &mdash; so moving any input
-          moves every figure downstream of it, and nothing else.
-        </p>
+        <div className="chain-head">
+          <h2 className="section-title display rise">The chain</h2>
+          <p className="chain-lede rise">
+            Three modules are usually taught as three unrelated techniques. They are not. Each one is the
+            input to the next, and FactoryOS wires them into a single calculation &mdash; so moving any
+            input moves every figure downstream of it, and nothing else.
+          </p>
+        </div>
 
         <ol className="chain-list">
           {[
@@ -274,9 +281,6 @@ export function Landing(): ReactElement {
 
       <section className="law">
         <div className="law-inner rise">
-          <p className="eyebrow">
-            <span className="ord">03</span> THE ONE RULE
-          </p>
           <h2 className="law-title serif">No number is a dead end.</h2>
           <p className="law-body">
             The engine never returns a bare number. It returns a figure carrying the formula that made
@@ -301,36 +305,43 @@ export function Landing(): ReactElement {
 
       <section className="proof-strip" id="proof">
         <div className="rise">
-          <p className="eyebrow">
-            <span className="ord">04</span> HOW DO YOU KNOW IT IS RIGHT?
-          </p>
           <h2 className="section-title display">It reproduces the textbook.</h2>
           <p className="chain-lede">
             Every problem worked through in class, executed against this engine in your browser and
             checked against the answer on the slide. Not a screenshot of a test run &mdash; the test run.
           </p>
-          <div className="proof-numbers">
-            <div>
-              <strong className="num">{proof.cases}</strong>
-              <span>problems</span>
-            </div>
-            <div>
-              <strong className="num">{proof.checks}</strong>
-              <span>checks</span>
-            </div>
-            <div>
-              <strong className="num" style={{ color: 'var(--fav)' }}>
-                {proof.passed}
-              </strong>
-              <span>passing</span>
-            </div>
-            <div>
-              <strong className="num" style={{ color: proof.failed > 0 ? 'var(--adv)' : 'var(--ghost)' }}>
-                {proof.failed}
-              </strong>
-              <span>failing</span>
-            </div>
-          </div>
+          <ol className="proof-cases">
+            {cases.slice(0, 7).map((c) => {
+              const passed = c.checks.filter(checkPasses).length;
+              const ok = passed === c.checks.length;
+              return (
+                <li key={c.id} className="proof-case">
+                  <span className={ok ? 'proof-case-ok' : 'proof-case-bad'} aria-label={ok ? 'passes' : 'fails'}>
+                    {ok ? <Check size={14} strokeWidth={2.4} /> : <X size={14} strokeWidth={2.4} />}
+                  </span>
+                  <span className="proof-case-title">{c.title}</span>
+                  <span className="proof-case-cite mono">
+                    {c.module} · {c.slide}
+                  </span>
+                  <span className="proof-case-n num">
+                    {passed}/{c.checks.length}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="proof-tally">
+            {cases.length > 7 ? `…and ${cases.length - 7} more. ` : ''}
+            {proof.checks} checks in all: <strong>{proof.passed} passing</strong>
+            {proof.failed > 0 ? (
+              <>
+                , <strong className="proof-tally-bad">{proof.failed} failing</strong>
+              </>
+            ) : (
+              ', none failing'
+            )}
+            .
+          </p>
           <Link to="/app/proof" className="btn btn-primary btn-md">
             Run them now <ArrowRight size={14} />
           </Link>

@@ -1,27 +1,3 @@
-.proof {
-  position: relative;
-  z-index: 1;
-  padding: 40px var(--gutter) 96px;
-  max-width: 1180px;
-}
-
-.proof-head {
-  margin-bottom: 28px;
-}
-
-.proof-title {
-  font-size: clamp(2.4rem, 5.5vw, 4rem);
-  margin: 10px 0 12px;
-  color: var(--text-strong);
-}
-
-.proof-lede {
-  max-width: 62ch;
-  color: var(--muted);
-  font-size: 15px;
-  margin: 0;
-}
-
 /* ---- the verdict banner --------------------------------------------------
    Borrowed from Black Box's firewall verdict: the word, a ghost of the word
    behind it at low opacity, and the evidence alongside. */
@@ -127,25 +103,14 @@
   flex-wrap: wrap;
 }
 
-.chip {
-  appearance: none;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  border-radius: 99px;
-  padding: 5px 14px;
-  font-size: 12.5px;
-  cursor: pointer;
-  transition: all var(--t-fast) var(--ease-out);
+.proof-count {
+  margin-left: 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ghost);
 }
 
-.chip:hover { color: var(--text); border-color: var(--line-strong); }
-
-.chip-on {
-  background: var(--accent-wash);
-  border-color: var(--line-hot);
-  color: var(--accent);
-}
+.seg-on .proof-count { color: inherit; opacity: 0.7; }
 
 /* ---- the case list ----------------------------------------------------------- */
 
@@ -244,6 +209,10 @@
 .pcase-actual .verdict { margin-left: 6px; }
 
 .tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
@@ -253,5 +222,11 @@
 .tick-ok { color: var(--fav); }
 .tick-bad { color: var(--adv); }
 
-.tick-ok::before { content: '\2713\00a0'; }
-.tick-bad::before { content: '\2715\00a0'; }
+
+.pcase-chev {
+  flex: none;
+  color: var(--faint);
+  transition: transform var(--t-base) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.pcase-open .pcase-chev { transform: rotate(90deg); color: var(--accent); }

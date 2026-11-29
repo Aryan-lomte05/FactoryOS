@@ -12,7 +12,7 @@ import { useMemo, type ReactElement } from 'react';
 import { Download } from 'lucide-react';
 import { buildCostSheet, formatINR, type CostSheetInput, type StockAdjustments } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
-import { Button, Empty, NumberInput, Panel, Section, Stat, StatRow } from '../components/ui';
+import { Button, Empty, ErrorNote, NumberInput, Panel, Section, Stat, StatRow } from '../components/ui';
 import { useStore } from '../state/store';
 import { downloadCsv } from '../state/templates';
 import { useFactory, useStandardCost } from '../state/derive';
@@ -68,8 +68,6 @@ export function CostSheet(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="04"
-        kicker="PRIME → WORKS → PRODUCTION → SALES"
         title="Cost sheet"
         lede={
           <>
@@ -96,7 +94,7 @@ export function CostSheet(): ReactElement {
 
       {sc.error ? (
         <Panel title="Cost sheet">
-          <p style={{ color: 'var(--adv)', margin: 0, fontSize: 13 }}>{sc.error}</p>
+          <ErrorNote>{sc.error}</ErrorNote>
         </Panel>
       ) : !sheet || !sc.value ? (
         <Empty>Select a product to build its cost sheet.</Empty>
@@ -150,7 +148,7 @@ export function CostSheet(): ReactElement {
                         <td className="num">
                           <Figure of={row.figure} size={row.level === 'total' ? 'md' : 'sm'} />
                         </td>
-                        <td className="num" style={{ color: 'var(--faint)' }}>
+                        <td className="num cell-dim">
                           {units > 0 ? formatINR(row.figure.value / units) : '—'}
                         </td>
                       </tr>
@@ -186,6 +184,10 @@ export function CostSheet(): ReactElement {
                 title="Stock adjustments"
                 subtitle="Leave these at zero and the sheet collapses to the plain slide-36 form."
                 className="mt"
+                collapsible
+                defaultOpen={false}
+                persistKey="cs-stocks"
+                summary={`${Object.values(factory.stocks ?? {}).filter((v) => v !== 0).length} set`}
               >
                 <div className="grid-3">
                   {(
@@ -214,7 +216,17 @@ export function CostSheet(): ReactElement {
                 </div>
               </Panel>
 
-              <Panel title="Period overheads" className="mt">
+              <Panel
+                title="Period overheads"
+                className="mt"
+                collapsible
+                persistKey="cs-period"
+                summary={formatINR(
+                  (factory.periodCosts?.officeOverhead ?? 0) +
+                    (factory.periodCosts?.sellingOverhead ?? 0) +
+                    (factory.periodCosts?.distributionOverhead ?? 0),
+                )}
+              >
                 <div className="grid-3">
                   {(
                     [

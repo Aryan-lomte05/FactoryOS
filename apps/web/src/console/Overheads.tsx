@@ -19,6 +19,7 @@ import {
   Button,
   Diagnostics,
   Empty,
+  ErrorNote,
   NumberInput,
   Panel,
   Pill,
@@ -69,8 +70,6 @@ export function Overheads(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="03"
-        kicker="ALLOCATION · APPORTIONMENT · ABSORPTION"
         title="Overheads"
         lede={
           <>
@@ -112,13 +111,16 @@ export function Overheads(): ReactElement {
         title="Departments"
         subtitle="A production department absorbs overhead into products. A service department does not: its cost is passed on."
         flush
+        collapsible
+        persistKey="oh-departments"
+        summary={`${production.length} production · ${services.length} service`}
       >
         <div className="scroll-x">
           <table className="dtable">
             <thead>
               <tr>
                 <th>Department</th>
-                <th style={{ width: 130 }}>Kind</th>
+                <th style={{ width: 160 }}>Kind</th>
                 <th style={{ width: 150 }}>Absorbs on</th>
                 <th className="num" style={{ width: 120 }}>
                   Labour hrs
@@ -167,7 +169,7 @@ export function Overheads(): ReactElement {
                         onChange={(absorbOn) => editDept(d.id, (x) => ({ ...x, absorbOn }))}
                       />
                     ) : (
-                      <span style={{ color: 'var(--ghost)', fontSize: 12 }}>does not absorb</span>
+                      <span className="cell-dim">does not absorb</span>
                     )}
                   </td>
                   <td className="num">
@@ -236,10 +238,14 @@ export function Overheads(): ReactElement {
       {/* ---- step 1 and 2 ------------------------------------------------------ */}
 
       <Panel
-        title="Steps 1 & 2 — Allocation and apportionment"
+        title="Allocation and apportionment"
+        step="1–2"
         subtitle="Each cost reaches the departments either in full, or split on a base. The Remarks column names which."
         flush
         className="mt"
+        collapsible
+        persistKey="oh-step12"
+        summary={`${factory.overheads.length} overheads`}
         actions={
           <Button
             size="sm"
@@ -263,7 +269,7 @@ export function Overheads(): ReactElement {
         }
       >
         {oh.error ? (
-          <p style={{ color: 'var(--adv)', margin: 0, padding: 14, fontSize: 13 }}>{oh.error}</p>
+          <div className="pad"><ErrorNote>{oh.error}</ErrorNote></div>
         ) : (
           <div className="scroll-x">
             <table className="dtable">
@@ -278,7 +284,7 @@ export function Overheads(): ReactElement {
                       {d.name}
                     </th>
                   ))}
-                  <th style={{ width: 230 }}>Basis</th>
+                  <th style={{ width: 300 }}>Basis</th>
                   <th style={{ width: 44 }} />
                 </tr>
               </thead>
@@ -306,7 +312,7 @@ export function Overheads(): ReactElement {
                         const share = line?.byDepartment.get(d.id);
                         return (
                           <td key={d.id} className="num">
-                            {share ? <Figure of={share} size="sm" /> : <span style={{ color: 'var(--ghost)' }}>&mdash;</span>}
+                            {share ? <Figure of={share} size="sm" /> : <span className="cell-dim">&mdash;</span>}
                           </td>
                         );
                       })}
@@ -399,7 +405,11 @@ export function Overheads(): ReactElement {
       {/* ---- step 3 ------------------------------------------------------------- */}
 
       <Panel
-        title="Step 3 — Re-apportionment of service departments"
+        title="Re-apportionment of service departments"
+        step="3"
+        collapsible
+        persistKey="oh-step3"
+        summary={services.length === 0 ? "none" : `${services.length} service departments`}
         subtitle={
           services.length === 0
             ? 'This factory has no service departments, so nothing is re-apportioned.'
@@ -438,7 +448,7 @@ export function Overheads(): ReactElement {
                         {departments.map((d) => (
                           <td key={d.id} className="num">
                             {d.id === svc.id ? (
-                              <span style={{ color: 'var(--ghost)' }}>&mdash;</span>
+                              <span className="cell-dim">&mdash;</span>
                             ) : (
                               <NumberInput
                                 value={spec?.shares[d.id] ?? 0}
@@ -499,7 +509,8 @@ export function Overheads(): ReactElement {
       {/* ---- steps 4 and 5 ------------------------------------------------------- */}
 
       <Panel
-        title="Steps 4 & 5 — Absorption rate, and the rate the routing uses"
+        title="Absorption rate, and the rate the routing uses"
+        step="4–5"
         subtitle="Overhead landing in a production department, divided by the hours it works. This is the figure the product master is not allowed to type in."
         flush
         className="mt"
@@ -548,7 +559,7 @@ export function Overheads(): ReactElement {
                         ),
                       )}
                     </td>
-                    <td colSpan={2} style={{ color: 'var(--faint)', fontWeight: 400, fontStyle: 'italic' }}>
+                    <td colSpan={2} className="oh-note">
                       every rupee incurred reaches a production department
                     </td>
                     <td className="num">{formatINR(oh.value.primary.grandTotal.value)}</td>

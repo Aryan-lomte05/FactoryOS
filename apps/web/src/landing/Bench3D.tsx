@@ -16,6 +16,7 @@
 
 import { useEffect, useRef, type ReactElement } from 'react';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /** One part of the bench, with where it sits and where it flies out to. */
 interface Part {
@@ -103,6 +104,60 @@ const PARTS: readonly Part[] = [
 
 const EASE = (t: number): number => 1 - Math.pow(1 - t, 3);
 
+const EMBER_COUNT = 70;
+
+/**
+ * Teak grain, drawn once into a canvas: long warm streaks with darker
+ * figure running through them. Cheap, offline, and it reads as wood rather
+ * than as an orange box.
+ */
+function teakTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const g = c.getContext('2d');
+  if (g) {
+    g.fillStyle = '#8a5229';
+    g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 90; i++) {
+      const y = Math.random() * c.height;
+      const dark = Math.random() < 0.55;
+      g.strokeStyle = dark ? `rgba(58, 30, 12, ${0.12 + Math.random() * 0.22})` : `rgba(214, 150, 92, ${0.06 + Math.random() * 0.12})`;
+      g.lineWidth = 0.6 + Math.random() * 2.2;
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= c.width; x += 16) {
+        g.lineTo(x, y + Math.sin(x / (40 + i) + i) * 2.4);
+      }
+      g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** A soft round sprite, for the embers and the glow pooled under the bench. */
+function radialTexture(inner: string, outer: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext('2d');
+  if (g) {
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(1, outer);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function Bench3D({ progress }: { progress: () => number }): ReactElement {
   const host = useRef<HTMLDivElement>(null);
 
@@ -124,6 +179,9 @@ export function Bench3D({ progress }: { progress: () => number }): ReactElement 
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -153,8 +211,12 @@ export function Bench3D({ progress }: { progress: () => number }): ReactElement 
 
     /* ---- materials: teak, steel, lacquer -------------------------------- */
 
+    const grain = teakTexture();
+    const glowTex = radialTexture('rgba(226,118,60,0.55)', 'rgba(226,118,60,0)');
+    const emberTex = radialTexture('rgba(255,214,170,1)', 'rgba(255,140,60,0)');
+
     const materials = {
-      teak: new THREE.MeshStandardMaterial({ color: 0x9a5f33, roughness: 0.72, metalness: 0.04 }),
+      teak: new THREE.MeshStandardMaterial({ map: grain, color: 0xffffff, roughness: 0.62, metalness: 0.02 }),
       steel: new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.28, metalness: 0.9 }),
       polish: new THREE.MeshPhysicalMaterial({
         color: 0xd9c08a,
@@ -172,7 +234,12 @@ export function Bench3D({ progress }: { progress: () => number }): ReactElement 
     scene.add(group);
 
     const meshes = PARTS.map((part) => {
-      const geometry = new THREE.BoxGeometry(...part.size);
+      // Real timber has eased edges; a sharp box reads as a placeholder.
+      const [w, h, d] = part.size;
+      const geometry =
+        part.material === 'polish'
+          ? new THREE.BoxGeometry(w, h, d)
+          : new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22);
       const mesh = new THREE.Mesh(geometry, materials[part.material]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -190,13 +257,58 @@ export function Bench3D({ progress }: { progress: () => number }): ReactElement 
     floor.receiveShadow = true;
     scene.add(floor);
 
+    /* ---- furnace light pooled on the floor, and sparks off it ----------- */
+
+    const pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.5, 6.5),
+      new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.005;
+    scene.add(pool);
+
+    const emberPositions = new Float32Array(EMBER_COUNT * 3);
+    const emberSpeed = new Float32Array(EMBER_COUNT);
+    for (let i = 0; i < EMBER_COUNT; i++) {
+      emberPositions[i * 3] = (Math.random() - 0.5) * 7;
+      emberPositions[i * 3 + 1] = Math.random() * 5;
+      emberPositions[i * 3 + 2] = (Math.random() - 0.5) * 5;
+      emberSpeed[i] = 0.25 + Math.random() * 0.55;
+    }
+    const emberGeometry = new THREE.BufferGeometry();
+    emberGeometry.setAttribute('position', new THREE.BufferAttribute(emberPositions, 3));
+    const emberMaterial = new THREE.PointsMaterial({
+      map: emberTex,
+      size: 0.09,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const embers = new THREE.Points(emberGeometry, emberMaterial);
+    scene.add(embers);
+
     /* ---- the loop -------------------------------------------------------- */
 
     let frame = 0;
     let smoothed = 0;
+    let onScreen = true;
+    let last = performance.now();
 
     const render = (): void => {
       frame = requestAnimationFrame(render);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!onScreen) return;
+
+      if (!reduced) {
+        for (let i = 0; i < EMBER_COUNT; i++) {
+          const y = i * 3 + 1;
+          emberPositions[y] = (emberPositions[y] ?? 0) + dt * (emberSpeed[i] ?? 0.4);
+          if ((emberPositions[y] ?? 0) > 5) emberPositions[y] = 0;
+        }
+        emberGeometry.attributes.position!.needsUpdate = true;
+      }
 
       // Ease towards the scroll position rather than tracking it exactly, so
       // a flick of the wheel reads as weight rather than a jump.
@@ -236,13 +348,25 @@ export function Bench3D({ progress }: { progress: () => number }): ReactElement 
     };
     const observer = new ResizeObserver(onResize);
     observer.observe(mount);
+    const visibility = new IntersectionObserver((entries) => {
+      onScreen = entries.some((e) => e.isIntersecting);
+    });
+    visibility.observe(mount);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      visibility.disconnect();
       for (const { mesh } of meshes) mesh.geometry.dispose();
       for (const m of Object.values(materials)) m.dispose();
       floor.geometry.dispose();
+      pool.geometry.dispose();
+      (pool.material as THREE.Material).dispose();
+      emberGeometry.dispose();
+      emberMaterial.dispose();
+      grain.dispose();
+      glowTex.dispose();
+      emberTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };

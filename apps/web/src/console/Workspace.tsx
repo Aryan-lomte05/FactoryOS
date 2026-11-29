@@ -1,150 +1,159 @@
 /**
- * The workspace bar: which factory is open, and how to get one in or out.
+ * The top bar: where you are, which factory and product are open, and how to
+ * get a factory in or out.
  *
- * Import and export exist because a tool that cannot hand its work to Excel
- * or to another machine is a demo, not a product -- and because the fastest
- * way to set a custom problem is to paste a file rather than type it.
+ * It used to be a row of seven buttons. The six workspace actions now sit
+ * behind one menu (and in the command palette), so the bar reads as a
+ * location and a context rather than a toolbar -- nothing was removed.
+ *
+ * The product switcher lives here, not only on the product master, because
+ * the cost sheet, break-even and variances all read "the active product" and
+ * a user on those screens should not have to leave to change it.
  */
 
-import { useRef, useState, type ReactElement } from 'react';
-import { Copy, Download, Plus, Trash2, Upload, RotateCcw } from 'lucide-react';
-import { Button, Pill, Select } from '../components/ui';
-import { useStore, uniqueId } from '../state/store';
-import { downloadText, emptyFactory, exportFactory, importFactory } from '../state/templates';
+import { type ReactElement } from 'react';
+import { useLocation } from 'react-router-dom';
+import {
+  ChevronRight,
+  Copy,
+  Download,
+  Ellipsis,
+  Factory as FactoryIcon,
+  PanelLeft,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { Menu, Pill, Select } from '../components/ui';
+import { useStore } from '../state/store';
 import { useDiagnostics } from '../state/derive';
+import { screenFor } from './nav';
+import type { FactoryActions } from './useFactoryActions';
 
-export function Workspace(): ReactElement {
+export function Workspace({
+  actions,
+  onOpenPalette,
+  onToggleRail,
+}: {
+  actions: FactoryActions;
+  onOpenPalette: () => void;
+  onToggleRail: () => void;
+}): ReactElement {
   const factories = useStore((s) => s.factories);
   const activeId = useStore((s) => s.activeFactoryId);
   const setActive = useStore((s) => s.setActiveFactory);
-  const addFactory = useStore((s) => s.addFactory);
-  const removeFactory = useStore((s) => s.removeFactory);
-  const duplicateFactory = useStore((s) => s.duplicateFactory);
-  const resetToSamples = useStore((s) => s.resetToSamples);
+  const activeProductId = useStore((s) => s.activeProductId);
+  const setActiveProduct = useStore((s) => s.setActiveProduct);
   const diagnostics = useDiagnostics();
-
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const { pathname } = useLocation();
+  const here = screenFor(pathname);
 
   const active = factories[activeId];
   const ids = Object.keys(factories);
+  const products = active?.products ?? [];
 
   const errors = diagnostics?.errors.length ?? 0;
   const warnings = diagnostics?.warnings.length ?? 0;
 
-  const onFile = async (file: File): Promise<void> => {
-    const text = await file.text();
-    const outcome = importFactory(text);
-    if (!outcome.ok || !outcome.factory) {
-      setProblem(outcome.problems.join(' '));
-      return;
-    }
-    setProblem(null);
-    // Never silently overwrite a factory already open under the same id.
-    const id = uniqueId(ids, outcome.factory.id);
-    addFactory({ ...outcome.factory, id });
-  };
-
   return (
     <>
-      <div className="ws">
-        <span className="ws-label">Factory</span>
-        <Select
-          value={activeId}
-          options={ids.map((id) => ({ value: id, label: factories[id]?.name ?? id }))}
-          onChange={setActive}
-          ariaLabel="Active factory"
-          width={240}
+      <header className="topbar">
+        <button type="button" className="topbar-icon topbar-rail-toggle" onClick={onToggleRail} aria-label="Toggle navigation">
+          <PanelLeft size={16} />
+        </button>
+
+        {here ? (
+          <nav className="crumbs" aria-label="Location">
+            <span className="crumb-group">{here.group.title}</span>
+            <ChevronRight size={12} className="crumb-sep" aria-hidden="true" />
+            <span className="crumb-here">
+              <span className="crumb-ord mono">{here.screen.ordinal}</span>
+              {here.screen.label}
+            </span>
+          </nav>
+        ) : null}
+
+        <span className="topbar-spacer" />
+
+        <div className="ctx">
+          <span className="ctx-field">
+            <FactoryIcon size={13} className="ctx-icon" aria-hidden="true" />
+            <Select
+              value={activeId}
+              options={ids.map((id) => ({ value: id, label: factories[id]?.name ?? id }))}
+              onChange={setActive}
+              ariaLabel="Active factory"
+              width={220}
+            />
+          </span>
+
+          {products.length > 0 ? (
+            <span className="ctx-field ctx-product">
+              <span className="ctx-sep" aria-hidden="true">/</span>
+              <Select
+                value={activeProductId ?? products[0]?.id ?? ''}
+                options={products.map((p) => ({ value: p.id, label: p.name }))}
+                onChange={setActiveProduct}
+                ariaLabel="Active product"
+                width={180}
+              />
+            </span>
+          ) : null}
+
+          {/* The validator's verdict on this factory: an engine finding, so it may be green. */}
+          {errors > 0 ? (
+            <Pill tone="adv">
+              {errors} error{errors === 1 ? '' : 's'}
+            </Pill>
+          ) : warnings > 0 ? (
+            <Pill tone="info">
+              {warnings} warning{warnings === 1 ? '' : 's'}
+            </Pill>
+          ) : (
+            <Pill tone="fav">valid</Pill>
+          )}
+        </div>
+
+        <button type="button" className="topbar-search" onClick={onOpenPalette} aria-label="Search and jump (Ctrl K)">
+          <Search size={13} aria-hidden="true" />
+          <span className="topbar-search-text">Jump to…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <Menu
+          label="Factory actions"
+          trigger={<Ellipsis size={15} />}
+          items={[
+            { label: 'New factory', icon: <Plus size={14} />, hint: 'empty', onSelect: actions.create },
+            { label: 'Duplicate', icon: <Copy size={14} />, hint: 'keep a scenario', onSelect: actions.duplicate },
+            { label: 'Import…', icon: <Upload size={14} />, hint: '.json', onSelect: actions.startImport, divider: true },
+            { label: 'Export', icon: <Download size={14} />, hint: '.json', onSelect: actions.exportActive, disabled: !actions.canExport },
+            {
+              label: 'Restore the samples',
+              icon: <RotateCcw size={14} />,
+              onSelect: actions.restoreSamples,
+              divider: true,
+            },
+            {
+              label: 'Delete this factory',
+              icon: <Trash2 size={14} />,
+              onSelect: actions.removeActive,
+              disabled: !actions.canRemove,
+              danger: true,
+            },
+          ]}
         />
+      </header>
 
-        {errors > 0 ? (
-          <Pill tone="adv">
-            {errors} error{errors === 1 ? '' : 's'}
-          </Pill>
-        ) : warnings > 0 ? (
-          <Pill tone="info">
-            {warnings} warning{warnings === 1 ? '' : 's'}
-          </Pill>
-        ) : (
-          <Pill tone="fav">valid</Pill>
-        )}
-
-        <span className="ws-spacer" />
-
-        <Button
-          size="sm"
-          onClick={() => {
-            const id = uniqueId(ids, 'my-factory');
-            addFactory(emptyFactory(id, 'My Factory'));
-          }}
-          title="Start an empty factory"
-        >
-          <Plus size={13} /> New
-        </Button>
-
-        <Button
-          size="sm"
-          onClick={() => duplicateFactory(activeId, `${active?.name ?? 'Factory'} (copy)`)}
-          title="Duplicate this factory, for a scenario you want to keep"
-        >
-          <Copy size={13} /> Duplicate
-        </Button>
-
-        <Button size="sm" onClick={() => fileInput.current?.click()} title="Import a factory file">
-          <Upload size={13} /> Import
-        </Button>
-
-        <Button
-          size="sm"
-          disabled={!active}
-          onClick={() => active && downloadText(`${active.id}.factoryos.json`, exportFactory(active))}
-          title="Export this factory as a file"
-        >
-          <Download size={13} /> Export
-        </Button>
-
-        <Button
-          size="sm"
-          variant="danger"
-          disabled={ids.length <= 1}
-          onClick={() => {
-            if (confirm(`Delete "${active?.name}"? This cannot be undone.`)) removeFactory(activeId);
-          }}
-          title="Delete this factory"
-        >
-          <Trash2 size={13} />
-        </Button>
-
-        <Button
-          size="sm"
-          variant="quiet"
-          onClick={() => {
-            if (confirm('Discard every factory and restore the samples?')) resetToSamples();
-          }}
-          title="Restore the sample factories"
-        >
-          <RotateCcw size={13} />
-        </Button>
-
-        <input
-          ref={fileInput}
-          type="file"
-          accept="application/json,.json"
-          style={{ display: 'none' }}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void onFile(file);
-            e.target.value = '';
-          }}
-        />
-      </div>
-
-      {problem ? (
-        <div className="ws" style={{ borderTop: 0 }}>
-          <span style={{ color: 'var(--adv)', fontSize: 12.5 }}>That file could not be imported: {problem}</span>
-          <Button size="sm" variant="quiet" onClick={() => setProblem(null)}>
-            Dismiss
-          </Button>
+      {actions.problem ? (
+        <div className="topbar-problem" role="alert">
+          <span>That file could not be imported: {actions.problem}</span>
+          <button type="button" className="topbar-icon" onClick={actions.dismissProblem} aria-label="Dismiss">
+            <X size={14} />
+          </button>
         </div>
       ) : null}
     </>

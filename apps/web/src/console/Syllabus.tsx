@@ -10,12 +10,39 @@
  * No server, no database, no network, no API key.
  */
 
-import { useMemo, useState, type ReactElement } from 'react';
-import { Search, X } from 'lucide-react';
+import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import clsx from 'clsx';
 import { syllabus, CORPUS, type Hit } from '@factoryos/rag';
-import { Button, Empty, Panel, Pill, Section, Stat, StatRow } from '../components/ui';
+import { Button, Empty, Panel, Pill, Section, Segmented } from '../components/ui';
 import './syllabus.css';
+
+const MODULE_OPTIONS: ReadonlyArray<{ value: number | 'all'; label: string }> = [
+  { value: 'all', label: 'All' },
+  ...[1, 2, 3, 4, 5].map((m) => ({ value: m, label: `Module ${m}` })),
+];
+
+/**
+ * Mark the query terms the index matched inside a snippet. The terms are
+ * escaped before they reach the pattern, so a query like "c++" or "(a)" is a
+ * literal search and never a broken regular expression.
+ */
+function highlight(text: string, terms: readonly string[]): ReactNode {
+  const usable = terms.filter((t) => t.length > 1);
+  if (usable.length === 0) return text;
+  const escaped = usable.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(`\\b(${escaped.join('|')})\\w*`, 'gi');
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(pattern)) {
+    const at = m.index ?? 0;
+    if (at > last) parts.push(text.slice(last, at));
+    parts.push(<mark key={at}>{m[0]}</mark>);
+    last = at + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
 
 const SAMPLE_QUERIES = [
   'allocation vs apportionment',
@@ -50,8 +77,6 @@ export function Syllabus(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="09"
-        kicker="RETRIEVAL OVER THE COURSE MATERIAL"
         title="Syllabus"
         lede={
           <>
@@ -62,19 +87,7 @@ export function Syllabus(): ReactElement {
         }
       />
 
-      <StatRow>
-        <Stat label="Documents" hint="5 modules · 9 tutorials · 1 reference">
-          {CORPUS.documents.length}
-        </Stat>
-        <Stat label="Passages indexed">{index.size}</Stat>
-        <Stat label="Words">{words.toLocaleString('en-IN')}</Stat>
-        <Stat label="Vocabulary">{index.vocabularySize.toLocaleString('en-IN')}</Stat>
-        <Stat label="Built" hint={`digest ${index.digest}`} tone="ingot">
-          <span style={{ fontSize: 15 }}>{index.builtAt}</span>
-        </Stat>
-      </StatRow>
-
-      <div className="syl-search mt">
+      <div className="syl-search">
         <Search size={16} className="syl-search-icon" aria-hidden="true" />
         <input
           className="syl-input"
@@ -85,28 +98,36 @@ export function Syllabus(): ReactElement {
           onChange={(e) => setQuery(e.target.value)}
         />
         {query ? (
-          <button className="syl-clear" onClick={() => setQuery('')} aria-label="Clear">
+          <button type="button" className="syl-clear" onClick={() => setQuery('')} aria-label="Clear">
             <X size={14} />
           </button>
         ) : null}
       </div>
 
       <div className="syl-filters">
-        <button
-          className={clsx('chip', moduleFilter === 'all' && 'chip-on')}
-          onClick={() => setModuleFilter('all')}
-        >
-          All
-        </button>
-        {[1, 2, 3, 4, 5].map((m) => (
-          <button
-            key={m}
-            className={clsx('chip', moduleFilter === m && 'chip-on')}
-            onClick={() => setModuleFilter(m)}
-          >
-            Module {m}
-          </button>
-        ))}
+        <Segmented value={moduleFilter} options={MODULE_OPTIONS} onChange={setModuleFilter} ariaLabel="Module" />
+        <dl className="syl-meta" title={`index digest ${index.digest}`}>
+          <div>
+            <dt>documents</dt>
+            <dd className="num">{CORPUS.documents.length}</dd>
+          </div>
+          <div>
+            <dt>passages</dt>
+            <dd className="num">{index.size}</dd>
+          </div>
+          <div>
+            <dt>words</dt>
+            <dd className="num">{words.toLocaleString('en-IN')}</dd>
+          </div>
+          <div>
+            <dt>vocabulary</dt>
+            <dd className="num">{index.vocabularySize.toLocaleString('en-IN')}</dd>
+          </div>
+          <div>
+            <dt>built</dt>
+            <dd className="num">{index.builtAt}</dd>
+          </div>
+        </dl>
       </div>
 
       {query.trim().length < 2 ? (
@@ -165,11 +186,12 @@ function Result({
 
   return (
     <li className={clsx('syl-hit panel', open && 'syl-hit-open')}>
-      <button className="syl-hit-head" onClick={onToggle} aria-expanded={open}>
+      <button type="button" className="syl-hit-head" onClick={onToggle} aria-expanded={open}>
+        <ChevronRight size={15} strokeWidth={2} className="syl-chev" aria-hidden="true" />
         <span className="syl-rank mono">{String(rank).padStart(2, '0')}</span>
         <span className="syl-hit-main">
           <span className="syl-hit-title">{hit.chunk.heading || hit.chunk.doc_title}</span>
-          <span className="syl-hit-snippet">{hit.snippet}</span>
+          <span className="syl-hit-snippet">{highlight(hit.snippet, hit.matched)}</span>
         </span>
         <span className="syl-hit-meta">
           <Pill tone={hit.chunk.kind === 'module' ? 'cost' : 'neutral'}>{hit.chunk.cite}</Pill>

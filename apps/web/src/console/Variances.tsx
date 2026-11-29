@@ -12,7 +12,7 @@
  */
 
 import { useState, type ReactElement } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import {
   formatINR,
   varianceReport,
@@ -21,7 +21,7 @@ import {
   type VarianceReport,
 } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
-import { Button, Empty, NumberInput, Panel, Pill, Section, Select, Stat, StatRow } from '../components/ui';
+import { Button, Empty, ErrorNote, NumberInput, Panel, Pill, Section, Select, Stat, StatRow } from '../components/ui';
 import { useStore } from '../state/store';
 import { useFactory } from '../state/derive';
 
@@ -92,8 +92,6 @@ export function Variances(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="06"
-        kicker="WHAT WAS PLANNED VS WHAT HAPPENED"
         title="Variances"
         lede={
           <>
@@ -114,7 +112,7 @@ export function Variances(): ReactElement {
         </Empty>
       ) : error ? (
         <Panel title="Variance report">
-          <p style={{ color: 'var(--adv)', margin: 0, fontSize: 13 }}>{error}</p>
+          <ErrorNote>{error}</ErrorNote>
         </Panel>
       ) : report ? (
         <>
@@ -133,7 +131,7 @@ export function Variances(): ReactElement {
               <Figure of={report.netVariance} size="lg" />
             </Stat>
             <Stat label="Largest single cause" hint={worst?.subject}>
-              <span style={{ fontSize: 14, color: 'var(--adv)' }}>
+              <span className="var-worst">
                 {worst ? `${worst.label.split('—')[0]?.trim()} — ${formatINR(worst.figure.value)}` : 'none'}
               </span>
             </Stat>
@@ -165,6 +163,9 @@ export function Variances(): ReactElement {
               title="Actual materials"
               subtitle="What was really bought and used. The standard is flexed to the output below."
               flush
+              collapsible
+              persistKey="var-materials"
+              summary={`${period.materials.length} materials`}
             >
               <table className="dtable">
                 <thead>
@@ -246,7 +247,14 @@ export function Variances(): ReactElement {
               />
             </Panel>
 
-            <Panel title="Actual labour" subtitle="Hours worked and the rate they were paid at." flush>
+            <Panel
+              title="Actual labour"
+              subtitle="Hours worked and the rate they were paid at."
+              flush
+              collapsible
+              persistKey="var-labour"
+              summary={`${period.actualOutput.toLocaleString('en-IN')} units`}
+            >
               <table className="dtable">
                 <thead>
                   <tr>
@@ -299,7 +307,7 @@ export function Variances(): ReactElement {
                 </tbody>
               </table>
 
-              <div style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }}>
+              <div className="var-output">
                 <label className="pm-field">
                   <span className="label">Actual output (units)</span>
                   <NumberInput
@@ -336,9 +344,10 @@ function VarianceRow({
   return (
     <>
       <div
-        className="var-row"
+        className={open ? 'var-row var-row-open' : 'var-row'}
         role="button"
         tabIndex={0}
+        aria-expanded={open}
         onClick={onToggle}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -346,8 +355,8 @@ function VarianceRow({
             onToggle();
           }
         }}
-        style={{ cursor: 'pointer' }}
       >
+        <ChevronRight size={15} strokeWidth={2} className="var-chev" aria-hidden="true" />
         <div className="var-main">
           <p className="var-label">{v.label}</p>
           <p className="var-why">{v.explanation}</p>
@@ -367,8 +376,8 @@ function VarianceRow({
 
       {open ? (
         <ul className="var-actions">
-          <li style={{ color: 'var(--faint)', marginBottom: 8 }}>
-            <strong style={{ color: 'var(--text)' }}>{v.figure.formula}</strong>
+          <li className="var-formula">
+            <strong>{v.figure.formula}</strong>
             <Pill tone="info">{v.figure.cite}</Pill>
           </li>
           {v.actions.map((a) => (
@@ -392,7 +401,7 @@ function AddMaterialRow({
   const [pick, setPick] = useState(available[0] ?? '');
   if (available.length === 0) return null;
   return (
-    <div style={{ display: 'flex', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--line)' }}>
+    <div className="var-add">
       <Select
         value={available.includes(pick) ? pick : (available[0] ?? '')}
         options={available.map((id) => ({ value: id, label: names[id] ?? id }))}

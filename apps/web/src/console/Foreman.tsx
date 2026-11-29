@@ -106,8 +106,6 @@ export function Foreman(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="08"
-        kicker="ASK THE ENGINE"
         title="Foreman"
         lede={
           <>
@@ -136,6 +134,11 @@ export function Foreman(): ReactElement {
           title="Where the words come from"
           subtitle="Groq is fastest and needs a network. Ollama runs on this laptop with no network at all. With neither, Foreman still answers from the engine's own observations -- less fluently, never wrongly."
           className="mt"
+          actions={
+            <Button size="sm" variant="quiet" onClick={() => setShowSettings(false)}>
+              Done
+            </Button>
+          }
         >
           <div className="sc-controls">
             <label className="pm-field">
@@ -195,7 +198,7 @@ export function Foreman(): ReactElement {
                 <label className="pm-field">
                   <span className="label">
                     Model{' '}
-                    <span style={{ color: 'var(--ghost)' }}>
+                    <span className="sc-now">
                       {localModels.length > 0 ? `(${localModels.length} installed)` : '(not reachable)'}
                     </span>
                   </span>
@@ -218,7 +221,7 @@ export function Foreman(): ReactElement {
             ) : null}
           </div>
 
-          <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--faint)' }}>
+          <p className="fm-key-note">
             The key is kept in this browser only and is sent straight to Groq. It is never stored in the
             factory file, so exporting a factory never exports a key.
           </p>
@@ -228,21 +231,28 @@ export function Foreman(): ReactElement {
       <div className="fm mt">
         <div className="fm-thread">
           {thread.length === 0 ? (
-            <div className="fm-suggestions">
-              {SUGGESTIONS.map((s) => (
-                <Button key={s} size="sm" onClick={() => void send(s)}>
-                  {s}
-                </Button>
-              ))}
+            <div className="fm-welcome">
+              <p className="fm-welcome-title">Ask about {factory.name}.</p>
+              <p className="fm-welcome-text">
+                Why a cost moved, which product to make more of, what a variance means. The answer
+                quotes only figures the engine has computed, listed underneath it.
+              </p>
+              <div className="fm-suggestions">
+                {SUGGESTIONS.map((s) => (
+                  <Button key={s} size="sm" onClick={() => void send(s)}>
+                    {s}
+                  </Button>
+                ))}
+              </div>
             </div>
           ) : null}
 
           {thread.map((m, i) => (
-            <div key={i}>
+            <div key={i} className="fm-turn">
               <div className="fm-msg fm-msg-you">{m.you}</div>
 
               {m.answer ? (
-                <div className="fm-msg fm-msg-foreman" style={{ marginTop: 14 }}>
+                <div className="fm-msg fm-msg-foreman">
                   <p className="fm-who">
                     Foreman
                     <Pill tone={m.answer.provider === 'offline' ? 'neutral' : 'cost'}>
@@ -250,19 +260,19 @@ export function Foreman(): ReactElement {
                         ? 'engine only'
                         : `${m.answer.provider} · ${m.answer.model ?? ''}`}
                     </Pill>
-                    <span style={{ color: 'var(--ghost)' }}>{m.answer.ms} ms</span>
+                    <span className="cell-dim">{m.answer.ms} ms</span>
                     <Pill tone="info">{m.answer.topic}</Pill>
                   </p>
 
                   {m.answer.fellBackFrom ? (
-                    <p style={{ fontSize: 12, color: 'var(--act)', margin: '0 0 8px' }}>
+                    <p className="fm-fallback">
                       {m.answer.fellBackFrom.provider} was unavailable ({m.answer.fellBackFrom.reason}), so
                       this answer came from {m.answer.provider}.
                     </p>
                   ) : null}
 
                   {m.answer.text.split('\n\n').map((para, j) => (
-                    <p key={j} style={{ margin: j === 0 ? 0 : '10px 0 0' }}>
+                    <p key={j} className="fm-para">
                       {para}
                     </p>
                   ))}
@@ -286,18 +296,7 @@ export function Foreman(): ReactElement {
 
                   {m.answer.facts.length > 0 ? (
                     <div className="fm-cites">
-                      <p
-                        style={{
-                          margin: '0 0 6px',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 9.5,
-                          letterSpacing: '0.14em',
-                          textTransform: 'uppercase',
-                          color: 'var(--accent)',
-                        }}
-                      >
-                        Figures from the engine
-                      </p>
+                      <p className="fm-cites-head">Figures from the engine</p>
                       {m.answer.facts.map((f) => (
                         <div key={f.label} className="fm-cite">
                           <span className="fm-cite-label">{f.label}</span>
@@ -308,8 +307,13 @@ export function Foreman(): ReactElement {
                   ) : null}
                 </div>
               ) : (
-                <p className="fm-who" style={{ marginTop: 14 }}>
-                  Foreman <span style={{ color: 'var(--accent)' }}>thinking&hellip;</span>
+                <p className="fm-who" aria-live="polite">
+                  Foreman
+                  <span className="fm-thinking" aria-label="thinking">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
                 </p>
               )}
             </div>

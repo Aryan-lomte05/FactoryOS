@@ -19,12 +19,19 @@
   /* ---- surfaces: the shop floor, darkest to raised ---------------------- */
   --bg: #06070a;
   --bg-deep: #030406;
-  --panel: #0e1014;
+  --panel: #0c0e12;
+  --panel-2: #101217;
   --raised: #16181e;
   --raised-2: #1d2027;
-  --line: rgba(255, 255, 255, 0.075);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --line-hot: rgba(226, 118, 60, 0.35);
+  --line: rgba(255, 255, 255, 0.07);
+  --line-soft: rgba(255, 255, 255, 0.04);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --line-hot: rgba(226, 118, 60, 0.38);
+
+  /* Glass: graphite you can see the furnace glow through. */
+  --glass: rgba(14, 16, 20, 0.72);
+  --glass-strong: rgba(10, 11, 14, 0.86);
+  --blur: saturate(140%) blur(18px);
 
   /* ---- type ------------------------------------------------------------- */
   --text: #e8e6e3;
@@ -36,12 +43,17 @@
   /* ---- the one accent: molten copper ------------------------------------ */
   --accent: #e2763c;
   --accent-hot: #ff9557;
+  --accent-white: #ffd2a8;
   --accent-dim: #8a4722;
   --accent-wash: rgba(226, 118, 60, 0.1);
+  --accent-glow: 0 0 0 1px rgba(226, 118, 60, 0.35), 0 0 28px -6px rgba(226, 118, 60, 0.55);
+  --copper: linear-gradient(135deg, #ffb27a 0%, #e2763c 42%, #8a4722 100%);
+  --copper-text: linear-gradient(180deg, #ffc394 0%, #e2763c 55%, #a8552a 100%);
 
   /* ---- cost, set: the finished figure ----------------------------------- */
   --ingot: #d9c08a;
   --ingot-dim: #8d7c56;
+  --ingot-text: linear-gradient(180deg, #f3e2b8 0%, #d9c08a 60%, #a8925f 100%);
 
   /* ---- verdicts (DATA ONLY) --------------------------------------------- */
   --fav: #3fb863;          /* Favourable */
@@ -62,10 +74,13 @@
   --act: #f59e0b;
 
   /* ---- geometry ---------------------------------------------------------- */
-  --radius: 10px;
-  --radius-sm: 6px;
-  --radius-lg: 16px;
-  --gutter: max(1.25rem, 4vw);
+  --radius: 12px;
+  --radius-sm: 7px;
+  --radius-lg: 18px;
+  --gutter: max(1.25rem, 3.2vw);
+  --rail-w: 244px;
+  --rail-w-collapsed: 68px;
+  --topbar-h: 58px;
 
   /* ---- type families ------------------------------------------------------
      Display: an extended grotesque for statements.
@@ -82,13 +97,22 @@
      named so a change of pace is a one-line change, not a search. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 140ms;
   --t-base: 260ms;
   --t-slow: 560ms;
 
   /* ---- elevation ---------------------------------------------------------- */
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
-  --shadow-pop: 0 32px 64px -24px rgba(0, 0, 0, 0.92), 0 0 0 1px var(--line);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.6),
+    0 24px 48px -30px rgba(0, 0, 0, 0.95);
+  --shadow-pop: 0 40px 80px -24px rgba(0, 0, 0, 0.95), 0 0 0 1px var(--line-strong),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* ---- layers ------------------------------------------------------------- */
+  --z-rail: 30;
+  --z-topbar: 40;
+  --z-pop: 80;
+  --z-palette: 120;
 }
 
 /* A printed cost sheet is the one place this product goes light. */

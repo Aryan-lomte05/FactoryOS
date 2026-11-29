@@ -11,8 +11,10 @@
 
 import { useMemo, useState, type ReactElement } from 'react';
 import clsx from 'clsx';
+import { Check, ChevronRight, X } from 'lucide-react';
 import { runProofs, summarise, checkPasses, type ProofCase, type ProofCheck } from '@factoryos/proof';
 import { formatINR } from '@factoryos/engine';
+import { Section, Segmented } from '../components/ui';
 import './proof.css';
 
 function renderValue(v: number, unit: ProofCheck['unit']): string {
@@ -40,18 +42,17 @@ export function Proof(): ReactElement {
   const allPass = summary.failed === 0;
 
   return (
-    <div className="proof">
-      <header className="proof-head">
-        <p className="eyebrow">
-          <span className="ord">09</span> VERIFICATION AGAINST THE SYLLABUS
-        </p>
-        <h1 className="display proof-title">Proof</h1>
-        <p className="proof-lede">
-          Every problem Ranjan Sir worked through in class, run against this engine right now and
-          checked against the answer on his slide. Nothing here is stored; each figure is computed
-          when the page loads.
-        </p>
-      </header>
+    <div className="screen proof">
+      <Section
+        title="Proof"
+        lede={
+          <>
+            Every problem Ranjan Sir worked through in class, run against this engine right now and
+            checked against the answer on his slide. Nothing here is stored; each figure is computed
+            when the page loads.
+          </>
+        }
+      />
 
       {/* The verdict banner, in the Black Box idiom: one word, with its own
           ghost echo behind it, and the evidence beneath. */}
@@ -87,18 +88,24 @@ export function Proof(): ReactElement {
         </div>
       </section>
 
-      <nav className="proof-filter" aria-label="Filter by module">
-        {(['all', 'Module 3', 'Module 4', 'Module 5'] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            className={clsx('chip', filter === m && 'chip-on')}
-            onClick={() => setFilter(m)}
-          >
-            {m === 'all' ? 'All' : m}
-          </button>
-        ))}
-      </nav>
+      <div className="proof-filter">
+        <Segmented
+          value={filter}
+          ariaLabel="Filter by module"
+          onChange={setFilter}
+          options={(['all', 'Module 3', 'Module 4', 'Module 5'] as const).map((m) => ({
+            value: m,
+            label: (
+              <>
+                {m === 'all' ? 'All' : m}
+                <span className="proof-count">
+                  {m === 'all' ? cases.length : cases.filter((c) => c.module === m).length}
+                </span>
+              </>
+            ),
+          }))}
+        />
+      </div>
 
       <ol className="proof-list">
         {shown.map((c, i) => (
@@ -132,6 +139,7 @@ function ProofRow({
   return (
     <li className={clsx('pcase panel', open && 'pcase-open')}>
       <button type="button" className="pcase-head" onClick={onToggle} aria-expanded={open}>
+        <ChevronRight size={15} strokeWidth={2} className="pcase-chev" aria-hidden="true" />
         <span className="pcase-ord mono">{String(index).padStart(2, '0')}</span>
         <span className="pcase-main">
           <span className="pcase-title">{c.title}</span>
@@ -176,6 +184,11 @@ function ProofRow({
                     </td>
                     <td>
                       <span className={clsx('tick', pass ? 'tick-ok' : 'tick-bad')}>
+                        {pass ? (
+                          <Check size={12} strokeWidth={2.4} aria-hidden="true" />
+                        ) : (
+                          <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                        )}
                         {pass ? 'match' : 'differs'}
                       </span>
                     </td>

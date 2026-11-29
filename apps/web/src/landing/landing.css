@@ -105,13 +105,47 @@
 .hero {
   position: relative;
   z-index: 1;
-  padding: clamp(70px, 13vh, 140px) var(--gutter) clamp(80px, 14vh, 150px);
-  max-width: 1100px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 88px);
+  align-items: center;
+  min-height: calc(100svh - 68px);
+  padding: clamp(48px, 9vh, 110px) var(--gutter) clamp(64px, 11vh, 120px);
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+/* The furnace sits behind the ledger, full bleed: the copy is on cooler
+   metal at the left, the figure on the hot side. */
+.hero-sky {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+}
+
+.hero-sky .forge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-copy { min-width: 0; }
+
+.hero-ledger { min-width: 0; }
+
+@media (max-width: 1080px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .hero-ledger { max-width: 560px; }
 }
 
 .hero-title {
-  font-size: clamp(4rem, 15vw, 11rem);
-  margin: 18px 0 0;
+  font-size: clamp(4rem, 9.6vw, 9.5rem);
+  line-height: 0.9;
+  margin: 0;
   color: var(--text-strong);
 }
 
@@ -179,10 +213,15 @@
   max-height: 72vh;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: radial-gradient(70% 70% at 60% 30%, rgba(226, 118, 60, 0.07), transparent 70%);
 }
 
-.bench3d { position: absolute; inset: 0; }
+.bench3d {
+  position: absolute;
+  inset: 0;
+  /* The scene fades into the page rather than sitting in a visible box. */
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
 
 .assembly-caption {
   position: absolute;
@@ -213,10 +252,10 @@
 
 .sheet-row {
   display: grid;
-  grid-template-columns: 3px 1fr auto;
+  grid-template-columns: 9px 1fr auto;
   gap: 14px;
-  align-items: center;
-  padding: 13px 16px 13px 0;
+  align-items: baseline;
+  padding: 13px 18px;
   border-bottom: 1px solid var(--line);
   opacity: 0.22;
   transform: translateX(-8px);
@@ -227,7 +266,12 @@
 
 .sheet-row:last-child { border-bottom: 0; }
 
-.sheet-swatch { align-self: stretch; }
+.sheet-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: translateY(-1px);
+}
 
 .sheet-label {
   font-size: 13.5px;
@@ -294,7 +338,27 @@
   position: relative;
   z-index: 1;
   padding: clamp(70px, 11vh, 120px) var(--gutter);
-  max-width: 1180px;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+/* The chain reads as one calculation: the argument stays pinned on the
+   left while the five steps run down the right, each feeding the next. */
+.chain {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(32px, 6vw, 110px);
+  align-items: start;
+}
+
+.chain-head {
+  position: sticky;
+  top: 120px;
+}
+
+@media (max-width: 960px) {
+  .chain { grid-template-columns: 1fr; }
+  .chain-head { position: static; }
 }
 
 .chain-lede {
@@ -307,28 +371,44 @@
 
 .chain-list {
   list-style: none;
-  margin: 44px 0 0;
+  margin: 0;
   padding: 0;
   counter-reset: chain;
 }
 
 .chain-item {
   display: grid;
-  grid-template-columns: 54px 1fr;
-  gap: 20px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  position: relative;
+  grid-template-columns: 34px 1fr;
+  gap: 22px;
+  padding: 0 0 38px;
+}
+
+/* The wire between steps: each output is the next step's input. */
+.chain-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 34px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--line-hot), var(--line));
 }
 
 .chain-n {
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 99px;
+  border: 1px solid var(--line-hot);
+  background: var(--bg);
+  font-size: 11px;
   color: var(--accent);
-  padding-top: 3px;
 }
 
 .chain-t {
-  margin: 0 0 7px;
+  margin: 5px 0 7px;
   font-size: 17px;
   font-weight: 600;
   color: var(--text-strong);
@@ -361,7 +441,25 @@
   background: linear-gradient(180deg, rgba(226, 118, 60, 0.035), transparent 60%);
 }
 
-.law-inner { max-width: 78ch; }
+.law-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.law-inner > * { grid-column: 1; }
+
+.law-inner .law-code {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .law-inner { grid-template-columns: 1fr; }
+  .law-inner .law-code { grid-column: 1; grid-row: auto; margin-top: 28px; }
+}
 
 .law-title {
   font-size: clamp(2rem, 5vw, 3.6rem);
@@ -381,7 +479,6 @@
   padding: 18px 20px;
   background: var(--bg-deep);
   border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
   border-radius: var(--radius-sm);
   font-size: 12.5px;
   line-height: 1.8;
@@ -391,28 +488,51 @@
 
 /* ---- proof ---------------------------------------------------------------------------- */
 
-.proof-numbers {
-  display: flex;
-  gap: clamp(26px, 6vw, 70px);
-  flex-wrap: wrap;
-  margin: 38px 0;
+.proof-cases {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
 }
 
-.proof-numbers div { display: flex; flex-direction: column; gap: 4px; }
-
-.proof-numbers strong {
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--text-strong);
+.proof-case {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto 54px;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
 }
 
-.proof-numbers span {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.proof-case-ok { color: var(--fav); display: inline-flex; }
+.proof-case-bad { color: var(--adv); display: inline-flex; }
+.proof-case-title { color: var(--text); }
+
+.proof-case-cite {
+  font-size: 11px;
   color: var(--faint);
+  white-space: nowrap;
+}
+
+.proof-case-n {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.proof-tally {
+  margin: 18px 0 30px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.proof-tally strong { color: var(--fav); font-weight: 600; }
+.proof-tally .proof-tally-bad { color: var(--adv); }
+
+@media (max-width: 640px) {
+  .proof-case { grid-template-columns: 22px minmax(0, 1fr) 48px; }
+  .proof-case-cite { display: none; }
 }
 
 .proof-strip .btn { text-decoration: none; }
@@ -464,3 +584,143 @@
   line-height: 1.7;
   color: var(--ghost);
 }
+
+.assembly-q {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* ---- the ledger card (hero) ------------------------------------------------------
+   A ruled sheet, not a glass card: the figure is the hero, so the card is
+   the quietest thing that can hold it. */
+
+.ledger {
+  margin: 0;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.ledger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 20px 0;
+}
+
+.ledger-title { font-size: 13px; color: var(--muted); }
+
+.ledger-cite {
+  font-size: 10.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.ledger-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 20px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ledger-total .fig { font-size: clamp(2.6rem, 4.4vw, 3.6rem); }
+
+.ledger-formula {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.ledger-rows {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+}
+
+.ledger-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 7px 20px;
+  font-size: 13px;
+}
+
+.ledger-label {
+  min-width: 0;
+  color: var(--text);
+}
+
+.ledger-label em {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.ledger-value {
+  flex: none;
+  color: var(--muted);
+  animation: ledger-heat 1.4s var(--ease-out) var(--heat-delay, 0ms) both;
+}
+
+/* Second-level rows hang off a hairline, like the indent of a cost sheet. */
+.ledger-d2 { padding-left: 40px; }
+.ledger-d2 .ledger-label { color: var(--muted); }
+
+.ledger-d2::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.ledger-d1 + .ledger-d1,
+.ledger-d2 + .ledger-d1 { border-top: 1px solid var(--line-soft); }
+
+.ledger-foot {
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Heat passes through each figure once: from its resting tone, up to
+   copper, and back. The row is readable at every frame. */
+@keyframes ledger-heat {
+  0%, 100% { color: var(--muted); }
+  35% { color: var(--accent-hot); }
+}
+
+.ledger-total .fig { animation: ledger-settle 1.6s var(--ease-out) var(--heat-delay, 0ms) both; }
+
+@keyframes ledger-settle {
+  0% { filter: brightness(0.75); }
+  40% { filter: brightness(1.35); }
+  100% { filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-value,
+  .ledger-total .fig { animation: none; }
+}
+
+.hero .hero-ledger { animation-delay: 0.42s; }
+
+/* A cool side for the copy: the scrim keeps the lede at full contrast while
+   the furnace burns behind the ledger. */
+.hero-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 38%, transparent 62%);
+}
+
+.proof-cases { max-width: 980px; }

@@ -17,6 +17,7 @@ import {
   Button,
   Diagnostics,
   Empty,
+  ErrorNote,
   NumberInput,
   Panel,
   Pill,
@@ -75,8 +76,6 @@ export function ProductMaster(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="02"
-        kicker="BILL OF MATERIALS & ROUTING"
         title="Product master"
         lede={
           <>
@@ -115,7 +114,7 @@ export function ProductMaster(): ReactElement {
 
       {sc.error ? (
         <Panel title="Standard cost">
-          <p style={{ color: 'var(--adv)', margin: 0, fontSize: 13 }}>{sc.error}</p>
+          <ErrorNote>{sc.error}</ErrorNote>
         </Panel>
       ) : sc.value ? (
         <StatRow>
@@ -167,7 +166,7 @@ export function ProductMaster(): ReactElement {
               <tbody>
                 {factory.materials.map((m) => (
                   <tr key={m.id}>
-                    <td className="mono" style={{ fontSize: 11.5, color: 'var(--faint)' }}>
+                    <td className="cell-code">
                       {m.id}
                     </td>
                     <td>
@@ -268,6 +267,9 @@ export function ProductMaster(): ReactElement {
             subtitle="A line may name a bought-in material or a sub-assembly this plant makes itself. Scrap grosses the quantity up, because the loss falls on what is issued."
             flush
             className="mt"
+            collapsible
+            persistKey="pm-bom"
+            summary={`${product.bom.length} lines${sc.value ? ` · ${formatINR(sc.value.materialCost.value)}` : ''}`}
             actions={
               <Button
                 size="sm"
@@ -318,7 +320,7 @@ export function ProductMaster(): ReactElement {
                           <td>
                             <div className="pm-comp">
                               {line.componentProductId ? (
-                                <CornerDownRight size={13} style={{ color: 'var(--accent)', flex: 'none' }} />
+                                <CornerDownRight size={13} className="pm-sub-icon" aria-hidden="true" />
                               ) : null}
                               <Select
                                 value={selected}
@@ -356,7 +358,7 @@ export function ProductMaster(): ReactElement {
                               }
                             />
                           </td>
-                          <td className="num" style={{ color: 'var(--faint)' }}>
+                          <td className="num cell-dim">
                             {costed ? costed.grossQty.value.toFixed(4).replace(/\.?0+$/, '') : '—'}
                           </td>
                           <td className="num">{costed ? <Figure of={costed.rate} size="sm" /> : '—'}</td>
@@ -400,6 +402,9 @@ export function ProductMaster(): ReactElement {
             subtitle="Each operation picks up its department's overhead absorption rate. That column is deliberately not editable: it is computed by the overhead engine."
             flush
             className="mt"
+            collapsible
+            persistKey="pm-routing"
+            summary={`${product.routing.length} operations${sc.value ? ` · ${formatINR(sc.value.standardCost.value)} per ${product.uom}` : ''}`}
             actions={
               <Button
                 size="sm"
@@ -448,7 +453,7 @@ export function ProductMaster(): ReactElement {
                       const costed = sc.value?.operations.find((o) => o.routingOpId === op.id);
                       return (
                         <tr key={op.id}>
-                          <td className="mono" style={{ color: 'var(--ghost)', fontSize: 11.5 }}>
+                          <td className="cell-code">
                             {String(i + 1).padStart(2, '0')}
                           </td>
                           <td>
@@ -540,6 +545,10 @@ export function ProductMaster(): ReactElement {
               subtitle="Every purchased material beneath this product, however deep, with the quantity per finished unit. This is the buyer's list."
               flush
               className="mt"
+              collapsible
+              defaultOpen={false}
+              persistKey="pm-exploded"
+              summary={`${sc.value.bomDepth}-level BOM`}
             >
               <table className="dtable">
                 <thead>
@@ -554,7 +563,7 @@ export function ProductMaster(): ReactElement {
                   {explodeBom(sc.value).map((l) => (
                     <tr key={l.materialName}>
                       <td>{l.materialName}</td>
-                      <td style={{ color: 'var(--faint)', fontSize: 12 }}>
+                      <td className="cell-dim">
                         {l.via.length > 0 ? l.via.join(' → ') : 'direct'}
                       </td>
                       <td className="num">{l.qtyPerUnit}</td>

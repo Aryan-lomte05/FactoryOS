@@ -23,6 +23,7 @@ import {
   type PlantResult,
 } from '@factoryos/engine';
 import { Button, Empty, NumberInput, Panel, Pill, Section, Select } from '../components/ui';
+import { plain } from '../components/text';
 import { usePlan } from '../state/store';
 import { useFactory, usePlant } from '../state/derive';
 
@@ -87,8 +88,6 @@ export function Scenarios(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="07"
-        kicker="WHAT IF"
         title="Scenarios"
         lede={
           <>
@@ -116,69 +115,76 @@ export function Scenarios(): ReactElement {
         }
       />
 
-      <Panel title="The levers">
+      <Panel title="The levers" subtitle="A lever you have moved is lit, so you can see at a glance what this scenario changes.">
         <div className="sc-controls">
-          <label className="pm-field">
-            <span className="label">Material</span>
-            <Select
-              value={materialId}
-              options={factory.materials.map((m) => ({ value: m.id, label: m.name }))}
-              ariaLabel="Material"
-              onChange={(v) => setKnobs((k) => ({ ...k, materialId: v, materialRate: null }))}
-            />
-          </label>
-          <label className="pm-field">
-            <span className="label">
-              Its rate <span style={{ color: 'var(--ghost)' }}>(now {formatINR(currentMaterialRate)})</span>
-            </span>
-            <NumberInput
-              value={knobs.materialRate ?? currentMaterialRate}
-              min={0}
-              suffix="&#8377;"
-              ariaLabel="New material rate"
-              onCommit={(v) => setKnobs((k) => ({ ...k, materialRate: v }))}
-            />
-          </label>
-          <label className="pm-field">
-            <span className="label">Labour rates, across the plant</span>
-            <NumberInput
-              value={Math.round((knobs.labourScale - 1) * 1000) / 10}
-              suffix="%"
-              ariaLabel="Labour rate change"
-              onCommit={(pct) => setKnobs((k) => ({ ...k, labourScale: 1 + pct / 100 }))}
-            />
-          </label>
-          <label className="pm-field">
-            <span className="label">Overhead pool</span>
-            <Select
-              value={overheadId}
-              options={factory.overheads.map((o) => ({ value: o.id, label: o.name }))}
-              ariaLabel="Overhead item"
-              onChange={(v) => setKnobs((k) => ({ ...k, overheadId: v, overheadAmount: null }))}
-            />
-          </label>
-          <label className="pm-field">
-            <span className="label">
-              Its amount{' '}
-              <span style={{ color: 'var(--ghost)' }}>(now {formatINR(currentOverheadAmount)})</span>
-            </span>
-            <NumberInput
-              value={knobs.overheadAmount ?? currentOverheadAmount}
-              min={0}
-              suffix="&#8377;"
-              ariaLabel="New overhead amount"
-              onCommit={(v) => setKnobs((k) => ({ ...k, overheadAmount: v }))}
-            />
-          </label>
-          <label className="pm-field">
-            <span className="label">Volume</span>
-            <NumberInput
-              value={Math.round((knobs.volumeScale - 1) * 1000) / 10}
-              suffix="%"
-              ariaLabel="Volume change"
-              onCommit={(pct) => setKnobs((k) => ({ ...k, volumeScale: Math.max(0, 1 + pct / 100) }))}
-            />
-          </label>
+          <div className={clsx('sc-lever', knobs.materialRate !== null && 'sc-lever-on')}>
+            <label className="pm-field">
+              <span className="label">Material</span>
+              <Select
+                value={materialId}
+                options={factory.materials.map((m) => ({ value: m.id, label: m.name }))}
+                ariaLabel="Material"
+                onChange={(v) => setKnobs((k) => ({ ...k, materialId: v, materialRate: null }))}
+              />
+            </label>
+            <label className="pm-field mt-sm">
+              <span className="label">
+                Its rate <span className="sc-now">now {formatINR(currentMaterialRate)}</span>
+              </span>
+              <NumberInput
+                value={knobs.materialRate ?? currentMaterialRate}
+                min={0}
+                suffix="&#8377;"
+                ariaLabel="New material rate"
+                onCommit={(v) => setKnobs((k) => ({ ...k, materialRate: v }))}
+              />
+            </label>
+          </div>
+          <div className={clsx('sc-lever', knobs.labourScale !== 1 && 'sc-lever-on')}>
+            <label className="pm-field">
+              <span className="label">Labour rates, across the plant</span>
+              <NumberInput
+                value={Math.round((knobs.labourScale - 1) * 1000) / 10}
+                suffix="%"
+                ariaLabel="Labour rate change"
+                onCommit={(pct) => setKnobs((k) => ({ ...k, labourScale: 1 + pct / 100 }))}
+              />
+            </label>
+          </div>
+          <div className={clsx('sc-lever', knobs.overheadAmount !== null && 'sc-lever-on')}>
+            <label className="pm-field">
+              <span className="label">Overhead pool</span>
+              <Select
+                value={overheadId}
+                options={factory.overheads.map((o) => ({ value: o.id, label: o.name }))}
+                ariaLabel="Overhead item"
+                onChange={(v) => setKnobs((k) => ({ ...k, overheadId: v, overheadAmount: null }))}
+              />
+            </label>
+            <label className="pm-field mt-sm">
+              <span className="label">
+                Its amount <span className="sc-now">now {formatINR(currentOverheadAmount)}</span>
+              </span>
+              <NumberInput
+                value={knobs.overheadAmount ?? currentOverheadAmount}
+                min={0}
+                suffix="&#8377;"
+                ariaLabel="New overhead amount"
+                onCommit={(v) => setKnobs((k) => ({ ...k, overheadAmount: v }))}
+              />
+            </label>
+          </div>
+          <div className={clsx('sc-lever', knobs.volumeScale !== 1 && 'sc-lever-on')}>
+            <label className="pm-field">
+              <span className="label">Volume</span>
+              <NumberInput
+                value={Math.round((knobs.volumeScale - 1) * 1000) / 10}
+                suffix="%"
+                ariaLabel="Volume change"
+                onCommit={(pct) => setKnobs((k) => ({ ...k, volumeScale: Math.max(0, 1 + pct / 100) }))}
+              />
+            </label>
+          </div>
         </div>
       </Panel>
 
@@ -213,27 +219,27 @@ export function Scenarios(): ReactElement {
                 // For a cost, up is bad; for revenue and profit, up is good.
                 const good = r.higherIsBetter ? r.delta > 0 : r.delta < 0;
                 return (
-                  <tr key={r.label}>
-                    <td>{r.label}</td>
-                    <td className="num" style={{ color: 'var(--faint)' }}>
+                  <tr key={r.label} className={dir === 'flat' ? undefined : 'sc-row-moved'}>
+                    <td>{plain(r.label)}</td>
+                    <td className="num cell-dim">
                       {r.format(r.before)}
                     </td>
-                    <td style={{ color: 'var(--ghost)' }}>
+                    <td className="cell-dim" aria-hidden="true">
                       <ArrowRight size={12} />
                     </td>
-                    <td className="num" style={{ color: 'var(--text-strong)' }}>
+                    <td className="num sc-after">
                       {r.format(r.after)}
                     </td>
                     <td
                       className={clsx('num', dir === 'flat' ? 'sc-delta-flat' : good ? 'sc-delta-down' : 'sc-delta-up')}
                     >
-                      {dir === 'flat' ? '—' : `${r.delta > 0 ? '+' : '−'}${r.format(Math.abs(r.delta))}`}
+                      {dir === 'flat' ? 'nil' : `${r.delta > 0 ? '+' : '−'}${r.format(Math.abs(r.delta))}`}
                     </td>
                     <td
                       className={clsx('num', dir === 'flat' ? 'sc-delta-flat' : good ? 'sc-delta-down' : 'sc-delta-up')}
                     >
                       {dir === 'flat' || r.before === 0
-                        ? '—'
+                        ? 'nil'
                         : `${r.delta > 0 ? '+' : '−'}${Math.abs((r.delta / r.before) * 100).toFixed(1)}%`}
                     </td>
                   </tr>
@@ -276,9 +282,9 @@ function compareRows(a: PlantResult, b: PlantResult): Row[] {
   for (const p of a.products) {
     const other = b.products.find((x) => x.productId === p.productId);
     if (!other) continue;
-    push(`${p.productName} — standard cost`, p.standard.standardCost.value, other.standard.standardCost.value, false);
+    push(`${p.productName}: standard cost`, p.standard.standardCost.value, other.standard.standardCost.value, false);
     push(
-      `${p.productName} — contribution per unit`,
+      `${p.productName}: contribution per unit`,
       p.contributionPerUnit.value,
       other.contributionPerUnit.value,
       true,

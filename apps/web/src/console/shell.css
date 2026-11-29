@@ -1,187 +1,586 @@
+/* ============================================================================
+   The console shell: the book's cloth spine, the form's head, the sheets.
+
+   The rail is the binding of the duplicate book: dark bookcloth, with the
+   screens as index tabs cut into the edge of the pages. The active screen's
+   tab is paper, and it runs out of the spine into the sheet it opens.
+   ========================================================================= */
+
 .shell {
+  --cloth: #22212a;
+  --cloth-2: #2c2b35;
+  --cloth-line: rgba(233, 227, 213, 0.12);
+  --cloth-text: #e4ddcd;
+  --cloth-muted: #aaa392;
+
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
   min-height: 100%;
+  transition: grid-template-columns var(--t-base) var(--ease-out);
 }
 
-/* ---- the rail ------------------------------------------------------------- */
+.shell-narrow { grid-template-columns: var(--rail-w-collapsed) minmax(0, 1fr); }
+
+/* ---- the spine -------------------------------------------------------------- */
 
 .rail {
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--line);
-  background: var(--bg-deep);
   position: sticky;
   top: 0;
+  z-index: var(--z-rail);
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  z-index: 20;
+  min-width: 0;
+  color: var(--cloth-text);
+  background-color: var(--cloth);
+  /* Bookcloth: a fine woven cross-hatch, printed, not lit. */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+}
+
+/* The stitching down the inside edge of the binding. */
+.rail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 7px;
+  width: 0;
+  border-right: 1px dashed rgba(233, 227, 213, 0.16);
+  pointer-events: none;
+}
+
+.rail-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--topbar-h);
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--cloth-line);
 }
 
 .rail-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 18px 18px 16px;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
   text-decoration: none;
-  color: var(--text-strong);
-  border-bottom: 1px solid var(--line);
+  color: var(--cloth-text);
 }
 
-/* The mark: a crucible pour, reduced to two shapes. */
+/* The mark: an original and its carbon copy, offset by the width of a pen. */
 .rail-mark {
-  width: 16px;
-  height: 16px;
+  position: relative;
+  width: 20px;
+  height: 20px;
   flex: none;
-  border-radius: 3px;
-  background: linear-gradient(145deg, var(--accent-hot), var(--accent-dim));
-  box-shadow: 0 0 14px -2px var(--accent);
+  margin: 0 3px 3px 0;
+  background: var(--accent);
+  border-radius: 1px;
 }
+
+.rail-mark::before {
+  content: '';
+  position: absolute;
+  inset: -0px;
+  transform: translate(4px, 4px);
+  border: 1.5px solid currentColor;
+  border-radius: 1px;
+}
+
+.rail-mark-pour { display: none; }
 
 .rail-name {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 112%;
-  font-size: 13.5px;
-  letter-spacing: 0.06em;
+  font-weight: 760;
+  font-stretch: 75%;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .rail-name em {
   font-style: normal;
-  color: var(--accent);
+  font-weight: 400;
+}
+
+.rail-collapse,
+.topbar-icon {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.rail-collapse { color: var(--cloth-muted); }
+
+.rail-collapse:hover {
+  color: var(--cloth-text);
+  border-color: var(--cloth-line);
+  background: var(--cloth-2);
+}
+
+.topbar-icon:hover {
+  color: var(--text-strong);
+  background: var(--raised);
+  border-color: var(--line-strong);
 }
 
 .rail-nav {
   flex: 1;
   overflow-y: auto;
-  padding: 14px 10px;
+  overflow-x: hidden;
+  padding: 18px 0 16px 12px;
 }
 
-.rail-group + .rail-group {
-  margin-top: 18px;
-}
+.rail-group + .rail-group { margin-top: 20px; }
 
 .rail-group-title {
   margin: 0 0 6px;
-  padding: 0 8px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  padding: 0 12px;
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ghost);
+  color: var(--cloth-muted);
+  white-space: nowrap;
 }
 
+/* An index tab. */
 .rail-link {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 8px;
-  border-radius: var(--radius-sm);
-  color: var(--muted);
+  gap: 11px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  margin-bottom: 1px;
+  border-radius: 2px 0 0 2px;
+  color: var(--cloth-text);
   text-decoration: none;
-  font-size: 13px;
-  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+
+.rail-link-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  color: var(--cloth-muted);
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.rail-link-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.rail-link-ord {
+  font-size: 10.5px;
+  color: var(--cloth-muted);
 }
 
 .rail-link:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--cloth-2);
 }
 
-/* The active screen is marked by a copper rule at the left edge, not by a
-   filled block: the rail should stay quiet beside dense data. */
-.rail-link-on {
+.rail-link:hover .rail-link-icon { color: var(--cloth-text); }
+
+/* The open screen: its tab is paper, and it runs into the sheet. */
+.rail-link-on,
+.rail-link-on:hover {
   color: var(--text-strong);
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--bg);
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
-.rail-link-on svg {
-  color: var(--accent);
-}
+.rail-link-on .rail-link-icon,
+.rail-link-on:hover .rail-link-icon { color: var(--accent); }
+.rail-link-on .rail-link-ord { color: var(--faint); }
 
 .rail-status {
-  border-top: 1px solid var(--line);
-  padding: 12px 16px 14px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--cloth-line);
 }
 
-.rail-status-line {
+.rail-status-card {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rail-status-text { min-width: 0; }
+
+.rail-status-line {
   margin: 0;
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 12px;
+  color: var(--cloth-text);
+  white-space: nowrap;
 }
 
 .rail-status-dim {
-  margin-top: 4px;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  color: var(--ghost);
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: var(--cloth-muted);
+  white-space: nowrap;
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
+  position: relative;
+  width: 8px;
+  height: 8px;
   border-radius: 99px;
   flex: none;
 }
 
-.dot-ok {
-  background: var(--fav);
-  box-shadow: 0 0 8px -1px var(--fav);
-}
+/* The engine's own verdict on itself: green only because every check passed. */
+.dot-ok { background: #4caf73; }
+.dot-bad { background: #e0574c; }
 
-.dot-bad {
-  background: var(--adv);
-  box-shadow: 0 0 8px -1px var(--adv);
-}
+/* ---- the narrow spine ------------------------------------------------------------ */
 
-/* ---- the stage -------------------------------------------------------------- */
+.shell-narrow .rail-top { justify-content: center; flex-direction: column; gap: 0; height: auto; padding: 16px 0 10px; }
+.shell-narrow .rail-brand { flex: none; }
+.shell-narrow .rail-name,
+.shell-narrow .rail-link-label,
+.shell-narrow .rail-link-ord,
+.shell-narrow .rail-status-text { display: none; }
+.shell-narrow .rail-collapse { margin-top: 10px; }
+.shell-narrow .rail-group-title { text-align: center; padding: 0 12px 0 0; font-size: 9px; letter-spacing: 0.04em; overflow: hidden; text-overflow: clip; }
+.shell-narrow .rail-nav { padding-left: 8px; }
+.shell-narrow .rail-link { justify-content: center; padding: 0; }
+.shell-narrow .rail-status-card { justify-content: center; }
+
+/* ---- the stage: the open book ---------------------------------------------------- */
 
 .stage {
   position: relative;
   min-width: 0;
+  isolation: isolate;
 }
 
-/* ---- narrow screens ----------------------------------------------------------
-   The console is a desk tool, but it must not break on a phone during a demo. */
+.stage-body { position: relative; z-index: 1; }
 
-@media (max-width: 860px) {
-  .shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* ---- the form's head ---------------------------------------------------------------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--topbar-h);
+  padding: 0 var(--gutter);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.topbar-rail-toggle { display: none; }
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.crumb-group {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.crumb-sep { color: var(--faint); flex: none; }
+
+.crumb-here {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-strong);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumb-ord {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.topbar-spacer { flex: 1; }
+
+.ctx {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ctx-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ctx-field .sel {
+  height: 32px;
+  font-weight: 550;
+}
+
+.ctx-icon {
+  position: absolute;
+  left: 10px;
+  z-index: 1;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.ctx-field:first-child .sel { padding-left: 30px; }
+
+.ctx-sep { color: var(--faint); font-size: 16px; font-weight: 300; }
+
+.topbar-search {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 5px 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fffdf8;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.topbar-search:hover { color: var(--text-strong); border-color: var(--text); }
+.topbar-search kbd { height: 21px; font-size: 10px; }
+
+.topbar .menu-trigger { width: 32px; height: 32px; padding: 0; }
+
+.topbar-problem {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: calc(var(--z-topbar) - 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px var(--gutter);
+  font-size: 12.5px;
+  color: var(--adv);
+  background: #fbf1ec;
+  border-bottom: 1px solid var(--adv);
+}
+
+/* ---- the command palette: an index card laid on the book ---------------------------- */
+
+.palette-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: rgba(34, 33, 42, 0.42);
+  animation: fade-in var(--t-base) var(--ease-out);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.palette {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: palette-in var(--t-base) var(--ease-out);
+}
+
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.palette-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  height: 58px;
+  border-bottom: 1.5px solid var(--text);
+  color: var(--accent);
+}
+
+.palette-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  font-size: 15.5px;
+}
+
+.palette-search input:focus { outline: none; }
+.palette-search input::placeholder { color: var(--faint); }
+
+.palette-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px 10px;
+  /* Ruled like an index card. */
+  background-image: repeating-linear-gradient(180deg, transparent 0 39px, var(--line-soft) 39px 40px);
+  background-position: 0 6px;
+}
+
+.palette-section {
+  margin: 12px 10px 4px;
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.palette-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--text);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.palette-item-on {
+  background: var(--accent-wash);
+  color: var(--accent-hot);
+  box-shadow: inset 0 0 0 1px var(--line-hot);
+}
+
+.palette-item-icon { display: inline-grid; place-items: center; width: 18px; color: var(--muted); flex: none; }
+.palette-item-on .palette-item-icon { color: var(--accent); }
+.palette-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-item-hint { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.palette-item-enter { color: var(--accent); flex: none; }
+
+.palette-empty { margin: 0; padding: 26px 14px; text-align: center; color: var(--muted); font-size: 13px; }
+
+.palette-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.palette-foot span { display: inline-flex; align-items: center; gap: 4px; }
+.palette-foot-brand { margin-left: auto; font-size: 10.5px; letter-spacing: 0.08em; }
+.palette-foot-brand em { font-style: normal; color: var(--accent); }
+
+/* ---- the drawer: narrow screens -------------------------------------------------------- */
+
+.rail-scrim { display: none; }
+
+@media (max-width: 1180px) {
+  .topbar-search-text { display: none; }
+  .ctx-product { display: none; }
+}
+
+@media (max-width: 900px) {
+  .shell,
+  .shell-narrow { grid-template-columns: minmax(0, 1fr); }
 
   .rail {
-    position: static;
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, 84vw);
+    transform: translateX(-102%);
+    transition: transform var(--t-base) var(--ease-out);
+    box-shadow: 24px 0 50px -24px rgba(34, 33, 42, 0.7);
   }
 
-  .rail-nav {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    padding: 10px;
+  .shell-drawer .rail { transform: none; }
+
+  .shell-narrow .rail-name,
+  .shell-narrow .rail-link-label,
+  .shell-narrow .rail-status-text { display: revert; }
+  .shell-narrow .rail-top { flex-direction: row; padding: 0 14px 0 18px; height: var(--topbar-h); }
+  .shell-narrow .rail-nav { padding-left: 12px; }
+  .shell-narrow .rail-link { justify-content: flex-start; padding: 0 14px 0 12px; }
+  .shell-narrow .rail-group-title { text-align: left; padding: 0 12px; font-size: 12px; letter-spacing: 0.12em; }
+  .rail-collapse { display: none; }
+
+  .rail-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-rail) - 1);
+    border: 0;
+    background: rgba(34, 33, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--t-base) var(--ease-out);
   }
 
-  .rail-group + .rail-group {
-    margin-top: 0;
-  }
+  .shell-drawer .rail-scrim { opacity: 1; pointer-events: auto; }
 
-  .rail-group {
-    display: flex;
-    gap: 4px;
-    flex: none;
-  }
+  .topbar-rail-toggle { display: inline-grid; }
+  .crumb-group,
+  .crumb-sep { display: none; }
+  .ctx-field .sel-wrap { width: 150px !important; }
+}
 
-  .rail-group-title {
-    display: none;
-  }
-
-  .rail-link span {
-    white-space: nowrap;
-  }
+@media (max-width: 560px) {
+  .crumbs { display: none; }
+  .topbar { gap: 6px; }
 }

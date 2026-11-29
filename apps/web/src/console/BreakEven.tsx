@@ -65,8 +65,6 @@ export function BreakEven(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="05"
-        kicker="CONTRIBUTION · P/V RATIO · MARGIN OF SAFETY"
         title="Break-even"
         lede={
           <>
@@ -105,7 +103,7 @@ export function BreakEven(): ReactElement {
               {marginal.marginOfSafetyUnits ? (
                 <Figure of={marginal.marginOfSafetyUnits} size="lg" />
               ) : (
-                '—'
+                'nil'
               )}
             </Stat>
           </StatRow>
@@ -119,16 +117,16 @@ export function BreakEven(): ReactElement {
               <BreakEvenChart result={marginal} plannedUnits={units} />
               <div className="be-legend">
                 <span className="be-key">
-                  <i style={{ background: 'var(--ingot)' }} /> Sales
+                  <i className="be-k-sales" /> Sales
                 </span>
                 <span className="be-key">
-                  <i style={{ background: 'var(--accent)' }} /> Total cost
+                  <i className="be-k-cost" /> Total cost
                 </span>
                 <span className="be-key">
-                  <i style={{ background: 'var(--el-overhead)' }} /> Fixed cost
+                  <i className="be-k-fixed" /> Fixed cost
                 </span>
                 <span className="be-key">
-                  <i style={{ background: 'var(--fav)', height: 8, width: 8, borderRadius: 99 }} /> Break-even
+                  <i className="be-k-even" /> Break-even
                 </span>
               </div>
             </Panel>
@@ -181,7 +179,14 @@ export function BreakEven(): ReactElement {
                 </div>
               </Panel>
 
-              <Panel title="Working" flush className="mt">
+              <Panel
+                title="Working"
+                flush
+                className="mt"
+                collapsible
+                persistKey="be-working"
+                summary={`break-even ${formatINR(marginal.breakEvenRupees.value)}`}
+              >
                 <table className="dtable">
                   <tbody>
                     <Row label="Selling price per unit" t={marginal.sellingPrice} />
@@ -216,6 +221,9 @@ export function BreakEven(): ReactElement {
               subtitle="With more than one product the single-product answer is wrong: each product contributes differently, so break-even depends on the mix being sold."
               flush
               className="mt"
+              collapsible
+              persistKey="be-mix"
+              summary={`${plant.value.products.length} products`}
               actions={<Pill tone="cost">multi-product</Pill>}
             >
               <table className="dtable">
@@ -237,7 +245,7 @@ export function BreakEven(): ReactElement {
                         <Figure of={p.contributionPerUnit} size="sm" />
                       </td>
                       <td className="num">{p.units.toLocaleString('en-IN')}</td>
-                      <td className="num" style={{ color: 'var(--ingot)' }}>
+                      <td className="num be-at">
                         {Math.ceil(plant.value?.breakEvenByProduct.get(p.productId)?.value ?? 0).toLocaleString(
                           'en-IN',
                         )}
@@ -355,12 +363,12 @@ function BreakEvenChart({
       />
 
       {/* total cost and sales */}
-      <path d={path((p) => p.totalCost)} fill="none" stroke="var(--accent)" strokeWidth="2" />
-      <path d={path((p) => p.sales)} fill="none" stroke="var(--ingot)" strokeWidth="2" />
+      <path className="be-line" pathLength={1} d={path((p) => p.totalCost)} fill="none" stroke="var(--accent)" strokeWidth="2" />
+      <path className="be-line" pathLength={1} d={path((p) => p.sales)} fill="none" stroke="var(--ingot)" strokeWidth="2" />
 
       {/* the crossing */}
       <line x1={bx} x2={bx} y1={by} y2={H - PAD.bottom} stroke="var(--fav)" strokeDasharray="3 3" opacity="0.6" />
-      <circle cx={bx} cy={by} r="5" fill="var(--bg)" stroke="var(--fav)" strokeWidth="2" />
+      <circle className="be-crossing" cx={bx} cy={by} r="5" fill="var(--bg)" stroke="var(--fav)" strokeWidth="2" />
       <text
         x={Math.min(bx + 9, W - PAD.right - 100)}
         y={by - 9}

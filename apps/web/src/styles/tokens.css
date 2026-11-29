@@ -1,105 +1,123 @@
 /* ============================================================================
-   FactoryOS design tokens --- "Cost, traced."
+   FactoryOS design tokens: "Cost, traced."
 
-   The metaphor is a foundry floor at night. Surfaces are graphite; cost is
-   molten copper while it is still moving and pale ingot once it has set.
+   The world is a duplicate book: the voucher and challan books every Indian
+   factory office still keeps, where the original is written over a sheet of
+   carbon and the copy underneath carries the same figures, traced.
 
-   Two rules this file exists to enforce:
+   Three inks, and each one means something:
 
-     1. One accent. Copper means cost. Nothing else is copper.
-     2. Verdict colours are data, never decoration. Ledger green is Favourable
-        and signal red is Adverse, and they appear nowhere else -- not on a
-        button, not on a hover state, not on a border. If something on screen
-        is green, it means a variance went our way.
+     1. Press black. The printed form: rules, headings, labels, figures.
+     2. Carbon violet. The trace. Anything you can open to see where it came
+        from is in carbon, and nothing else is.
+     3. Stamp red and stamp green. Engine verdicts only (Adverse, Favourable,
+        pass, fail). Never a button, never a hover, never a border.
    ========================================================================= */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* ---- surfaces: the shop floor, darkest to raised ---------------------- */
-  --bg: #06070a;
-  --bg-deep: #030406;
-  --panel: #0e1014;
-  --raised: #16181e;
-  --raised-2: #1d2027;
-  --line: rgba(255, 255, 255, 0.075);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --line-hot: rgba(226, 118, 60, 0.35);
+  /* ---- paper: the book board, the copy, the original -------------------- */
+  --bg: #e9e3d5;
+  --bg-deep: #ddd5c3;
+  --panel: #fbf8f1;
+  --panel-2: #f4efe3;
+  --raised: #f0e9da;
+  --raised-2: #e6dfcd;
+  --copy: #f3e3dc;
+  --line: rgba(43, 36, 24, 0.17);
+  --line-soft: rgba(43, 36, 24, 0.09);
+  --line-strong: rgba(43, 36, 24, 0.34);
+  --line-hot: rgba(52, 48, 166, 0.42);
 
-  /* ---- type ------------------------------------------------------------- */
-  --text: #e8e6e3;
-  --text-strong: #ffffff;
-  --muted: #a6a39e;
-  --faint: #807d78;
-  --ghost: #56534f;
+  /* Kept for components that still ask for an overlay: opaque paper, no blur. */
+  --glass: rgba(251, 248, 241, 0.97);
+  --glass-strong: #fbf8f1;
+  --blur: none;
 
-  /* ---- the one accent: molten copper ------------------------------------ */
-  --accent: #e2763c;
-  --accent-hot: #ff9557;
-  --accent-dim: #8a4722;
-  --accent-wash: rgba(226, 118, 60, 0.1);
+  /* ---- press black --------------------------------------------------------- */
+  --text: #24201a;
+  --text-strong: #0f0d09;
+  --muted: #554e42;
+  --faint: #6e6657;
+  --ghost: #a39a87;
 
-  /* ---- cost, set: the finished figure ----------------------------------- */
-  --ingot: #d9c08a;
-  --ingot-dim: #8d7c56;
+  /* ---- carbon: the one signal ---------------------------------------------- */
+  --accent: #3430a6;
+  --accent-hot: #24217e;
+  --accent-white: #e4e3f7;
+  --accent-dim: #8582cc;
+  --accent-wash: rgba(52, 48, 166, 0.075);
+  --accent-glow: none;
+  --copper: var(--accent);
+  --copper-text: var(--accent);
 
-  /* ---- verdicts (DATA ONLY) --------------------------------------------- */
-  --fav: #3fb863;          /* Favourable */
-  --fav-bg: #0b2416;
-  --adv: #ef4444;          /* Adverse */
-  --adv-bg: #2a0f12;
-  --nil: #6b7280;
+  /* ---- the total: press black, double-ruled ------------------------------- */
+  --ingot: #0f0d09;
+  --ingot-dim: #554e42;
+  --ingot-text: #0f0d09;
 
-  /* ---- the five elements of cost, used in the flow diagram and legends --- */
-  --el-material: #c98a4b;
-  --el-labour: #6ba3d6;
-  --el-overhead: #a98ad6;
-  --el-admin: #79a89b;
-  --el-selling: #cf7fa6;
+  /* ---- stamp inks (DATA ONLY) ---------------------------------------------- */
+  --fav: #19733f;
+  --fav-bg: rgba(25, 115, 63, 0.08);
+  --adv: #bf2a20;
+  --adv-bg: rgba(191, 42, 32, 0.075);
+  --nil: #6e6657;
 
-  /* ---- standard vs actual ------------------------------------------------ */
-  --std: #60a5fa;
-  --act: #f59e0b;
+  /* ---- the five elements of cost: printers' inks, for the flow and legends - */
+  --el-material: #a4532b;
+  --el-labour: #2c678c;
+  --el-overhead: #6f7a26;
+  --el-admin: #3f7a6c;
+  --el-selling: #94466f;
 
-  /* ---- geometry ---------------------------------------------------------- */
-  --radius: 10px;
-  --radius-sm: 6px;
-  --radius-lg: 16px;
-  --gutter: max(1.25rem, 4vw);
+  /* ---- standard vs actual ---------------------------------------------------- */
+  --std: #2c678c;
+  --act: #a86f0c;
 
-  /* ---- type families ------------------------------------------------------
-     Display: an extended grotesque for statements.
-     Serif:   the ledger voice, for asides and the landing's big lines.
-     Sans:    the interface.
-     Mono:    every number, with tabular figures and ligatures off. */
-  --font-display: 'Archivo Variable', 'Geist Sans', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  /* ---- geometry: paper has square corners ------------------------------------ */
+  --radius: 3px;
+  --radius-sm: 2px;
+  --radius-lg: 4px;
+  --gutter: max(1.25rem, 3.2vw);
+  --rail-w: 248px;
+  --rail-w-collapsed: 64px;
+  --topbar-h: 60px;
 
-  /* ---- motion -------------------------------------------------------------
-     One ease for entrances, one for reversible transitions. Durations are
-     named so a change of pace is a one-line change, not a search. */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ---- type families ------------------------------------------------------------
+     Display: a condensed grotesque, the voice of a printed form heading.
+     Sans:    the interface, a newspaper grotesque.
+     Mono:    every figure, tabular, ligatures off. */
+  --font-display: 'Bricolage Grotesque Variable', 'Schibsted Grotesk Variable', sans-serif;
+  --font-serif: var(--font-display);
+  --font-sans: 'Schibsted Grotesk Variable', -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Spline Sans Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* ---- motion ---------------------------------------------------------------------
+     Exponential ease-out for anything that arrives. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 140ms;
-  --t-base: 260ms;
-  --t-slow: 560ms;
+  --t-base: 240ms;
+  --t-slow: 620ms;
 
-  /* ---- elevation ---------------------------------------------------------- */
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
-  --shadow-pop: 0 32px 64px -24px rgba(0, 0, 0, 0.92), 0 0 0 1px var(--line);
+  /* ---- elevation: sheets lying on a board ------------------------------------------ */
+  --shadow-panel: 0 1px 0 rgba(43, 36, 24, 0.05), 0 12px 22px -18px rgba(43, 36, 24, 0.42);
+  --shadow-pop: 0 28px 50px -22px rgba(43, 36, 24, 0.5), 0 2px 6px -2px rgba(43, 36, 24, 0.18),
+    0 0 0 1px var(--line-strong);
+
+  /* ---- layers --------------------------------------------------------------------------- */
+  --z-rail: 30;
+  --z-topbar: 40;
+  --z-pop: 80;
+  --z-palette: 120;
 }
 
-/* A printed cost sheet is the one place this product goes light. */
 @media print {
   :root {
-    color-scheme: light;
     --bg: #ffffff;
     --panel: #ffffff;
     --raised: #f6f5f3;
-    --text: #15161a;
-    --muted: #4b4f57;
-    --line: #d8d6d2;
   }
 }

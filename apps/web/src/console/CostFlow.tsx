@@ -14,7 +14,8 @@ import { type ReactElement } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { formatINR, rankByConstraint, bottleneck } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
-import { Bar, Empty, Panel, Pill, Section, Stat, StatRow } from '../components/ui';
+import { Bar, Empty, ErrorNote, Panel, Pill, Section, Stat, StatRow } from '../components/ui';
+import { CostRiver } from './CostRiver';
 import { useFactory, useOverheads, usePlant } from '../state/derive';
 
 const ELEMENT_COLOURS = {
@@ -33,7 +34,7 @@ export function CostFlow(): ReactElement {
     return (
       <div className="screen">
         <Panel title="Cost flow">
-          <p style={{ color: 'var(--adv)', margin: 0, fontSize: 13 }}>{plant.error}</p>
+          <ErrorNote>{plant.error}</ErrorNote>
         </Panel>
       </div>
     );
@@ -56,8 +57,6 @@ export function CostFlow(): ReactElement {
   return (
     <div className="screen">
       <Section
-        ordinal="01"
-        kicker="MATERIALS → DEPARTMENTS → PRODUCTS → SALES"
         title="Cost flow"
         lede={
           <>
@@ -102,6 +101,19 @@ export function CostFlow(): ReactElement {
         </div>
       ) : null}
 
+      {/* ---- the river: the same plan, as one picture ----------------------- */}
+
+      <Panel
+        title="Where the rupees go"
+        subtitle="Ribbon width is money. Elements of cost flow into the products that absorb them, and out as standard cost and the revenue earned above it. Hover a ribbon for its amount."
+        className="mt"
+        collapsible
+        persistKey="flow-river"
+        summary={formatINR(grand)}
+      >
+        <CostRiver plant={p} />
+      </Panel>
+
       {/* ---- the four stages ------------------------------------------------ */}
 
       <div className="flow-grid mt">
@@ -113,7 +125,7 @@ export function CostFlow(): ReactElement {
           {(['material', 'labour', 'overhead'] as const).map((k) => (
             <div key={k}>
               <div className="flow-line">
-                <span className="flow-line-name" style={{ textTransform: 'capitalize' }}>
+                <span className="flow-line-name flow-cap">
                   {k}
                 </span>
                 <span className="num">{formatINR(totals[k])}</span>
@@ -188,10 +200,8 @@ export function CostFlow(): ReactElement {
               <Figure of={p.fixedCosts} size="sm" />
             </span>
           </div>
-          <div className="flow-line" style={{ borderTop: '1px solid var(--line)', marginTop: 6, paddingTop: 8 }}>
-            <span className="flow-line-name" style={{ color: 'var(--text-strong)' }}>
-              Profit
-            </span>
+          <div className="flow-line flow-total">
+            <span className="flow-line-name">Profit</span>
             <span className="num">
               <Figure of={p.profit} size="sm" tone={p.profit.value >= 0 ? 'ingot' : 'verdict'} />
             </span>
@@ -213,7 +223,7 @@ export function CostFlow(): ReactElement {
                 <th>Department</th>
                 <th className="num">Needed</th>
                 <th className="num">Budgeted</th>
-                <th style={{ width: 150 }}>Utilisation</th>
+                <th className="util-col">Utilisation</th>
                 <th className="num">Spare</th>
               </tr>
             </thead>
@@ -233,17 +243,17 @@ export function CostFlow(): ReactElement {
                     <Figure of={l.budgetedHours} size="sm" />
                   </td>
                   <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div className="util">
                       <Bar
                         share={l.utilisation.value}
                         color={l.overloaded ? 'var(--adv)' : 'var(--fav)'}
                       />
-                      <span className="num" style={{ fontSize: 11.5, color: 'var(--faint)', minWidth: 46 }}>
+                      <span className="num util-pct">
                         {(l.utilisation.value * 100).toFixed(0)}%
                       </span>
                     </div>
                   </td>
-                  <td className="num" style={{ color: l.overloaded ? 'var(--adv)' : 'var(--muted)' }}>
+                  <td className={l.overloaded ? 'num flow-over' : 'num cell-dim'}>
                     <Figure of={l.spareHours} size="sm" />
                   </td>
                 </tr>
@@ -298,7 +308,7 @@ export function CostFlow(): ReactElement {
                       </td>
                       <td className="num">{formatINR(r.contributionPerUnit)}</td>
                       <td className="num">{r.hoursOnConstraint}</td>
-                      <td className="num" style={{ color: i === 0 ? 'var(--fav)' : undefined }}>
+                      <td className={i === 0 ? 'num flow-best' : 'num'}>
                         {formatINR(r.contributionPerConstraintHour)}
                       </td>
                     </tr>

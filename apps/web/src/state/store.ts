@@ -26,6 +26,11 @@ export interface Workspace {
   readonly activeFactoryId: string;
   readonly activeProductId: string | null;
   readonly plans: Record<string, PlanLine[]>;
+  /**
+   * Fingerprint of each shipped sample as this app last wrote it, so a later
+   * build can tell an untouched sample (safe to refresh) from an edited one.
+   */
+  readonly shipped?: Record<string, string>;
 }
 
 interface Actions {
@@ -59,6 +64,7 @@ function defaultWorkspace(): Workspace {
   for (const f of SAMPLE_FACTORIES) factories[f.id] = f;
   return {
     factories,
+    shipped: Object.fromEntries(SAMPLE_FACTORIES.map((f) => [f.id, fingerprint(f)])),
     activeFactoryId: benchFactory.id,
     activeProductId: benchFactory.products[0]?.id ?? null,
     plans: {
@@ -68,6 +74,20 @@ function defaultWorkspace(): Workspace {
 }
 
 /* ------------------------------------------------------------- persistence */
+
+/**
+ * A cheap content hash, used only to tell "the user edited this sample" from
+ * "this sample changed in a new build". Not a checksum against tampering.
+ */
+function fingerprint(f: Factory): string {
+  const s = JSON.stringify(f);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
 
 function load(): Workspace {
   try {
@@ -80,7 +100,31 @@ function load(): Workspace {
     // since. Merge rather than discard: the user's own factories are the
     // part that matters, and losing them to a version bump is unforgivable.
     const merged: Record<string, Factory> = { ...parsed.factories };
-    for (const f of SAMPLE_FACTORIES) if (!merged[f.id]) merged[f.id] = f;
+    const shipped: Record<string, string> = { ...(parsed.shipped ?? {}) };
+
+    /*
+     * Refresh the shipped samples the user has not touched.
+     *
+     * Without this a sample is frozen at whatever it was the first time the
+     * app was ever opened, so a correction to the bench's figures never
+     * reaches anyone who has used the app before -- and the Proof screen,
+     * which reads the fixtures directly rather than from storage, goes on
+     * reporting every check green while the console shows different numbers.
+     * Two sources of truth for the same factory is precisely what this
+     * product claims to be incapable of.
+     *
+     * An edited sample is left alone. We know which is which because the
+     * fingerprint of the sample as we last wrote it is stored beside it: if
+     * it still matches, nobody has changed it since.
+     */
+    for (const f of SAMPLE_FACTORIES) {
+      const current = merged[f.id];
+      const untouched = current === undefined || shipped[f.id] === fingerprint(current);
+      if (untouched) {
+        merged[f.id] = f;
+        shipped[f.id] = fingerprint(f);
+      }
+    }
 
     const activeFactoryId =
       parsed.activeFactoryId && merged[parsed.activeFactoryId] ? parsed.activeFactoryId : benchFactory.id;
@@ -90,6 +134,7 @@ function load(): Workspace {
       activeFactoryId,
       activeProductId: parsed.activeProductId ?? merged[activeFactoryId]?.products[0]?.id ?? null,
       plans: parsed.plans ?? {},
+      shipped,
     };
   } catch {
     // Corrupt or unavailable storage must never stop the app from opening.
@@ -106,6 +151,7 @@ function save(w: Workspace): void {
         activeFactoryId: w.activeFactoryId,
         activeProductId: w.activeProductId,
         plans: w.plans,
+        shipped: w.shipped,
       }),
     );
   } catch {

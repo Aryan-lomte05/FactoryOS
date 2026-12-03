@@ -754,3 +754,53 @@
 .flow-best { color: var(--fav); }
 .util-col { width: 150px; }
 .oh-basis .sel-wrap:last-child { flex: 1 1 auto; min-width: 0; }
+
+/* ---- the comparative cost sheet ------------------------------------------- */
+
+.cs-compare td:first-child,
+.cs-compare th:first-child { width: 36%; }
+
+/* An actual nobody recorded. Blank, not nil: a nil variance means measured
+   and equal, and the reader has to be able to tell those apart. */
+.cs-unmeasured { color: var(--ghost); }
+
+.cs-compare .verdict { margin-left: 7px; }
+
+.cs-net td { padding-top: 13px; padding-bottom: 13px; }
+
+.cs-net-note {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.cs-invariant {
+  margin: 0;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--faint);
+  max-width: 92ch;
+}
+
+/* The engine's verdict on its own arithmetic, so it is a stamp ink. */
+.cs-invariant-bad { color: var(--adv); }
+
+.cs-volume-fixed {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: left;
+}
+
+.cs-volume-note {
+  margin: 7px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--faint);
+}

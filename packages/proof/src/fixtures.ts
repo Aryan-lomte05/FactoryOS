@@ -85,19 +85,33 @@ export const benchFactory: Factory = {
   actuals: [
     {
       productId: 'PRD-BENCH',
-      actualOutput: 1,
+      /**
+       * A month's run of 500 benches, which is the volume the plant is
+       * budgeted for. Slide 21 states its figures per bench, and every one of
+       * them divides out of this period exactly: material 1,800, labour 350,
+       * overhead 200, total 2,350 against a standard of 2,300.
+       *
+       * Stated as a period rather than as a single bench because a cost sheet
+       * is a statement for a period, and a comparative one has to put its
+       * standard and actual columns at the same output.
+       */
+      actualOutput: 500,
       materials: [
-        { materialId: 'MAT-001', actualQty: 10, actualRate: 160 }, // 1,600 vs 1,500
-        { materialId: 'MAT-002', actualQty: 1, actualRate: 50 },
-        { materialId: 'MAT-003', actualQty: 0.5, actualRate: 300 },
+        // Teak bought at 160 against a standard of 150: 1,800 a bench, not 1,700.
+        { materialId: 'MAT-001', actualQty: 5_000, actualRate: 160 },
+        { materialId: 'MAT-002', actualQty: 500, actualRate: 50 },
+        { materialId: 'MAT-003', actualQty: 250, actualRate: 300 },
       ],
       labour: [
-        { workCentreId: 'WC-CUT', actualHours: 1, actualRate: 100 },
-        // Assembly came in half an hour under its 1.5 standard, which is what
-        // takes total labour to 3.5 hours and 350 -- Sir's actual column.
-        { workCentreId: 'WC-ASM', actualHours: 1, actualRate: 100 },
-        { workCentreId: 'WC-SND', actualHours: 1.5, actualRate: 100 },
+        { workCentreId: 'WC-CUT', actualHours: 500, actualRate: 100 },
+        // Assembly ran half an hour a bench under its 1.5 standard, which is
+        // what takes labour to 3.5 hours and 350 a bench: Sir's actual column.
+        { workCentreId: 'WC-ASM', actualHours: 500, actualRate: 100 },
+        { workCentreId: 'WC-SND', actualHours: 750, actualRate: 100 },
       ],
+      // Overhead came in exactly at the pool, which is why slide 21 shows a
+      // dash in the variance column against manufacturing overhead.
+      actualFactoryOverhead: 1_00_000,
     },
   ],
 };

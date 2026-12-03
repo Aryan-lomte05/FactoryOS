@@ -162,6 +162,27 @@ export interface ActualPeriod {
   readonly actualOutput: number;
   readonly materials: readonly ActualMaterial[];
   readonly labour: readonly ActualLabour[];
+
+  /**
+   * What the period's other costs actually came to.
+   *
+   * Material and labour actuals are recorded as quantities and rates, because
+   * those split into usage and price variances. These do not: an overhead is
+   * a sum of money that was either more or less than the standard allowed, so
+   * it is recorded as a sum.
+   *
+   * Each is optional, and left out means *not recorded* rather than zero. A
+   * comparative cost sheet shows no variance on a line it was given no actual
+   * for, which is honest; filling it with zero would report a favourable
+   * variance equal to the whole standard.
+   */
+  readonly actualFactoryOverhead?: number;
+  readonly actualAdminOverhead?: number;
+  readonly actualSellingOverhead?: number;
+  readonly actualDistributionOverhead?: number;
+  readonly actualDirectExpenses?: number;
+  /** Revenue actually earned, which may differ in price or in volume. */
+  readonly actualSales?: number;
 }
 
 /* ----------------------------------------------------------------- the factory */

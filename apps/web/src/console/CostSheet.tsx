@@ -10,13 +10,32 @@
 
 import { useMemo, type ReactElement } from 'react';
 import { Download } from 'lucide-react';
-import { buildCostSheet, formatINR, type CostSheetInput, type StockAdjustments } from '@factoryos/engine';
+import {
+  buildCostSheet,
+  comparativeCostSheetFor,
+  formatINR,
+  type ComparativeCostSheet,
+  type CostSheetInput,
+  type StockAdjustments,
+} from '@factoryos/engine';
 import { Figure } from '../components/Figure';
 import { Button, Empty, ErrorNote, NumberInput, Panel, Section, Stat, StatRow } from '../components/ui';
 import { useStore } from '../state/store';
 import { downloadCsv } from '../state/templates';
 import { useFactory, useStandardCost } from '../state/derive';
-import { Reconciliation } from './Reconciliation';
+import { ComparativeSheet } from './ComparativeSheet';
+
+/**
+ * What a headline tile says underneath its figure when there are actuals:
+ * the standard it is being judged against, and by how much it missed.
+ */
+function headline(cs: ComparativeCostSheet, label: string): string {
+  const row = cs.rows.find((r) => r.label === label);
+  if (!row?.actual || !row.variance) return '';
+  const std = formatINR(row.standard.value);
+  if (row.verdict === 'NIL') return `on standard at ${std}`;
+  return `${std} standard · ${formatINR(row.variance.value)} ${row.verdict === 'A' ? 'adverse' : 'favourable'}`;
+}
 
 export function CostSheet(): ReactElement {
   const factory = useFactory();
@@ -58,6 +77,14 @@ export function CostSheet(): ReactElement {
     return buildCostSheet(input);
   }, [factory, sc.value, units]);
 
+  /* When the product has recorded actuals the sheet becomes comparative, and
+   * its volume follows the actual output: a cost sheet is a statement for a
+   * period, and both of its columns have to be at the same one. */
+  const comparative = useMemo(
+    () => (factory && activeProductId ? comparativeCostSheetFor(factory, activeProductId) : undefined),
+    [factory, activeProductId],
+  );
+
   if (!factory) return <Empty>No factory selected.</Empty>;
 
   const setStock = (key: keyof StockAdjustments, value: number): void =>
@@ -82,8 +109,17 @@ export function CostSheet(): ReactElement {
             <Button
               onClick={() =>
                 downloadCsv(`${factory.id}-cost-sheet.csv`, [
-                  ['Particulars', 'Amount (INR)'],
-                  ...sheet.rows.map((r) => [r.label, r.figure.value] as [string, number]),
+                  comparative
+                    ? ['Particulars', 'Standard (INR)', 'Actual (INR)', 'Variance (INR)']
+                    : ['Particulars', 'Amount (INR)'],
+                  ...(comparative
+                    ? comparative.rows.map((r) => [
+                        r.label,
+                        r.standard.value,
+                        r.actual?.value ?? '',
+                        r.variance && r.verdict !== 'NIL' ? `${r.variance.value} ${r.verdict}` : '',
+                      ])
+                    : sheet.rows.map((r) => [r.label, r.figure.value])),
                 ])
               }
             >
@@ -101,84 +137,121 @@ export function CostSheet(): ReactElement {
         <Empty>Select a product to build its cost sheet.</Empty>
       ) : (
         <>
+          {/* With actuals recorded these tiles report what happened, not what
+              was planned, with the standard underneath. A headline figure at
+              standard beside a sheet showing an adverse variance is the
+              contradiction this screen exists to remove. */}
           <StatRow>
-            <Stat label="Prime cost">
-              <Figure of={sheet.primeCost} size="lg" />
+            <Stat label="Prime cost" hint={comparative ? headline(comparative, 'Prime cost') : undefined}>
+              <Figure of={comparative?.rows.find((r) => r.label === 'Prime cost')?.actual ?? sheet.primeCost} size="lg" />
             </Stat>
-            <Stat label="Works cost">
-              <Figure of={sheet.worksCost} size="lg" />
+            <Stat
+              label="Works cost"
+              hint={comparative ? headline(comparative, 'Works cost / Factory cost') : undefined}
+            >
+              <Figure
+                of={comparative?.rows.find((r) => r.label === 'Works cost / Factory cost')?.actual ?? sheet.worksCost}
+                size="lg"
+              />
             </Stat>
-            <Stat label="Cost of sales" tone="cost">
-              <Figure of={sheet.costOfSales} size="lg" tone="cost" />
+            <Stat label="Cost of sales" tone="cost" hint={comparative ? headline(comparative, 'Cost of sales') : undefined}>
+              <Figure of={comparative?.costOfSales.actual ?? sheet.costOfSales} size="lg" tone="cost" />
             </Stat>
             <Stat
               label="Profit"
-              tone={sheet.profit.value >= 0 ? 'fav' : 'adv'}
-              hint={`on ${units.toLocaleString('en-IN')} units`}
+              tone={(comparative?.profit.actual ?? sheet.profit).value >= 0 ? 'fav' : 'adv'}
+              hint={
+                comparative
+                  ? headline(comparative, 'Add: Profit')
+                  : `on ${units.toLocaleString('en-IN')} units`
+              }
             >
-              <Figure of={sheet.profit} size="lg" />
+              <Figure of={comparative?.profit.actual ?? sheet.profit} size="lg" />
             </Stat>
           </StatRow>
 
           <div className="grid-2 mt">
             <div className="cs-wrap">
-              <Panel title={`Cost sheet: ${sc.value.product.name}`} flush>
-                <table className="dtable cs-table">
-                  <thead>
-                    <tr>
-                      <th>Particulars</th>
-                      <th className="num">Total</th>
-                      <th className="num">Per unit</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sheet.rows.map((row, i) => (
-                      <tr
-                        key={`${row.label}-${i}`}
-                        className={
-                          row.level === 'total'
-                            ? 'grand'
-                            : row.level === 'subtotal'
-                              ? 'subtotal'
-                              : row.isAdjustment
-                                ? 'adjustment'
-                                : undefined
-                        }
-                      >
-                        <td>{row.label}</td>
-                        <td className="num">
-                          <Figure of={row.figure} size={row.level === 'total' ? 'md' : 'sm'} />
-                        </td>
-                        <td className="num cell-dim">
-                          {units > 0 ? formatINR(row.figure.value / units) : 'nil'}
-                        </td>
+              {comparative ? (
+                <ComparativeSheet sheet={comparative} productName={sc.value.product.name} />
+              ) : (
+                <Panel title={`Cost sheet: ${sc.value.product.name}`} flush>
+                  <table className="dtable cs-table">
+                    <thead>
+                      <tr>
+                        <th>Particulars</th>
+                        <th className="num">Total</th>
+                        <th className="num">Per unit</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Panel>
+                    </thead>
+                    <tbody>
+                      {sheet.rows.map((row, i) => (
+                        <tr
+                          key={`${row.label}-${i}`}
+                          className={
+                            row.level === 'total'
+                              ? 'grand'
+                              : row.level === 'subtotal'
+                                ? 'subtotal'
+                                : row.isAdjustment
+                                  ? 'adjustment'
+                                  : undefined
+                          }
+                        >
+                          <td>{row.label}</td>
+                          <td className="num">
+                            <Figure of={row.figure} size={row.level === 'total' ? 'md' : 'sm'} />
+                          </td>
+                          <td className="num cell-dim">
+                            {units > 0 ? formatINR(row.figure.value / units) : 'nil'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </Panel>
+              )}
 
               <p className="cs-note">
                 <span className="cs-swatch" />
-                Indented italic lines are the adjustments Sir marks in blue on slide 38.
+                {comparative
+                  ? 'Both columns are at the output actually achieved, so nothing on this sheet is a volume difference.'
+                  : 'Indented italic lines are the adjustments Sir marks in blue on slide 38.'}
               </p>
             </div>
 
             <div>
               <Panel title="Period volume">
-                <label className="pm-field">
-                  <span className="label">Units produced and sold</span>
-                  <NumberInput
-                    value={units}
-                    min={0}
-                    ariaLabel="Units"
-                    onCommit={(u) => {
-                      if (!activeProductId) return;
-                      const rest = (plans[factory.id] ?? []).filter((p) => p.productId !== activeProductId);
-                      setPlan(factory.id, [...rest, { productId: activeProductId, units: u }]);
-                    }}
-                  />
-                </label>
+                {comparative ? (
+                  /* Once actuals are recorded the output is a fact, not a
+                     choice: both columns of the sheet have to stand at the
+                     volume that was actually produced. Change it on the
+                     Variances screen, where the actuals are entered. */
+                  <>
+                    <p className="cs-volume-fixed num">
+                      {comparative.output.value.toLocaleString('en-IN')} units
+                    </p>
+                    <p className="cs-volume-note">
+                      Taken from the actual output recorded for this product. A comparative sheet has
+                      to state both columns at the same volume, so this is not a setting here &mdash;
+                      change it on the Variances screen.
+                    </p>
+                  </>
+                ) : (
+                  <label className="pm-field">
+                    <span className="label">Units produced and sold</span>
+                    <NumberInput
+                      value={units}
+                      min={0}
+                      ariaLabel="Units"
+                      onCommit={(u) => {
+                        if (!activeProductId) return;
+                        const rest = (plans[factory.id] ?? []).filter((p) => p.productId !== activeProductId);
+                        setPlan(factory.id, [...rest, { productId: activeProductId, units: u }]);
+                      }}
+                    />
+                  </label>
+                )}
               </Panel>
 
               <Panel
@@ -250,8 +323,6 @@ export function CostSheet(): ReactElement {
               </Panel>
             </div>
           </div>
-
-          <Reconciliation factory={factory} productId={activeProductId} />
         </>
       )}
     </div>

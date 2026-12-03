@@ -8,8 +8,8 @@ case cannot pass in one and fail in another.
 
 ```
 Problems  15
-Checks    87
-Passed    87
+Checks    94
+Passed    94
 Failed    0
 ```
 
@@ -31,22 +31,29 @@ Failed    0
 | Total standard cost | ₹2,300.00/unit | ₹2,300.00/unit | match |
 | Total standard hours | 4 hrs | 4 hrs | match |
 
-## 02 · Teak bench — standard carried across to actual
+## 02 · Teak bench — the cost sheet in three columns
 
-**Module 3 — Slide 21** · 8 checks, all pass
+**Module 3 — Slide 21** · 15 checks, all pass
 
-> The bench was costed at 2,300 but the month closed at 2,350. Reproduce the variance column, and show that the standard cost plus those variances is exactly what was spent.
+> A month of 500 benches, costed at 2,300 each and closed at 2,350. Reproduce Sir’s standard, actual and variance columns line by line, and show that the line variances add up to the bottom line.
 
 | Check | Published answer | FactoryOS | |
 |---|---:|---:|:--|
-| Standard cost | ₹2,300.00 | ₹2,300.00 | match |
-| Material cost variance | ₹100.00 (A) | ₹100.00 (A) | match |
-| Labour cost variance | ₹50.00 (F) | ₹50.00 (F) | match |
-| Net variance | ₹50.00 (A) | ₹50.00 (A) | match |
-| Actual cost (standard + variances) | ₹2,350.00 | ₹2,350.00 | match |
-| Actual cost, counted from the quantities recorded | ₹2,350.00 | ₹2,350.00 | match |
-| Profit at standard | ₹900.00 | ₹900.00 | match |
-| Profit at actual (what the bank sees) | ₹850.00 | ₹850.00 | match |
+| Material — standard | ₹1,700.00/unit | ₹1,700.00/unit | match |
+| Material — actual | ₹1,800.00/unit | ₹1,800.00/unit | match |
+| Material — variance | ₹100.00/unit (A) | ₹100.00/unit (A) | match |
+| Labour — standard | ₹400.00/unit | ₹400.00/unit | match |
+| Labour — actual | ₹350.00/unit | ₹350.00/unit | match |
+| Labour — variance | ₹50.00/unit (F) | ₹50.00/unit (F) | match |
+| Manufacturing overhead — standard | ₹200.00/unit | ₹200.00/unit | match |
+| Manufacturing overhead — actual | ₹200.00/unit | ₹200.00/unit | match |
+| Cost of sales — standard | ₹2,300.00/unit | ₹2,300.00/unit | match |
+| Cost of sales — actual | ₹2,350.00/unit | ₹2,350.00/unit | match |
+| Net variance | ₹50.00/unit (A) | ₹50.00/unit (A) | match |
+| Profit — standard | ₹900.00/unit | ₹900.00/unit | match |
+| Profit — actual (what the bank sees) | ₹850.00/unit | ₹850.00/unit | match |
+| Line variances add up to the variance on cost of sales | 1 units | 1 units | match |
+| Profit moves by exactly what sales and cost moved | 1 units | 1 units | match |
 
 ## 03 · Cloth company — allocation, apportionment, absorption
 

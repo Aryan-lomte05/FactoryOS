@@ -19,8 +19,10 @@ import type { OverheadResult, ReapportionMethod } from './overhead/index.js';
 import { runOverheads } from './overhead/index.js';
 import type { StandardCost } from './standard-cost/index.js';
 import { standardCostOf } from './standard-cost/index.js';
-import type { CostSheet } from './cost-sheet/index.js';
+import type { CostSheet, CostSheetInput } from './cost-sheet/index.js';
 import { buildCostSheet } from './cost-sheet/index.js';
+import type { ComparativeCostSheet } from './cost-sheet/comparative.js';
+import { buildComparativeCostSheet } from './cost-sheet/comparative.js';
 import type { MarginalResult } from './marginal/index.js';
 import { marginalCosting } from './marginal/index.js';
 import type { VarianceReport } from './variance/index.js';
@@ -205,4 +207,62 @@ export function withOverheadAmount(factory: Factory, overheadId: string, amount:
     ...factory,
     overheads: factory.overheads.map((o) => (o.id === overheadId ? { ...o, amount } : o)),
   };
+}
+
+/* ------------------------------------------- the comparative cost sheet
+ * Assembling one needs the standard cost engine, the factory's period costs
+ * and the recorded actuals, so it lives here with the rest of the wiring
+ * rather than inside the cost sheet, which knows nothing about products. */
+
+/**
+ * The period's cost sheet in three columns, for a product that has actuals.
+ *
+ * Both columns are stated at the output actually achieved. The standard
+ * column is the standard cost flexed to that output, which is the only
+ * comparison that isolates efficiency and price from volume.
+ *
+ * Returns undefined when the product has no recorded actuals: there is then
+ * nothing to compare against, and the ordinary cost sheet is the right answer.
+ */
+export function comparativeCostSheetFor(
+  factory: Factory,
+  productId: string,
+): ComparativeCostSheet | undefined {
+  const period = (factory.actuals ?? []).find((a) => a.productId === productId);
+  if (!period) return undefined;
+
+  const overheads = runOverheads(factory);
+  const sc = standardCostOf(factory, productId, overheads);
+  const units = period.actualOutput;
+  const p = factory.periodCosts ?? {};
+
+  const standard: CostSheetInput = {
+    productionQty: units,
+    directMaterials: sc.materialCost.value * units,
+    directLabour: sc.labourCost.value * units,
+    factoryOverheads: sc.overheadCost.value * units,
+    ...(p.officeOverhead === undefined ? {} : { adminOverheads: p.officeOverhead }),
+    sellingAndDistributionOverheads: (p.sellingOverhead ?? 0) + (p.distributionOverhead ?? 0),
+    ...(sc.product.sellingPrice ? { sales: sc.product.sellingPrice * units } : { profit: 0 }),
+  };
+
+  /* Only the lines actually recorded are written over the standard. A line
+   * left unmeasured keeps its standard and shows no variance. */
+  const actual: Partial<CostSheetInput> = {
+    directMaterials: period.materials.reduce((a, m) => a + m.actualQty * m.actualRate, 0),
+    directLabour: period.labour.reduce((a, l) => a + l.actualHours * l.actualRate, 0),
+    ...(period.actualFactoryOverhead === undefined ? {} : { factoryOverheads: period.actualFactoryOverhead }),
+    ...(period.actualDirectExpenses === undefined ? {} : { directExpenses: period.actualDirectExpenses }),
+    ...(period.actualAdminOverhead === undefined ? {} : { adminOverheads: period.actualAdminOverhead }),
+    ...(period.actualSellingOverhead !== undefined || period.actualDistributionOverhead !== undefined
+      ? {
+          sellingAndDistributionOverheads:
+            (period.actualSellingOverhead ?? p.sellingOverhead ?? 0) +
+            (period.actualDistributionOverhead ?? p.distributionOverhead ?? 0),
+        }
+      : {}),
+    ...(period.actualSales === undefined ? {} : { sales: period.actualSales }),
+  };
+
+  return buildComparativeCostSheet({ standard, actual, output: units });
 }

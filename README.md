@@ -8,7 +8,7 @@
 absorption, cost sheet, break-even and variance forensics out — and every figure on screen opens to
 show the formula and the inputs that produced it.
 
-[![tests](https://img.shields.io/badge/tests-151%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![tests](https://img.shields.io/badge/tests-158%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![proof](https://img.shields.io/badge/textbook%20problems-15%20reproduced-d9c08a?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![rag](https://img.shields.io/badge/RAG-260%20passages%20indexed-a98ad6?style=flat-square&labelColor=0e1014)](#the-syllabus-rag-over-what-was-actually-taught)
 [![engine](https://img.shields.io/badge/engine-zero%20dependencies-e2763c?style=flat-square&labelColor=0e1014)](#architecture)
@@ -216,7 +216,7 @@ The same array drives Vitest and this screen, so a case cannot pass in one and f
 | # | Problem | Source | Checked |
 |---|---|---|---|
 | 01 | Teak bench — standard cost per unit | M3 s19–21 | material ₹1,700 · labour ₹400 · overhead ₹200 · **total ₹2,300** |
-| 02 | Teak bench — standard carried across to actual | M3 s21 | variances ₹100 (A) and ₹50 (F) · **actual ₹2,350** · profit ₹900 → ₹850 |
+| 02 | Teak bench — the cost sheet in three columns | M3 s21 | per bench: standard ₹2,300 · actual ₹2,350 · **₹50 (A)** · profit ₹900 → ₹850 |
 | 03 | Cloth company — all five overhead steps | M3 s44–46 | OH/denim ₹75 and ₹25 · **product cost ₹700** |
 | 04 | Depts A, B and X — absorption rates | M3 s47–48 | **₹13.68** and **₹18.64** per machine hour |
 | 05 | Basic cost sheet, 1,000 units | M3 s36–38 | cost of sales ₹10,75,000 · per unit ₹1,075 |
@@ -236,14 +236,15 @@ The last three are not on any slide. Case 13 is hand-solved from
 that must hold however the system is resolved: **production departments absorb exactly the overhead
 incurred, with nothing stranded in a service department.**
 
-Case 02 earns its place twice over. It reproduces slide 21's actual and variance columns, which went
-unchecked for a long time — and it reaches actual cost **two independent ways**: standard plus the
-net variance, and the recorded quantities times the recorded rates. They have to agree to the rupee,
-and if they ever stop agreeing, a variance is being double counted.
+Case 02 reproduces slide 21's standard, actual and variance columns line by line over a month of 500
+benches, and asserts two invariants on top: that **the line variances add up to the variance on cost
+of sales**, and that **profit moved by exactly what sales and cost moved**. The first of those caught
+a real defect — profit was being totalled as if it were a cost element, which doubled the net
+variance.
 
 ```
  Test Files  4 passed (4)
-      Tests  151 passed (151)
+      Tests  158 passed (158)
 ```
 
 ### Two notes on honesty

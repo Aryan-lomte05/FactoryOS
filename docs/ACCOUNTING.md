@@ -292,12 +292,46 @@ Each variance type carries the actions from slides 32 and 34 — renegotiate sup
 adverse price variance, recalibrate machinery for an adverse usage variance, and so on. A variance
 nobody acts on is just arithmetic.
 
-### Carrying the standard across to actual
+### The cost sheet in three columns
 
 > This is the join between §3 and §5, and the thing a cost sheet at standard is incomplete without.
 
-A cost sheet built on standard cost says what the period *should* have cost. The business spent
-something else. The bridge is the variances:
+Slide 21 shows a three-column statement for one product; slide 39 shows a one-column cost sheet for
+a period. The two put together give the real thing: **the full cost sheet ladder, every line of it
+carrying standard, actual and the variance between.**
+
+| Particulars | Standard | Actual | Variance |
+|---|---:|---:|---:|
+| Direct materials | 8,50,000 | 9,00,000 | 50,000 (A) |
+| Direct labour | 2,00,000 | 1,75,000 | 25,000 (F) |
+| **Prime cost** | **10,50,000** | **10,75,000** | **25,000 (A)** |
+| Add: Factory overheads | 1,00,000 | 1,00,000 | nil |
+| **Works cost** | **11,50,000** | **11,75,000** | **25,000 (A)** |
+| **Cost of sales** | **11,50,000** | **11,75,000** | **25,000 (A)** |
+| Add: Profit | 4,50,000 | 4,25,000 | 25,000 (A) |
+| Sales | 16,00,000 | 16,00,000 | nil |
+
+*500 benches. Per bench: standard ₹2,300, actual ₹2,350, ₹50 adverse — Module 3 slide 21 exactly.*
+
+**Why this rather than a variance report beside a cost sheet.** A variance report answers *which of
+the four classical variances fired*. A comparative cost sheet answers *where in the cost of this
+period the money went* — which includes lines no classical variance covers: administration,
+selling, distribution, direct expenses. **Every line of cost is capable of a variance, and only
+some of them have a textbook name.**
+
+**Both columns stand at the output actually achieved.** A standard column at budgeted volume
+compared against an actual column at a different one puts volume into every variance on the sheet
+and then calls it efficiency.
+
+**Two invariants, and they earn their keep.** The line variances must add up to the variance on cost
+of sales, and profit must move by exactly what sales and cost moved, in opposite senses. The first
+of those caught a real defect while this was being built: profit sits on the sheet as an element but
+is not a cost, and totalling it alongside the costs added the consequence to its own causes and
+doubled the net variance.
+
+### The reconciliation, stated as a ladder
+
+The same thing read vertically, which is how a textbook writes it:
 
 ```
    Cost of sales at standard

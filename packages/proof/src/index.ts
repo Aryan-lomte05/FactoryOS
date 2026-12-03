@@ -10,19 +10,19 @@
  */
 
 import {
-  actualSpend,
   buildCostSheet,
+  comparativeCostSheetFor,
+  elementVariancesReachTheBottomLine,
+  profitReconciles,
   labourVariances,
   marginalCosting,
   materialVariances,
-  reconcileToActual,
   runOverheads,
   salesVariances,
   standardCostOf,
   productionDepartments,
-  varianceReport,
 } from '@factoryos/engine';
-import type { Verdict } from '@factoryos/engine';
+import type { ComparativeRow, Verdict } from '@factoryos/engine';
 import { abxFactory, benchFactory, clothFactory, reciprocalFactory } from './fixtures.js';
 
 export interface ProofCheck {
@@ -429,53 +429,64 @@ function benchStandardToActual(): ProofCase {
   // them. The suite checked the first and never the other two, which left the
   // tool's whole claim about standard costing -- that it tells you where the
   // money went -- unverified against the one worked example of it.
-  const oh = runOverheads(benchFactory);
-  const sc = standardCostOf(benchFactory, 'PRD-BENCH', oh);
-  const period = benchFactory.actuals?.[0];
-  if (!period) throw new Error('The bench fixture has lost its actuals.');
+  //
+  // The sheet is a period of 500 benches, so every figure is checked per
+  // bench, which is how Sir states them.
+  const cs = comparativeCostSheetFor(benchFactory, 'PRD-BENCH');
+  if (!cs) throw new Error('The bench fixture has lost its actuals.');
 
-  const vr = varianceReport(benchFactory, period);
-  const r = reconcileToActual({
-    standardCostPerUnit: sc.standardCost.value,
-    variances: vr,
-    sellingPricePerUnit: 3200,
-  });
+  const units = cs.output.value;
+  const per = (t: { value: number } | undefined): number => (t ? t.value / units : 0);
+  const row = (label: string): ComparativeRow | undefined => cs.rows.find((r) => r.label === label);
 
-  // Counted straight from the quantities recorded, owing nothing to the
-  // variance engine. If this and the reconciliation disagree, one of them is
-  // double counting.
-  const spent = actualSpend(
-    period.materials,
-    period.labour,
-    sc.overheadCost.value * period.actualOutput,
-  );
+  const material = row('Direct materials');
+  const labour = row('Direct labour');
+  const overhead = row('Add: Factory overheads');
+  const profit = row('Add: Profit');
 
   return {
     id: 'm3-bench-standard-to-actual',
-    title: 'Teak bench — standard carried across to actual',
+    title: 'Teak bench — the cost sheet in three columns',
     module: 'Module 3',
     slide: 'Slide 21',
     question:
-      'The bench was costed at 2,300 but the month closed at 2,350. Reproduce the variance column, and show that the standard cost plus those variances is exactly what was spent.',
+      'A month of 500 benches, costed at 2,300 each and closed at 2,350. Reproduce Sir’s standard, actual and variance columns line by line, and show that the line variances add up to the bottom line.',
     checks: [
-      chk('Standard cost', 2_300, r.standardCost.value, 'INR'),
-      chk('Material cost variance', 100, vr.materials[0]?.total.figure.value ?? 0, 'INR', {
+      chk('Material — standard', 1_700, per(material?.standard), 'INR/unit'),
+      chk('Material — actual', 1_800, per(material?.actual), 'INR/unit'),
+      chk('Material — variance', 100, per(material?.variance), 'INR/unit', {
         expectedVerdict: 'A',
-        actualVerdict: vr.materials[0]?.total.verdict ?? 'NIL',
+        actualVerdict: material?.verdict ?? 'NIL',
       }),
-      chk('Labour cost variance', 50, vr.labour[1]?.total.figure.value ?? 0, 'INR', {
+
+      chk('Labour — standard', 400, per(labour?.standard), 'INR/unit'),
+      chk('Labour — actual', 350, per(labour?.actual), 'INR/unit'),
+      chk('Labour — variance', 50, per(labour?.variance), 'INR/unit', {
         expectedVerdict: 'F',
-        actualVerdict: vr.labour[1]?.total.verdict ?? 'NIL',
+        actualVerdict: labour?.verdict ?? 'NIL',
       }),
-      chk('Net variance', 50, r.netVariance.value, 'INR', {
+
+      chk('Manufacturing overhead — standard', 200, per(overhead?.standard), 'INR/unit'),
+      chk('Manufacturing overhead — actual', 200, per(overhead?.actual), 'INR/unit'),
+
+      chk('Cost of sales — standard', 2_300, per(cs.costOfSales.standard), 'INR/unit'),
+      chk('Cost of sales — actual', 2_350, per(cs.costOfSales.actual), 'INR/unit'),
+      chk('Net variance', 50, per(cs.netVariance), 'INR/unit', {
         expectedVerdict: 'A',
-        actualVerdict: vr.netVariance.verdict ?? 'NIL',
+        actualVerdict: cs.netVerdict,
       }),
-      chk('Actual cost (standard + variances)', 2_350, r.actualCost.value, 'INR'),
-      // The identity, reached two independent ways.
-      chk('Actual cost, counted from the quantities recorded', 2_350, spent, 'INR'),
-      chk('Profit at standard', 900, r.standardProfit?.value ?? 0, 'INR'),
-      chk('Profit at actual (what the bank sees)', 850, r.actualProfit?.value ?? 0, 'INR'),
+
+      chk('Profit — standard', 900, per(profit?.standard), 'INR/unit'),
+      chk('Profit — actual (what the bank sees)', 850, per(profit?.actual), 'INR/unit'),
+
+      // The two invariants. Each is a 1 for holds, so a failure shows as 0.
+      chk(
+        'Line variances add up to the variance on cost of sales',
+        1,
+        elementVariancesReachTheBottomLine(cs) ? 1 : 0,
+        'units',
+      ),
+      chk('Profit moves by exactly what sales and cost moved', 1, profitReconciles(cs) ? 1 : 0, 'units'),
     ],
   };
 }

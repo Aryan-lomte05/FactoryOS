@@ -1,154 +1,264 @@
 /**
  * Foreman's contract.
  *
- * None of these call a model. What is worth testing here is the part that
- * must hold whether or not a model is reachable: that a question is routed to
- * the right source, that the prompt carries only figures the engine computed,
- * and that with no model at all an answer is still produced and still cited.
+ * The model is mocked: what is under test is everything around it. That the
+ * company brief carries the right figures, that a slide only appears when it
+ * genuinely answers the question, and above all that an answer carrying a
+ * figure the engine did not produce never reaches the screen.
  */
 
-import { describe, expect, it } from 'vitest';
-import { buildUserPrompt, composeOffline, normaliseCitations } from '../src/providers.js';
-import { collectFacts, routeTopic } from '../src/facts.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  ask,
+  buildBrief,
+  checkGrounding,
+  composeOffline,
+  extractNumbers,
+  isConceptual,
+  relevantSlides,
+  renderSections,
+  selectSections,
+  suggestionsFor,
+  tidy,
+  type Answer,
+} from '../src/index.js';
 import { benchFactory } from '@factoryos/proof';
-import type { Hit } from '@factoryos/rag';
 
-const slide: Hit = {
-  chunk: {
-    id: 'm3-s44',
-    doc_id: 'm3',
-    doc_title: 'Module 3',
-    kind: 'module',
-    module: 3,
-    slide: 44,
-    heading: 'Cost Allocation & Cost Apportionment',
-    text: 'Apportionment splits a shared cost across departments on a base.',
-    cite: 'Module 3, slide 44',
-  },
-  score: 1,
-  matched: ['apportion'],
-  snippet: 'Apportionment splits a shared cost across departments on a base.',
+const ctx = {
+  factory: benchFactory,
+  productId: 'PRD-BENCH',
+  plan: [{ productId: 'PRD-BENCH', units: 500 }],
 };
 
-describe('citation normalisation', () => {
-  it('rewrites the bracket glyphs a model reaches for', () => {
-    expect(normaliseCitations('as taught 【Module 3, slide 44】.')).toBe(
-      'as taught [Module 3, slide 44].',
+const settings = { preferred: 'groq' as const, groqModel: 'openai/gpt-oss-120b', relayUrl: 'https://relay.test/api' };
+
+/** A relay that answers with whatever text each call is given. */
+function mockRelay(...replies: string[]): ReturnType<typeof vi.fn> {
+  let i = 0;
+  const fn = vi.fn(async () => {
+    const text = replies[Math.min(i, replies.length - 1)] ?? '';
+    i++;
+    return new Response(
+      JSON.stringify({ model: 'openai/gpt-oss-120b', choices: [{ message: { content: text } }] }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
     );
-    expect(normaliseCitations('［Module 4］')).toBe('[Module 4]');
+  });
+  vi.stubGlobal('fetch', fn);
+  return fn;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+/* ------------------------------------------------------------------ brief */
+
+describe('the company brief', () => {
+  const brief = buildBrief(ctx);
+  const text = renderSections(brief.sections);
+
+  it('names the company and its product', () => {
+    expect(text).toContain('Teak & Co. Furniture Works');
+    expect(text).toContain('Teak Bench');
   });
 
-  it('leaves ordinary brackets alone', () => {
-    expect(normaliseCitations('already [Module 5, slide 31] fine')).toBe(
-      'already [Module 5, slide 31] fine',
-    );
+  it('carries the standard cost and its elements, from the engine', () => {
+    expect(text).toContain('₹2,300.00');
+    expect(text).toContain('₹1,700.00');
+    expect(text).toContain('₹400.00');
+    expect(text).toContain('₹200.00');
+  });
+
+  it('carries every bill-of-materials line and routing step', () => {
+    expect(text).toContain('Premium Teak Wood');
+    expect(text).toContain('Wood Polish');
+    expect(text).toMatch(/Sanding/);
+  });
+
+  it('carries the absorption rate, as calculated rather than typed', () => {
+    expect(text).toContain('₹50.00 per labour hour');
+  });
+
+  it('carries the comparative cost sheet with per-unit forms', () => {
+    expect(text).toContain('₹11,75,000.00');
+    expect(text).toMatch(/₹25,000\.00 adverse, which is ₹50\.00 a unit/);
+  });
+
+  it('carries the variances and a corrective action', () => {
+    expect(text).toMatch(/Material price variance/);
+    expect(text).toMatch(/Corrective action/);
+  });
+
+  it('changes its fingerprint when a figure changes', () => {
+    const dearer = {
+      ...benchFactory,
+      materials: benchFactory.materials.map((m) => (m.id === 'MAT-001' ? { ...m, standardRate: 160 } : m)),
+    };
+    expect(buildBrief({ ...ctx, factory: dearer }).fingerprint).not.toBe(brief.fingerprint);
+  });
+
+  it('leads with the section a question is about, however it is phrased', () => {
+    expect(selectSections(brief, 'why did actual cost differ from standard')[0]?.id).toBe('variances');
+    expect(selectSections(brief, 'why did actual cost come in above standard?')[0]?.id).toBe('variances');
+    expect(selectSections(brief, 'what should we do about the biggest adverse variance')[0]?.id).toBe('variances');
+    expect(selectSections(brief, 'what does one teak bench cost to make')[0]?.id).toBe('product:PRD-BENCH');
+    expect(selectSections(brief, 'how many must we sell to break even')[0]?.id).toBe('plant');
+    expect(selectSections(brief, 'is the plan within capacity')[0]?.id).toBe('plant');
+    expect(selectSections(brief, 'where does the overhead absorption rate come from')[0]?.id).toBe('overheads');
+    expect(selectSections(brief, 'what is our margin of safety')[0]?.id).toBe('plant');
   });
 });
 
-describe('topic routing', () => {
-  it('sends a definitional question to the syllabus', () => {
-    expect(routeTopic('What is apportionment?')).toBe('concept');
-    expect(routeTopic('difference between allocation and apportionment')).toBe('concept');
-    expect(routeTopic('define margin of safety')).toBe('concept');
-    expect(routeTopic('what is the formula for break even')).toBe('concept');
+/* ------------------------------------------------------------ verification */
+
+describe('number verification', () => {
+  const material = 'Standard cost ₹2,300.00. Net variance ₹25,000.00 adverse, ₹50.00 a unit. P/V ratio 34.4%.';
+
+  it('reads Indian and western grouping, rupee signs and decimals as one number', () => {
+    expect(extractNumbers('₹10,85,000.00 and 1,085,000 and Rs. 2,300')).toEqual(['1085000', '1085000', '2300']);
   });
 
-  it('sends a question about this factory to the engine', () => {
-    // The possessive is what separates them: "our rate" is about this plant,
-    // "the rate" is about the subject.
-    expect(routeTopic('what is our overhead absorption rate')).not.toBe('concept');
-    expect(routeTopic('why did actual cost differ from standard')).toBe('variances');
-    expect(routeTopic('is the plan within capacity')).toBe('capacity');
-    expect(routeTopic('how many must we sell to break even')).toBe('break-even');
-  });
-});
-
-describe('facts come from the engine, and only from the engine', () => {
-  const ctx = {
-    factory: benchFactory,
-    productId: 'PRD-BENCH',
-    plan: [{ productId: 'PRD-BENCH', units: 500 }],
-  };
-
-  it('collects the real standard cost', () => {
-    const set = collectFacts('standard-cost', ctx);
-    const total = set.facts.find((f) => f.label.startsWith('Standard cost'));
-    expect(total?.value).toBe('₹2,300.00 per unit');
-    expect(set.observations.join(' ')).toContain('2,300');
+  it('reads the thin spaces gpt-oss puts inside numbers', () => {
+    expect(extractNumbers('a 2 000 hour pool')).toEqual(['2000']);
   });
 
-  it('collects the derived absorption rate, not a typed one', () => {
-    const set = collectFacts('overheads', ctx);
-    const rate = set.facts.find((f) => f.label.includes('absorption rate'));
-    expect(rate?.value).toBe('₹50.00 per hour');
+  it('ignores citations and small words-as-numbers', () => {
+    expect(extractNumbers('as taught [Module 3, slide 44], in 2 steps')).toEqual([]);
   });
 
-  it('says plainly when there is nothing to report rather than inventing', () => {
-    const set = collectFacts('variances', {
-      ...ctx,
-      factory: { ...benchFactory, actuals: [] },
-    });
-    expect(set.facts).toEqual([]);
-    expect(set.observations.join(' ')).toMatch(/no actual results/i);
+  it('passes an answer that quotes the material', () => {
+    expect(checkGrounding('It costs ₹2,300 a bench; the variance is ₹50.00 a unit.', material).grounded).toBe(true);
   });
 
-  it('answers a concept question with no figures at all', () => {
-    const set = collectFacts('concept', ctx);
-    expect(set.facts).toEqual([]);
+  it('catches a figure the material does not contain', () => {
+    // The exact failure that started this: a slide example's 900 stated as
+    // the bench's cost.
+    const g = checkGrounding('One bench costs Rs. 900 per unit.', material);
+    expect(g.grounded).toBe(false);
+    expect(g.ungrounded).toEqual(['900']);
+  });
+
+  it('catches arithmetic the model did itself', () => {
+    expect(checkGrounding('That is ₹2,350 in all.', material).grounded).toBe(false);
   });
 });
 
-describe('the prompt', () => {
-  it('carries the figures and the sources the answer may use', () => {
-    const prompt = buildUserPrompt(
-      'why did it cost more?',
-      {
-        topic: 'variances',
-        facts: [{ label: 'Net variance', value: '₹75.00 (A)' }],
-        observations: ['The teak price rose.'],
-      },
-      [slide],
-    );
+/* ------------------------------------------------------------- retrieval */
 
-    expect(prompt).toContain('Net variance: ₹75.00 (A)');
-    expect(prompt).toContain('The teak price rose.');
-    expect(prompt).toContain('[Module 3, slide 44]');
-    expect(prompt).toContain('Apportionment splits a shared cost');
+describe('which slides are used', () => {
+  it('uses the allocation slide for a question about allocation', () => {
+    const cites = relevantSlides('What is the difference between allocation and apportionment?', 3).map(
+      (h) => h.chunk.module,
+    );
+    expect(cites).toContain(3);
   });
 
-  it('says "(none)" rather than omitting a section, so the model cannot mistake absence for licence', () => {
-    const prompt = buildUserPrompt('x', { topic: 'concept', facts: [], observations: [] }, []);
-    expect(prompt).toContain('FIGURES');
-    expect(prompt).toContain('(none)');
+  it('uses no slide rather than a bad one', () => {
+    // This once returned a bus-fare exercise.
+    const hits = relevantSlides('Is the plan within the plant’s capacity?', 2);
+    for (const h of hits) expect(h.chunk.text.toLowerCase()).not.toMatch(/bus/);
+  });
+
+  it('never uses a tutorial question sheet as a source', () => {
+    for (const q of ['material price variance', 'break even point', 'overhead absorption rate']) {
+      for (const h of relevantSlides(q, 3)) expect(h.chunk.kind).toBe('module');
+    }
+  });
+
+  it('tells a definition from a question about the company', () => {
+    expect(isConceptual('What is the difference between allocation and apportionment?')).toBe(true);
+    expect(isConceptual('What does one Teak Bench cost to make?', ['Teak Bench'])).toBe(false);
+    expect(isConceptual('What is our margin of safety?')).toBe(false);
   });
 });
 
-describe('the offline composer', () => {
-  it('quotes the retrieved passage with its citation when there is no model', () => {
-    const out = composeOffline(
-      { topic: 'concept', facts: [], observations: ['Answered from the syllabus.'] },
-      [slide],
-    );
-    expect(out.provider).toBe('offline');
-    expect(out.text).toContain('[Module 3, slide 44]');
-    expect(out.text).toContain('Apportionment splits a shared cost across departments on a base.');
+/* ----------------------------------------------------------------- answers */
+
+describe('asking', () => {
+  it('answers the cost question with the company figure, not a slide example', async () => {
+    mockRelay('One Teak Bench has a standard cost of ₹2,300.00, of which direct material is ₹1,700.00.');
+    const a = await ask('What does one Teak Bench cost to make, and which element dominates?', ctx, { settings });
+    expect(a.verified).toBe(true);
+    expect(a.provider).toBe('groq');
+    expect(a.text).toContain('2,300');
   });
 
-  it('leads with the engine figures when there are any', () => {
-    const out = composeOffline(
-      {
-        topic: 'standard-cost',
-        facts: [{ label: 'Standard cost', value: '₹2,300.00' }],
-        observations: ['The bench costs ₹2,300.00 to make.'],
-      },
-      [],
+  it('retries once when the model invents a figure, and keeps the corrected answer', async () => {
+    // 875 appears nowhere in the company's figures. (900 would not do: it is
+    // a real Teak & Co. figure -- profit per bench at standard -- and the
+    // verifier proves a figure came from the engine, not that it was
+    // attributed to the right line.)
+    const relay = mockRelay(
+      'One bench costs Rs. 875 per unit.',
+      'One bench costs ₹2,300.00 at standard.',
     );
-    expect(out.text).toContain('₹2,300.00');
+    const a = await ask('What does one unit cost?', ctx, { settings });
+    expect(relay).toHaveBeenCalledTimes(2);
+    expect(a.verified).toBe(true);
+    expect(a.text).toContain('2,300');
+    expect(a.text).not.toContain('875');
   });
 
-  it('never returns nothing', () => {
-    const out = composeOffline({ topic: 'overview', facts: [], observations: [] }, []);
-    expect(out.text.length).toBeGreaterThan(0);
-    expect(out.provider).toBe('offline');
+  it('replaces an answer that still invents a figure with the engine’s own', async () => {
+    mockRelay('It costs 875.', 'It still costs 875.');
+    const a = await ask('What does one unit cost?', ctx, { settings });
+    expect(a.provider).toBe('offline');
+    expect(a.fellBack?.reason).toMatch(/did not produce/);
+    expect(a.text).not.toMatch(/\b875\b/);
+    expect(a.verified).toBe(true);
+  });
+
+  it('answers from the brief when the network is down', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new TypeError('fetch failed');
+    }));
+    const a = await ask('Why did actual cost come in above standard?', ctx, { settings });
+    expect(a.provider).toBe('offline');
+    expect(a.text).toMatch(/variance/i);
+    expect(a.text).toContain('25,000');
+  });
+
+  it('serves a repeated question from the cache without calling the model', async () => {
+    const relay = mockRelay('₹2,300.00 at standard.');
+    const store = new Map<string, Answer>();
+    const cache = { get: (k: string) => store.get(k), set: (k: string, v: Answer) => void store.set(k, v) };
+    await ask('What does one unit cost?', ctx, { settings, cache });
+    const again = await ask('What does one unit cost?', ctx, { settings, cache });
+    expect(relay).toHaveBeenCalledTimes(1);
+    expect(again.cached).toBe(true);
+  });
+
+  it('does not serve a cached answer once a figure has changed', async () => {
+    const relay = mockRelay('₹2,300.00 at standard.', '₹2,400.00 at standard.');
+    const store = new Map<string, Answer>();
+    const cache = { get: (k: string) => store.get(k), set: (k: string, v: Answer) => void store.set(k, v) };
+    await ask('What does one unit cost?', ctx, { settings, cache });
+    const dearer = {
+      ...benchFactory,
+      materials: benchFactory.materials.map((m) => (m.id === 'MAT-001' ? { ...m, standardRate: 160 } : m)),
+    };
+    await ask('What does one unit cost?', { ...ctx, factory: dearer }, { settings, cache });
+    expect(relay).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* ------------------------------------------------------------------- misc */
+
+describe('presentation', () => {
+  it('strips markdown and normalises citation brackets', () => {
+    expect(tidy('**Total** is ₹2,300 【Module 3, slide 21】')).toBe('Total is ₹2,300 [Module 3, slide 21]');
+  });
+
+  it('composes an offline answer from the company, never a stray tutorial', () => {
+    const brief = buildBrief(ctx);
+    const r = composeOffline(selectSections(brief, 'is the plan within capacity'));
+    expect(r.text).toMatch(/Bench Works/);
+    expect(r.text).not.toMatch(/bus/i);
+  });
+
+  it('offers suggestions that name the product and only ask what can be answered', () => {
+    const s = suggestionsFor(ctx);
+    expect(s[0]).toContain('Teak Bench');
+    expect(s.some((q) => /above standard/.test(q))).toBe(true);
+    const none = suggestionsFor({ ...ctx, factory: { ...benchFactory, actuals: [] } });
+    expect(none.some((q) => /above standard/.test(q))).toBe(false);
   });
 });

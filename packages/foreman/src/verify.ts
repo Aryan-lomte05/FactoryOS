@@ -1,0 +1,77 @@
+/**
+ * Every number in an answer is checked before anyone sees it.
+ *
+ * The prompt tells the model to quote figures and not compute them, and a
+ * prompt is a request, not a guarantee. This is the guarantee: each figure in
+ * the reply must appear in the material the model was given -- the company
+ * brief or a cited slide -- or the reply is not shown as written.
+ *
+ * What counts as a figure. Money, decimals, percentages and any number of 10
+ * or more. Small whole numbers are left alone: "two departments" or "step 4"
+ * are words, and flagging them would reject correct prose. Citations are
+ * stripped first, so "[Module 3, slide 44]" never counts as a claim about the
+ * factory.
+ */
+
+/** "₹11,75,000.00" → "1175000", "2 000" → "2000", "50.0" → "50". */
+export function normaliseNumber(raw: string): string {
+  const cleaned = raw
+    .replace(/[₹,\s   ]/g, '')
+    .replace(/^Rs\.?/i, '');
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return cleaned;
+  return cleaned.includes('.') ? cleaned.replace(/0+$/, '').replace(/\.$/, '') : cleaned;
+}
+
+/**
+ * Pull the figures out of a passage.
+ *
+ * Indian grouping (10,85,000), western grouping (1,085,000), and the thin
+ * spaces gpt-oss likes to put inside numbers ("2 000") are all read as one
+ * number rather than as several.
+ */
+export function extractNumbers(text: string): string[] {
+  const withoutCitations = text.replace(/\[[^\]]{0,80}\]/g, ' ').replace(/【[^】]{0,80}】/g, ' ');
+  const pattern = /(?:₹|Rs\.?\s?)?\d{1,3}(?:[,    ]\d{2,3})+(?:\.\d+)?|(?:₹|Rs\.?\s?)?\d+(?:\.\d+)?%?/g;
+  const out: string[] = [];
+  for (const m of withoutCitations.matchAll(pattern)) {
+    const token = m[0];
+    const isMoney = /₹|Rs/i.test(token);
+    const isPct = token.endsWith('%');
+    const n = normaliseNumber(token.replace('%', ''));
+    if (!/^\d+(\.\d+)?$/.test(n)) continue;
+    const value = Number(n);
+    const hasDecimal = n.includes('.');
+    // Small whole numbers in prose are words, not claims.
+    if (!isMoney && !isPct && !hasDecimal && value < 10) continue;
+    out.push(n);
+  }
+  return out;
+}
+
+export interface Grounding {
+  /** Every figure in the answer appears in the material it was given. */
+  readonly grounded: boolean;
+  /** The figures that do not, for the retry prompt and for the UI. */
+  readonly ungrounded: readonly string[];
+  readonly checked: number;
+}
+
+/**
+ * Check an answer against the passages it was allowed to use.
+ *
+ * Both sides are normalised the same way, so "₹2,300.00" in the brief
+ * grounds "2,300" in the answer. A value also counts as grounded when it is a
+ * rounded form of one in the material (2,300.004 and 2,300), which is how a
+ * person would restate it.
+ */
+export function checkGrounding(answer: string, material: string): Grounding {
+  const allowed = new Set(extractNumbers(material));
+  // Whole-rupee forms of decimals, so "2,350" grounds against "2,350.00".
+  for (const n of [...allowed]) {
+    if (n.includes('.')) allowed.add(String(Math.round(Number(n))));
+  }
+
+  const found = extractNumbers(answer);
+  const ungrounded = found.filter((n) => !allowed.has(n) && !allowed.has(String(Math.round(Number(n)))));
+  return { grounded: ungrounded.length === 0, ungrounded: [...new Set(ungrounded)], checked: found.length };
+}

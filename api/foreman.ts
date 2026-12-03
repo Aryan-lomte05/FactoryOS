@@ -1,26 +1,31 @@
 /**
  * The Foreman relay.
  *
- * On the deployed site there is no good place to put a Groq key: anything the
- * browser can read, a visitor can read. This function holds the key server
- * side and forwards the conversation, so the hosted demo can use a model
- * without handing its credentials to everyone who opens the page.
+ * Holds the project's Groq key in the deployment's environment and answers
+ * every copy of FactoryOS: the website, a local dev server, the desktop app.
+ * Nobody using the product is asked for a key.
  *
- * The desktop and offline builds never call this. They either use a key the
- * user pasted in themselves, a model on their own machine, or no model at all.
+ * It also owns what happens under load. Groq's free tier gives each model its
+ * own token-per-minute bucket, and a demo where several questions arrive
+ * close together can empty one. So a 429 moves the request to the next model
+ * in the chain instead of failing, and the client is told which model
+ * actually answered.
  */
 
 export const config = { runtime: 'edge' };
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-/** Models this relay will forward to. An open `model` field is an open wallet. */
-const ALLOWED_MODELS = new Set([
-  'openai/gpt-oss-120b',
-  'openai/gpt-oss-20b',
-  'qwen/qwen3.8-27b',
-  'allam-2-7b',
-]);
+/** Tried in order. Each has a separate rate-limit bucket. */
+const CHAIN = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'] as const;
+type Model = (typeof CHAIN)[number];
+
+const CORS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
 
 interface Body {
   readonly model?: string;
@@ -30,16 +35,11 @@ interface Body {
 }
 
 export default async function handler(request: Request): Promise<Response> {
-  if (request.method !== 'POST') {
-    return json({ error: 'Use POST.' }, 405);
-  }
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
 
   const key = process.env['GROQ_API_KEY'];
-  if (!key) {
-    // Say so plainly: the client falls back to a local model or to no model,
-    // and a clear reason is more useful than a generic 500.
-    return json({ error: 'This deployment has no GROQ_API_KEY configured.' }, 503);
-  }
+  if (!key) return json({ error: 'This deployment has no GROQ_API_KEY configured.' }, 503);
 
   let body: Body;
   try {
@@ -48,45 +48,49 @@ export default async function handler(request: Request): Promise<Response> {
     return json({ error: 'Body is not valid JSON.' }, 400);
   }
 
-  const model = body.model ?? 'openai/gpt-oss-120b';
-  if (!ALLOWED_MODELS.has(model)) {
-    return json({ error: `Model "${model}" is not available through this relay.` }, 400);
-  }
-
   const messages = body.messages ?? [];
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return json({ error: 'No messages were sent.' }, 400);
+  if (!Array.isArray(messages) || messages.length === 0) return json({ error: 'No messages were sent.' }, 400);
+  if (JSON.stringify(messages).length > 60_000) return json({ error: 'That request is too large.' }, 413);
+
+  // Start from the requested model if it is one we allow, then the rest.
+  const requested = CHAIN.find((m) => m === body.model) ?? CHAIN[0];
+  const order: Model[] = [requested, ...CHAIN.filter((m) => m !== requested)];
+
+  let last: Response | undefined;
+  for (const model of order) {
+    const upstream = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: Math.min(1, Math.max(0, body.temperature ?? 0.2)),
+        max_tokens: Math.min(1200, body.max_tokens ?? 900),
+        // gpt-oss reasons before it answers; "low" keeps the answer and cuts
+        // the reasoning tokens by about three quarters, which is most of what
+        // spends the rate limit.
+        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+      }),
+    });
+
+    if (upstream.ok) {
+      const data = (await upstream.json()) as Record<string, unknown>;
+      return json({ ...data, model }, 200);
+    }
+
+    last = upstream;
+    // Rate limited or overloaded: the next model has its own bucket.
+    if (upstream.status === 429 || upstream.status >= 500) continue;
+    break;
   }
 
-  // Cap the request so a crafted payload cannot run up a bill.
-  const size = JSON.stringify(messages).length;
-  if (size > 60_000) {
-    return json({ error: 'That request is too large.' }, 413);
-  }
-
-  const upstream = await fetch(GROQ_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature: Math.min(1, Math.max(0, body.temperature ?? 0.3)),
-      max_tokens: Math.min(1200, body.max_tokens ?? 700),
-    }),
-  });
-
-  // Pass the upstream body through unchanged: the client already knows how to
-  // read an OpenAI-shaped response, and rewriting it here would only hide
-  // whatever Groq is actually saying.
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: { 'Content-Type': 'application/json' },
-  });
+  const detail = last ? await last.text().catch(() => '') : '';
+  return json({ error: 'The AI service is busy.', detail: detail.slice(0, 300) }, last?.status ?? 502);
 }
 
 function json(data: unknown, status: number): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...CORS },
   });
 }

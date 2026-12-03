@@ -5,7 +5,7 @@ const here = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
   test: {
-    include: ['packages/**/*.test.ts', 'packages/**/*.spec.ts'],
+    include: ['packages/**/*.test.ts', 'packages/**/*.spec.ts', 'apps/web/src/**/*.test.ts'],
     environment: 'node',
   },
   resolve: {

@@ -87,12 +87,9 @@ SOURCES: list[dict] = [
     {"file": "Tutorial 8 A2  A3.pptx", "id": "t8a2", "title": "Tutorial 8 (A2, A3)", "kind": "tutorial"},
     {"file": "Tutorial 9 A1  A4.pptx", "id": "t9a1", "title": "Tutorial 9 (A1, A4)", "kind": "tutorial"},
     {"file": "Tutorial 9 A2  A3.pptx", "id": "t9a2", "title": "Tutorial 9 (A2, A3)", "kind": "tutorial"},
-    {
-        "file": "FCA_IA2_Proposal.docx",
-        "id": "ia2",
-        "title": "IA2 Project Proposal",
-        "kind": "reference",
-    },
+    # The IA2 proposal is deliberately NOT here. It is this project's own
+    # design document; indexed, it made Foreman cite the project's plans as if
+    # they were the syllabus.
 ]
 
 DEFAULT_SRC = Path.home() / "Downloads"
@@ -133,24 +130,52 @@ class Chunk:
 
 
 def pptx_slides(path: Path) -> list[tuple[int, list[str]]]:
-    """Each slide's paragraphs, in slide order. Tables come through too."""
+    """
+    Each slide's text, in slide order, with tables kept as rows.
+
+    Sir's figures nearly all live in tables. Read paragraph by paragraph, a
+    table comes out one cell per line -- "Electricity Cost", "30,000",
+    "15,000", "10,000", "5,000" -- and a model reading that column cannot tell
+    which department got which share. It once split 30,000 as 10,000, 5,000
+    and 5,000. So a table is emitted one row per line, cells joined by " | ",
+    which keeps every figure beside the thing it belongs to.
+    """
+    P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
     z = zipfile.ZipFile(path)
     names = [n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)]
     names.sort(key=lambda n: int(re.search(r"(\d+)", n.split("/")[-1]).group(1)))
+
+    def para_text(p) -> str:
+        txt = "".join(t.text or "" for t in p.iter(A + "t"))
+        txt = txt.replace(" ", " ").replace("", " ")
+        return re.sub(r"\s+", " ", txt).strip()
 
     out: list[tuple[int, list[str]]] = []
     for n in names:
         num = int(re.search(r"(\d+)", n.split("/")[-1]).group(1))
         root = ET.fromstring(z.read(n))
-        paras: list[str] = []
-        for p in root.iter(A + "p"):
-            txt = "".join(t.text or "" for t in p.iter(A + "t")).strip()
-            # \u00a0 and the odd \u000b turn up in pasted slide text.
-            txt = txt.replace("\u00a0", " ").replace("\u000b", " ")
-            txt = re.sub(r"\s+", " ", txt).strip()
-            if txt:
-                paras.append(txt)
-        out.append((num, paras))
+        lines: list[str] = []
+
+        tree = root.find(P + "cSld/" + P + "spTree")
+        shapes = list(tree) if tree is not None else []
+        for shape in shapes:
+            tables = list(shape.iter(A + "tbl"))
+            if tables:
+                for tbl in tables:
+                    for tr in tbl.iter(A + "tr"):
+                        cells = []
+                        for tc in tr.iter(A + "tc"):
+                            cell = " ".join(t for t in (para_text(p) for p in tc.iter(A + "p")) if t)
+                            cells.append(cell)
+                        if any(cells):
+                            lines.append(" | ".join(c if c else "-" for c in cells))
+                continue
+            for p in shape.iter(A + "p"):
+                t = para_text(p)
+                if t:
+                    lines.append(t)
+
+        out.append((num, lines))
     return out
 
 
@@ -184,18 +209,44 @@ def clean(paras: list[str]) -> list[str]:
     return out
 
 
-def heading_of(paras: list[str]) -> str:
-    """
-    The most title-like line on the slide.
+def is_title_like(line: str) -> bool:
+    """Short, mostly letters, not a sentence and not a figure."""
+    t = line.strip()
+    if not (3 <= len(t) <= 72):
+        return False
+    letters = sum(c.isalpha() for c in t)
+    if letters / max(1, len(t)) < 0.6:
+        return False
+    if t[0].isdigit() or t[0] in "₹(":
+        return False
+    if t.endswith(".") or len(t.split()) > 9:
+        return False
+    return True
 
-    PowerPoint's XML does not reliably mark which placeholder is the title, so
-    this picks the shortest line that is not a sentence - which is what a title
-    almost always is.
+
+def heading_of(paras: list[str], section_headers: set[str] | None = None) -> str:
     """
-    candidates = [p for p in paras if 3 <= len(p) <= 90 and not p.rstrip().endswith(".")]
-    if not candidates:
-        return paras[0][:90] if paras else ""
-    return min(candidates, key=len)
+    The slide's title.
+
+    These decks put the title first. Where that first line is a section header
+    repeated across many slides ("Basic Terms of Cost Accounting"), the slide's
+    own topic is the next title-like line ("Opportunity Cost"), and the two are
+    joined so the heading says both. The old rule -- the shortest line that is
+    not a sentence -- picked table cells: "4.3%", "115", a person's name.
+    """
+    if not paras:
+        return ""
+    first = paras[0].strip()
+    if section_headers and first.lower() in section_headers:
+        for line in paras[1:6]:
+            if is_title_like(line) and line.strip().lower() != first.lower():
+                return f"{line.strip().rstrip(':')} ({first})"
+    if is_title_like(first):
+        return first.rstrip(":")
+    for line in paras[1:6]:
+        if is_title_like(line):
+            return line.strip().rstrip(":")
+    return first[:72]
 
 
 def chunk_deck(src: dict, slides: list[tuple[int, list[str]]]) -> list[Chunk]:
@@ -208,6 +259,12 @@ def chunk_deck(src: dict, slides: list[tuple[int, list[str]]]) -> list[Chunk]:
     """
     chunks: list[Chunk] = []
     carry: list[str] = []
+
+    # A first line shared by three or more slides is a section header, not a
+    # title: the heading then takes the slide's own topic from the next line.
+    from collections import Counter
+    firsts = Counter(clean(raw)[0].strip().lower() for _, raw in slides if clean(raw))
+    section_headers = {line for line, n in firsts.items() if n >= 3}
 
     for num, raw in slides:
         paras = clean(raw)
@@ -238,7 +295,7 @@ def chunk_deck(src: dict, slides: list[tuple[int, list[str]]]) -> list[Chunk]:
                 kind=src["kind"],
                 module=module,
                 slide=num,
-                heading=heading_of(paras),
+                heading=heading_of(paras, section_headers),
                 text=text,
                 cite=cite,
             )

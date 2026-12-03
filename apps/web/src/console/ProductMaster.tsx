@@ -30,6 +30,8 @@ import {
 import { useStore } from '../state/store';
 import { newBomLine, newMaterial, newProduct, newRoutingOp } from '../state/templates';
 import { useDiagnostics, useFactory, useStandardCost } from '../state/derive';
+import { countOf, useBasis } from '../state/basis';
+import { BasisToggle } from '../components/BasisToggle';
 
 const UNITS: ReadonlyArray<{ value: MeasureUnit; label: string }> = [
   { value: 'kg', label: 'kg' },
@@ -48,30 +50,52 @@ export function ProductMaster(): ReactElement {
   const diagnostics = useDiagnostics();
   const sc = useStandardCost(activeProductId);
   const [showMaterials, setShowMaterials] = useState(false);
+  const basis = useBasis(activeProductId);
 
   if (!factory) return <Empty>No factory selected.</Empty>;
 
   const product = factory.products.find((p) => p.id === activeProductId) ?? factory.products[0];
 
+  /* Costs follow the basis; the recipe itself (quantities, hours, rates) is
+   * always per unit, because that is what is typed in. */
+  const at = <T extends Parameters<typeof Figure>[0]['of']>(t: T): T => (basis ? (basis.scale(t) as T) : t);
+  const per = basis?.perUnit ?? true;
+  const costHead = (name: string): string => (per ? `${name} / unit` : `${name} × ${countOf(basis?.units ?? 1)}`);
+
   /* ---- editing helpers: every one returns a new factory ----------------- */
 
   const editProduct = (fn: (p: Product) => Product): void => {
     if (!product) return;
-    update((f) => ({ ...f, products: f.products.map((p) => (p.id === product.id ? fn(p) : p)) }));
+    update((f) => ({
+      ...f,
+      products: f.products.map((p) => (p.id === product.id ? fn(p) : p)),
+    }));
   };
 
   const editBomLine = (lineId: string, fn: (l: BomLine) => BomLine): void =>
-    editProduct((p) => ({ ...p, bom: p.bom.map((l) => (l.id === lineId ? fn(l) : l)) }));
+    editProduct((p) => ({
+      ...p,
+      bom: p.bom.map((l) => (l.id === lineId ? fn(l) : l)),
+    }));
 
   const editRoutingOp = (opId: string, fn: (o: RoutingOp) => RoutingOp): void =>
-    editProduct((p) => ({ ...p, routing: p.routing.map((o) => (o.id === opId ? fn(o) : o)) }));
+    editProduct((p) => ({
+      ...p,
+      routing: p.routing.map((o) => (o.id === opId ? fn(o) : o)),
+    }));
 
-  const materialOptions = factory.materials.map((m) => ({ value: m.id, label: m.name }));
+  const materialOptions = factory.materials.map((m) => ({
+    value: m.id,
+    label: m.name,
+  }));
   const subAssemblyOptions = factory.products
     .filter((p) => p.id !== product?.id)
     .map((p) => ({ value: p.id, label: `${p.name} (sub-assembly)` }));
   const componentOptions = [...materialOptions, ...subAssemblyOptions];
-  const workCentreOptions = factory.workCentres.map((w) => ({ value: w.id, label: w.name }));
+  const workCentreOptions = factory.workCentres.map((w) => ({
+    value: w.id,
+    label: w.name,
+  }));
 
   return (
     <div className="screen">
@@ -83,11 +107,27 @@ export function ProductMaster(): ReactElement {
             sheet, the break-even point, every variance) is derived from these two tables.
           </>
         }
+        basis={
+          basis ? (
+            <BasisToggle
+              options={basis.options}
+              value={basis.basis}
+              caption={
+                per
+                  ? `${product?.name ?? ''}: costs for one ${product?.uom ?? 'unit'}`
+                  : `${product?.name ?? ''}: costs for ${basis.suffix}`
+              }
+            />
+          ) : undefined
+        }
         actions={
           <>
             <Select
               value={product?.id ?? ''}
-              options={factory.products.map((p) => ({ value: p.id, label: p.name }))}
+              options={factory.products.map((p) => ({
+                value: p.id,
+                label: p.name,
+              }))}
               onChange={setActiveProduct}
               ariaLabel="Product"
               width={190}
@@ -95,7 +135,10 @@ export function ProductMaster(): ReactElement {
             <Button
               onClick={() => {
                 const p = newProduct(factory.products);
-                update((f: Factory) => ({ ...f, products: [...f.products, p] }));
+                update((f: Factory) => ({
+                  ...f,
+                  products: [...f.products, p],
+                }));
                 setActiveProduct(p.id);
               }}
             >
@@ -118,17 +161,28 @@ export function ProductMaster(): ReactElement {
         </Panel>
       ) : sc.value ? (
         <StatRow>
-          <Stat label="Direct material">
-            <Figure of={sc.value.materialCost} size="lg" />
+          <Stat label="Direct material" hint={per ? undefined : `${formatINR(sc.value.materialCost.value)} a unit`}>
+            <Figure of={at(sc.value.materialCost)} size="lg" />
           </Stat>
-          <Stat label="Direct labour">
-            <Figure of={sc.value.labourCost} size="lg" />
+          <Stat label="Direct labour" hint={per ? undefined : `${formatINR(sc.value.labourCost.value)} a unit`}>
+            <Figure of={at(sc.value.labourCost)} size="lg" />
           </Stat>
-          <Stat label="Manufacturing overhead" hint="Absorbed, not entered">
-            <Figure of={sc.value.overheadCost} size="lg" />
+          <Stat
+            label="Manufacturing overhead"
+            hint={per ? 'Absorbed, not entered' : `${formatINR(sc.value.overheadCost.value)} a unit, absorbed`}
+          >
+            <Figure of={at(sc.value.overheadCost)} size="lg" />
           </Stat>
-          <Stat label="Standard cost per unit" tone="ingot" hint={`${sc.value.totalHours.value} standard hours`}>
-            <Figure of={sc.value.standardCost} size="lg" tone="ingot" />
+          <Stat
+            label={per ? 'Standard cost per unit' : `Standard cost, ${basis?.suffix}`}
+            tone="ingot"
+            hint={
+              per
+                ? `${sc.value.totalHours.value} standard hours`
+                : `${formatINR(sc.value.standardCost.value)} a unit · ${countOf(sc.value.totalHours.value * (basis?.units ?? 1))} standard hours`
+            }
+          >
+            <Figure of={at(sc.value.standardCost)} size="lg" tone="ingot" />
           </Stat>
         </StatRow>
       ) : null}
@@ -144,7 +198,12 @@ export function ProductMaster(): ReactElement {
           actions={
             <Button
               size="sm"
-              onClick={() => update((f) => ({ ...f, materials: [...f.materials, newMaterial(f.materials)] }))}
+              onClick={() =>
+                update((f) => ({
+                  ...f,
+                  materials: [...f.materials, newMaterial(f.materials)],
+                }))
+              }
             >
               <Plus size={13} /> Material
             </Button>
@@ -214,7 +273,10 @@ export function ProductMaster(): ReactElement {
                         variant="quiet"
                         title="Remove material"
                         onClick={() =>
-                          update((f) => ({ ...f, materials: f.materials.filter((x) => x.id !== m.id) }))
+                          update((f) => ({
+                            ...f,
+                            materials: f.materials.filter((x) => x.id !== m.id),
+                          }))
                         }
                       >
                         <Trash2 size={13} />
@@ -294,7 +356,7 @@ export function ProductMaster(): ReactElement {
                     <tr>
                       <th>Component</th>
                       <th className="num" style={{ width: 110 }}>
-                        Qty
+                        Qty / unit
                       </th>
                       <th className="num" style={{ width: 100 }}>
                         Scrap
@@ -306,7 +368,7 @@ export function ProductMaster(): ReactElement {
                         Rate
                       </th>
                       <th className="num" style={{ width: 130 }}>
-                        Cost
+                        {costHead('Cost')}
                       </th>
                       <th style={{ width: 44 }} />
                     </tr>
@@ -329,7 +391,10 @@ export function ProductMaster(): ReactElement {
                                 onChange={(value) =>
                                   editBomLine(line.id, (l) => {
                                     const isProduct = factory.products.some((p) => p.id === value);
-                                    const base = { id: l.id, standardQty: l.standardQty };
+                                    const base = {
+                                      id: l.id,
+                                      standardQty: l.standardQty,
+                                    };
                                     return isProduct
                                       ? { ...base, componentProductId: value, ...(l.scrapRate !== undefined ? { scrapRate: l.scrapRate } : {}) }
                                       : { ...base, materialId: value, ...(l.scrapRate !== undefined ? { scrapRate: l.scrapRate } : {}) };
@@ -344,7 +409,12 @@ export function ProductMaster(): ReactElement {
                               value={line.standardQty}
                               min={0}
                               ariaLabel="Standard quantity"
-                              onCommit={(standardQty) => editBomLine(line.id, (l) => ({ ...l, standardQty }))}
+                              onCommit={(standardQty) =>
+                                editBomLine(line.id, (l) => ({
+                                  ...l,
+                                  standardQty,
+                                }))
+                              }
                             />
                           </td>
                           <td className="num">
@@ -354,7 +424,10 @@ export function ProductMaster(): ReactElement {
                               suffix="%"
                               ariaLabel="Scrap rate"
                               onCommit={(pct) =>
-                                editBomLine(line.id, (l) => ({ ...l, scrapRate: Math.min(99.9, pct) / 100 }))
+                                editBomLine(line.id, (l) => ({
+                                  ...l,
+                                  scrapRate: Math.min(99.9, pct) / 100,
+                                }))
                               }
                             />
                           </td>
@@ -363,7 +436,7 @@ export function ProductMaster(): ReactElement {
                           </td>
                           <td className="num">{costed ? <Figure of={costed.rate} size="sm" /> : 'nil'}</td>
                           <td className="num">
-                            {costed ? <Figure of={costed.cost} size="sm" tone="cost" /> : 'nil'}
+                            {costed ? <Figure of={at(costed.cost)} size="sm" tone="cost" /> : 'nil'}
                           </td>
                           <td>
                             <Button
@@ -371,7 +444,10 @@ export function ProductMaster(): ReactElement {
                               variant="quiet"
                               title="Remove line"
                               onClick={() =>
-                                editProduct((p) => ({ ...p, bom: p.bom.filter((l) => l.id !== line.id) }))
+                                editProduct((p) => ({
+                                  ...p,
+                                  bom: p.bom.filter((l) => l.id !== line.id),
+                                }))
                               }
                             >
                               <Trash2 size={13} />
@@ -384,7 +460,7 @@ export function ProductMaster(): ReactElement {
                       <tr className="subtotal">
                         <td colSpan={5}>Direct material</td>
                         <td className="num">
-                          <Figure of={sc.value.materialCost} tone="cost" />
+                          <Figure of={at(sc.value.materialCost)} tone="cost" />
                         </td>
                         <td />
                       </tr>
@@ -431,19 +507,19 @@ export function ProductMaster(): ReactElement {
                       <th>Operation</th>
                       <th style={{ width: 160 }}>Work centre</th>
                       <th className="num" style={{ width: 100 }}>
-                        Hours
+                        Hours / unit
                       </th>
                       <th className="num" style={{ width: 120 }}>
                         Labour rate
                       </th>
                       <th className="num" style={{ width: 120 }}>
-                        Labour
+                        {costHead('Labour')}
                       </th>
                       <th className="num" style={{ width: 120 }}>
                         OH rate
                       </th>
                       <th className="num" style={{ width: 120 }}>
-                        Overhead
+                        {costHead('Overhead')}
                       </th>
                       <th style={{ width: 44 }} />
                     </tr>
@@ -468,7 +544,12 @@ export function ProductMaster(): ReactElement {
                               value={op.workCentreId}
                               options={workCentreOptions}
                               ariaLabel="Work centre"
-                              onChange={(workCentreId) => editRoutingOp(op.id, (o) => ({ ...o, workCentreId }))}
+                              onChange={(workCentreId) =>
+                                editRoutingOp(op.id, (o) => ({
+                                  ...o,
+                                  workCentreId,
+                                }))
+                              }
                             />
                           </td>
                           <td className="num">
@@ -477,28 +558,30 @@ export function ProductMaster(): ReactElement {
                               min={0}
                               suffix="h"
                               ariaLabel="Standard hours"
-                              onCommit={(standardHours) => editRoutingOp(op.id, (o) => ({ ...o, standardHours }))}
+                              onCommit={(standardHours) =>
+                                editRoutingOp(op.id, (o) => ({
+                                  ...o,
+                                  standardHours,
+                                }))
+                              }
                             />
                           </td>
-                          <td className="num">
-                            {costed ? <Figure of={costed.labourRate} size="sm" /> : 'nil'}
-                          </td>
-                          <td className="num">
-                            {costed ? <Figure of={costed.labourCost} size="sm" /> : 'nil'}
-                          </td>
+                          <td className="num">{costed ? <Figure of={costed.labourRate} size="sm" /> : 'nil'}</td>
+                          <td className="num">{costed ? <Figure of={at(costed.labourCost)} size="sm" /> : 'nil'}</td>
                           <td className="num" title="Computed by the overhead engine">
                             {costed ? <Figure of={costed.overheadRate} size="sm" tone="cost" /> : 'nil'}
                           </td>
-                          <td className="num">
-                            {costed ? <Figure of={costed.overheadCost} size="sm" /> : 'nil'}
-                          </td>
+                          <td className="num">{costed ? <Figure of={at(costed.overheadCost)} size="sm" /> : 'nil'}</td>
                           <td>
                             <Button
                               size="sm"
                               variant="quiet"
                               title="Remove operation"
                               onClick={() =>
-                                editProduct((p) => ({ ...p, routing: p.routing.filter((o) => o.id !== op.id) }))
+                                editProduct((p) => ({
+                                  ...p,
+                                  routing: p.routing.filter((o) => o.id !== op.id),
+                                }))
                               }
                             >
                               <Trash2 size={13} />
@@ -512,23 +595,21 @@ export function ProductMaster(): ReactElement {
                         <tr className="subtotal">
                           <td colSpan={5}>Totals</td>
                           <td className="num">
-                            <Figure of={sc.value.labourCost} />
+                            <Figure of={at(sc.value.labourCost)} />
                           </td>
                           <td />
                           <td className="num">
-                            <Figure of={sc.value.overheadCost} />
+                            <Figure of={at(sc.value.overheadCost)} />
                           </td>
                           <td />
                         </tr>
                         <tr className="grand">
                           <td colSpan={7}>
-                            Standard cost per {product.uom}
-                            {sc.value.bomDepth > 1 ? (
-                              <Pill tone="info">{sc.value.bomDepth}-level BOM</Pill>
-                            ) : null}
+                            {per ? `Standard cost per ${product.uom}` : `Standard cost, ${basis?.suffix}`}
+                            {sc.value.bomDepth > 1 ? <Pill tone="info">{sc.value.bomDepth}-level BOM</Pill> : null}
                           </td>
                           <td className="num" colSpan={2}>
-                            <Figure of={sc.value.standardCost} size="lg" tone="ingot" />
+                            <Figure of={at(sc.value.standardCost)} size="lg" tone="ingot" />
                           </td>
                         </tr>
                       </>
@@ -556,7 +637,7 @@ export function ProductMaster(): ReactElement {
                     <th>Material</th>
                     <th>Reached through</th>
                     <th className="num">Qty per unit</th>
-                    <th className="num">Cost per unit</th>
+                    <th className="num">{costHead('Cost')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -567,7 +648,7 @@ export function ProductMaster(): ReactElement {
                         {l.via.length > 0 ? l.via.join(' → ') : 'direct'}
                       </td>
                       <td className="num">{l.qtyPerUnit}</td>
-                      <td className="num">{formatINR(l.costPerUnit)}</td>
+                      <td className="num">{formatINR(l.costPerUnit * (basis?.units ?? 1))}</td>
                     </tr>
                   ))}
                 </tbody>

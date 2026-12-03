@@ -13,6 +13,7 @@
  * be unavailable (private window, blocked site data) and the app must still work.
  */
 
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { Factory, PlanLine } from '@factoryos/engine';
 import { validateFactory } from '@factoryos/engine';
@@ -31,7 +32,16 @@ export interface Workspace {
    * build can tell an untouched sample (safe to refresh) from an edited one.
    */
   readonly shipped?: Record<string, string>;
+  /**
+   * What every per-unit figure in the console is stated for: one unit, or a
+   * number of them. One setting for the whole console, so a figure read on
+   * one screen means the same on the next.
+   */
+  readonly basis?: Basis;
 }
+
+/** The quantity per-unit figures are multiplied by. See state/basis.ts. */
+export type Basis = 'unit' | 'planned' | 'breakeven' | 'safety' | 'actual';
 
 interface Actions {
   readonly setActiveFactory: (id: string) => void;
@@ -43,6 +53,12 @@ interface Actions {
   readonly removeFactory: (id: string) => void;
   readonly duplicateFactory: (id: string, name: string) => string;
   readonly setPlan: (factoryId: string, plan: PlanLine[]) => void;
+  /**
+   * Set one product's planned volume. The only way a screen edits the plan,
+   * so the rest of the plan is always kept, whatever was stored before.
+   */
+  readonly setUnits: (productId: string, units: number) => void;
+  readonly setBasis: (basis: Basis) => void;
   readonly resetToSamples: () => void;
 }
 
@@ -70,6 +86,7 @@ function defaultWorkspace(): Workspace {
     plans: {
       [benchFactory.id]: [{ productId: 'PRD-BENCH', units: 500 }],
     },
+    basis: 'unit',
   };
 }
 
@@ -135,6 +152,7 @@ function load(): Workspace {
       activeProductId: parsed.activeProductId ?? merged[activeFactoryId]?.products[0]?.id ?? null,
       plans: parsed.plans ?? {},
       shipped,
+      basis: isBasis(parsed.basis) ? parsed.basis : 'unit',
     };
   } catch {
     // Corrupt or unavailable storage must never stop the app from opening.
@@ -152,6 +170,7 @@ function save(w: Workspace): void {
         activeProductId: w.activeProductId,
         plans: w.plans,
         shipped: w.shipped,
+        basis: w.basis,
       }),
     );
   } catch {
@@ -167,7 +186,11 @@ export const useStore = create<Store>((set, get) => ({
   setActiveFactory: (id) =>
     set((s) => {
       const f = s.factories[id];
-      const next = { ...s, activeFactoryId: id, activeProductId: f?.products[0]?.id ?? null };
+      const next = {
+        ...s,
+        activeFactoryId: id,
+        activeProductId: f?.products[0]?.id ?? null,
+      };
       save(next);
       return next;
     }),
@@ -184,7 +207,10 @@ export const useStore = create<Store>((set, get) => ({
       const current = s.factories[s.activeFactoryId];
       if (!current) return s;
       const updated = fn(current);
-      const next = { ...s, factories: { ...s.factories, [updated.id]: updated } };
+      const next = {
+        ...s,
+        factories: { ...s.factories, [updated.id]: updated },
+      };
       // An edit may rename the id; drop the old key so it does not linger.
       if (updated.id !== current.id) delete next.factories[current.id];
       if (updated.id !== current.id) next.activeFactoryId = updated.id;
@@ -243,6 +269,25 @@ export const useStore = create<Store>((set, get) => ({
       return next;
     }),
 
+  setUnits: (productId, units) =>
+    set((s) => {
+      const factory = s.factories[s.activeFactoryId];
+      if (!factory) return s;
+      const plan = reconcilePlan(factory, s.plans[factory.id]).map((l) =>
+        l.productId === productId ? { ...l, units: Math.max(0, units) } : l,
+      );
+      const next = { ...s, plans: { ...s.plans, [factory.id]: plan } };
+      save(next);
+      return next;
+    }),
+
+  setBasis: (basis) =>
+    set((s) => {
+      const next = { ...s, basis };
+      save(next);
+      return next;
+    }),
+
   resetToSamples: () =>
     set(() => {
       const next = defaultWorkspace();
@@ -256,13 +301,42 @@ export const useStore = create<Store>((set, get) => ({
 export const useActiveFactory = (): Factory | undefined =>
   useStore((s) => s.factories[s.activeFactoryId]);
 
+/** A product nobody has planned yet is planned at one unit. */
+export const DEFAULT_PLANNED_UNITS = 1;
+
+/**
+ * The plan as every screen sees it: exactly one line per product the factory
+ * has now, in the factory's order.
+ *
+ * The stored plan is only a record of the volumes someone has typed. Read
+ * raw, a product added after the plan was saved was missing from the plant
+ * (and so from Cost flow, the mix break-even and Foreman) while the Cost
+ * sheet showed it at one unit; and a deleted product lingered in the plant.
+ * Reconciling on every read makes that impossible.
+ */
+export function reconcilePlan(factory: Factory, stored: readonly PlanLine[] | undefined): PlanLine[] {
+  return factory.products.map((p) => ({
+    productId: p.id,
+    units: stored?.find((l) => l.productId === p.id)?.units ?? DEFAULT_PLANNED_UNITS,
+  }));
+}
+
 export function usePlan(): PlanLine[] {
   const factory = useActiveFactory();
   const stored = useStore((s) => (factory ? s.plans[factory.id] : undefined));
-  if (stored && stored.length > 0) return stored;
-  // A factory with no plan is planned at one unit of each product, which is
-  // enough to show every per-unit figure without the user entering anything.
-  return (factory?.products ?? []).map((p) => ({ productId: p.id, units: 1 }));
+  // Memoised, so screens that derive from the plan recompute only when the
+  // factory or the plan actually changes.
+  return useMemo(() => (factory ? reconcilePlan(factory, stored) : []), [factory, stored]);
+}
+
+/** One product's planned volume, from the same reconciled plan. */
+export function usePlannedUnits(productId: string | null | undefined): number {
+  const plan = usePlan();
+  return plan.find((l) => l.productId === productId)?.units ?? DEFAULT_PLANNED_UNITS;
+}
+
+function isBasis(v: unknown): v is Basis {
+  return v === 'unit' || v === 'planned' || v === 'breakeven' || v === 'safety' || v === 'actual';
 }
 
 export function useValidation(): ReturnType<typeof validateFactory> | undefined {

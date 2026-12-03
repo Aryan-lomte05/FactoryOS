@@ -1,18 +1,19 @@
 /**
  * Foreman: the analyst inside FactoryOS.
  *
- * The division of labour is the point. The engine computes; Foreman chooses
- * which computation answers the question and puts the result into sentences.
- * No figure in any answer is ever produced by a language model.
+ *   buildBrief()      everything the engine knows about this company, as plain
+ *                     sentences, rebuilt on every question so it is never stale
+ *   relevantSlides()  lecture slides that genuinely bear on the question
+ *   ask()             a model writes from those two and nothing else, and every
+ *                     figure in its answer is checked against them before it is
+ *                     shown
  *
- *   routeTopic()    which question is this, by keywords, instantly and offline
- *   collectFacts()  run the engine for that topic; these are the only numbers
- *   generate()      Groq, then Ollama, then no model at all
- *
- * Because the last step cannot fail, Foreman always answers -- less fluently
- * without a model, but never wrongly.
+ * The model never computes a figure, and since the check, it cannot get one
+ * past either: an answer carrying a number the engine did not produce is
+ * retried once and otherwise replaced by the engine's own sentences.
  */
 
-export * from './facts.js';
+export * from './brief.js';
+export * from './verify.js';
 export * from './providers.js';
 export * from './ask.js';

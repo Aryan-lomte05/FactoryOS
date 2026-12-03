@@ -17,6 +17,8 @@ import { Figure } from '../components/Figure';
 import { Bar, Empty, ErrorNote, Panel, Pill, Section, Stat, StatRow } from '../components/ui';
 import { CostRiver } from './CostRiver';
 import { useFactory, useOverheads, usePlant } from '../state/derive';
+import { BASIS_NAME, countOf, usePlantBasis } from '../state/basis';
+import { BasisToggle } from '../components/BasisToggle';
 
 const ELEMENT_COLOURS = {
   material: 'var(--el-material)',
@@ -28,6 +30,7 @@ export function CostFlow(): ReactElement {
   const factory = useFactory();
   const plant = usePlant();
   const oh = useOverheads();
+  const basis = usePlantBasis();
 
   if (!factory) return <Empty>No factory selected.</Empty>;
   if (plant.error) {
@@ -63,6 +66,19 @@ export function CostFlow(): ReactElement {
             Where the money goes, in the order it moves. Cost enters as materials and hours, pools in
             departments, is absorbed into products through the rates, and leaves as cost of sales.
           </>
+        }
+        basis={
+          basis ? (
+            <BasisToggle
+              options={basis.options}
+              value={basis.basis}
+              caption={
+                basis.perUnit
+                  ? 'Products at their standard cost for one unit; the plant totals are for the plan'
+                  : `Products at their standard cost × their ${BASIS_NAME[basis.basis].toLowerCase()} volume; the plant totals are for the plan`
+              }
+            />
+          ) : undefined
         }
       />
 
@@ -162,17 +178,28 @@ export function CostFlow(): ReactElement {
             <p className="flow-stage-title">03 &middot; Products</p>
             <Pill>{p.products.length}</Pill>
           </div>
-          {p.products.map((x) => (
-            <div key={x.productId}>
-              <div className="flow-line">
-                <span className="flow-line-name">{x.productName}</span>
-                <span className="num">
-                  <Figure of={x.standard.standardCost} size="sm" />
-                </span>
+          {p.products.map((x) => {
+            const n = basis?.unitsFor(x.productId);
+            return (
+              <div key={x.productId}>
+                <div className="flow-line">
+                  <span className="flow-line-name">
+                    {x.productName}
+                    <span className="flow-qty num">
+                      {basis?.perUnit || n === undefined ? 'per unit' : `× ${countOf(n)}`}
+                    </span>
+                  </span>
+                  <span className="num">
+                    <Figure
+                      of={basis ? basis.scaleFor(x.productId, x.standard.standardCost) : x.standard.standardCost}
+                      size="sm"
+                    />
+                  </span>
+                </div>
+                <Bar share={x.revenue.value / (p.revenue.value || 1)} color="var(--el-material)" />
               </div>
-              <Bar share={x.revenue.value / (p.revenue.value || 1)} color="var(--el-material)" />
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="flow-stage">

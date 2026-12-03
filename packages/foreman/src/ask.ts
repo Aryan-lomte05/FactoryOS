@@ -1,122 +1,251 @@
 /**
- * One question, one answer.
+ * One question, one answer, and the checks between them.
  *
- * The orchestration is deliberately small enough to read in a screen, because
- * the division of labour is the whole claim:
+ *   1. brief     what is true about this company now, from the engine
+ *   2. retrieve  which lecture slides genuinely bear on the question
+ *   3. generate  a model writes the answer from those two, nothing else
+ *   4. verify    every figure in the answer is looked up in what it was given
+ *   5. retry     once, naming the figures it could not support
+ *   6. fall back to the brief's own sentences if it still cannot
  *
- *   route     which kind of question is this          keywords, instant, offline
- *   compute   run the engine for it                   arithmetic, never a model
- *   retrieve  find what the course actually taught     BM25, never a model
- *   generate  put the two into sentences               a model, never a figure
- *
- * Both of the middle steps happen before any model is consulted, and the model
- * is handed their output as material it may quote but not extend. So an answer
- * can be unfluent, or can admit it does not know, but it cannot invent a
- * number or attribute something to the syllabus that is not in it.
+ * So an answer can be less fluent than hoped, but it cannot carry a number
+ * the engine did not produce. The UI says which of these happened.
  */
 
-import { syllabus, type Hit } from '@factoryos/rag';
-import { collectFacts, routeTopic, type Context, type FactSet, type Topic } from './facts.js';
-import { generate, type AskOptions, type ProviderName } from './providers.js';
+import { syllabus, tokenize, type Hit } from '@factoryos/rag';
+import type { Factory, PlanLine } from '@factoryos/engine';
+import { buildBrief, renderSections, selectSections, type BriefSection } from './brief.js';
+import {
+  buildMessages,
+  composeOffline,
+  generateOnce,
+  renderCourse,
+  type Message,
+  type ProviderName,
+  type ProviderSettings,
+  type Turn,
+} from './providers.js';
+import { checkGrounding } from './verify.js';
+
+export interface Context {
+  readonly factory: Factory;
+  readonly productId: string | null;
+  readonly plan: readonly PlanLine[];
+}
 
 export interface Answer {
   readonly question: string;
-  readonly topic: Topic;
   readonly text: string;
-  /** The figures the answer was allowed to quote, shown beneath it. */
-  readonly facts: FactSet['facts'];
-  /** The passages it was grounded in, shown beneath it and linkable. */
-  readonly sources: readonly Hit[];
   readonly provider: ProviderName;
   readonly model?: string;
   readonly ms: number;
-  /** Set when a provider failed and a fallback was used. */
-  readonly fellBackFrom?: { readonly provider: ProviderName; readonly reason: string };
-  readonly error?: string;
+  /** The parts of the company brief the answer was written from. */
+  readonly sections: readonly string[];
+  /** Lecture slides it was given, which it may cite. */
+  readonly sources: readonly Hit[];
+  /** How many figures in the answer were checked, and whether all passed. */
+  readonly checkedFigures: number;
+  readonly verified: boolean;
+  /** Set when the model's answer could not be shown and the brief was used. */
+  readonly fellBack?: { readonly from: ProviderName; readonly reason: string };
+  readonly cached?: boolean;
+}
+
+export interface AnswerCache {
+  get(key: string): Answer | undefined;
+  set(key: string, answer: Answer): void;
+}
+
+export interface AskOptions {
+  readonly settings: ProviderSettings;
+  readonly signal?: AbortSignal;
+  readonly history?: readonly Turn[];
+  readonly cache?: AnswerCache;
+}
+
+/* ---------------------------------------------------------- course gating */
+
+/**
+ * Is this question about the subject rather than about the company?
+ *
+ * This only decides how many slides to include. It no longer decides whether
+ * the company's figures are included -- they always are -- so a wrong guess
+ * here costs a slide, not a correct answer.
+ */
+export function isConceptual(question: string, productNames: readonly string[] = []): boolean {
+  const q = ` ${question.toLowerCase()} `;
+  const aboutUs =
+    /\b(our|we|us|my|this|these|the company|the factory|the plan|this month|planned)\b/.test(q) ||
+    productNames.some((n) => n && q.includes(n.toLowerCase()));
+  const defining = /\b(what is|what are|define|definition|meaning of|difference between|formula|explain|how is .* calculated|why do we)\b/.test(q);
+  return defining && !aboutUs;
 }
 
 /**
- * How many passages to retrieve.
+ * Lecture slides that genuinely answer the question.
  *
- * A definitional question is answered *from* the slides, so it gets more of
- * them. A question about this factory is answered from the engine, and the
- * slides are only there to let the answer cite the method it used — two is
- * plenty, and more would crowd out the figures in the prompt.
+ * BM25 always returns *something*, and a weak match presented as a source is
+ * how a bus-fare exercise ended up quoted in answer to a capacity question.
+ * So a slide must cover at least half of the question's content words to be
+ * used, and only lecture decks qualify -- a tutorial sheet asks a question,
+ * it does not explain anything.
  */
-function passageCount(topic: Topic): number {
-  return topic === 'concept' ? 4 : 2;
+export function relevantSlides(question: string, max: number): Hit[] {
+  if (max <= 0) return [];
+  const terms = new Set(tokenize(question));
+  if (terms.size === 0) return [];
+
+  let hits: Hit[] = [];
+  try {
+    hits = syllabus().search(question, { limit: 8, kind: 'module' });
+  } catch {
+    return [];
+  }
+
+  return hits
+    .filter((h) => {
+      const covered = h.matched.filter((t) => terms.has(t)).length;
+      return covered / terms.size >= 0.5 && covered >= 2;
+    })
+    .slice(0, max);
 }
+
+/* ---------------------------------------------------------------- the key */
+
+function cacheKey(fingerprint: string, question: string, settings: ProviderSettings, history: readonly Turn[]): string {
+  const q = question.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  const h = history.map((t) => t.question.toLowerCase().slice(0, 60)).join('|');
+  return `${fingerprint}::${settings.preferred}:${settings.groqModel ?? ''}::${h}::${q}`;
+}
+
+/* -------------------------------------------------------------------- ask */
 
 export async function ask(question: string, ctx: Context, opts: AskOptions): Promise<Answer> {
-  const topic: Topic = routeTopic(question) ?? 'overview';
+  const started = Date.now();
+  const history = opts.history ?? [];
 
-  /* ---- retrieve: what the course says about this ------------------------ */
+  /* 1. the company, as the engine sees it now */
+  const brief = buildBrief(ctx);
+  const followUp = history.length > 0 ? `${history[history.length - 1]?.question ?? ''} ${question}` : question;
+  const sections = selectSections(brief, followUp);
+  const company = renderSections(sections);
 
-  let sources: Hit[] = [];
-  try {
-    sources = syllabus().search(question, { limit: passageCount(topic) });
-  } catch {
-    // Retrieval is an enhancement, not a dependency. A corpus that fails to
-    // load must not stop the engine from answering about this factory.
-    sources = [];
-  }
+  /* 2. slides, only where they genuinely bear on the question */
+  const conceptual = isConceptual(question, ctx.factory.products.map((p) => p.name));
+  const slides = relevantSlides(question, conceptual ? 2 : 1);
+  // A definition needs the slide's own example, which is rarely in its first
+  // few lines, so conceptual questions are given more of each slide.
+  const course = renderCourse(slides, conceptual ? 1100 : 480);
 
-  /* ---- compute: what this factory says ---------------------------------- */
+  const key = cacheKey(brief.fingerprint, question, opts.settings, history);
+  const hit = opts.cache?.get(key);
+  if (hit) return { ...hit, cached: true, ms: 0 };
 
-  let facts: FactSet;
-  try {
-    facts = collectFacts(topic, ctx);
-  } catch (e) {
-    // The engine refused to compute. Say so plainly rather than asking a
-    // model to talk around a factory that cannot be costed.
-    const reason = e instanceof Error ? e.message : String(e);
-    return {
-      question,
-      topic,
-      text: `I cannot answer that from this factory, because it will not cost: ${reason}`,
-      facts: [],
-      sources,
-      provider: 'offline',
-      ms: 0,
-      error: reason,
-    };
-  }
-
-  /* ---- generate: put them into sentences -------------------------------- */
-
-  let fellBack: Answer['fellBackFrom'];
-  const result = await generate(
+  const base = {
     question,
-    facts,
-    {
-      ...opts,
-      onFallback: (provider, reason) => {
-        fellBack ??= { provider, reason };
-        opts.onFallback?.(provider, reason);
-      },
-    },
-    sources,
-  );
-
-  return {
-    question,
-    topic,
-    text: result.text,
-    facts: facts.facts.slice(0, 6),
-    sources,
-    provider: result.provider,
-    ...(result.model ? { model: result.model } : {}),
-    ms: result.ms,
-    ...(fellBack ? { fellBackFrom: fellBack } : {}),
+    sections: sections.map((s) => s.title),
+    sources: slides,
   };
+
+  const finish = (a: Answer): Answer => {
+    opts.cache?.set(key, a);
+    return a;
+  };
+
+  const offline = (from?: ProviderName, reason?: string): Answer => {
+    const r = composeOffline(rank(sections), slides, followUp, conceptual);
+    const g = checkGrounding(r.text, `${company}\n${course}`);
+    return {
+      ...base,
+      text: r.text,
+      provider: 'offline',
+      ms: Date.now() - started,
+      checkedFigures: g.checked,
+      verified: g.grounded,
+      ...(from && reason ? { fellBack: { from, reason } } : {}),
+    };
+  };
+
+  if (opts.settings.preferred === 'offline') return finish(offline());
+
+  /* 3. generate */
+  const material = `${company}\n${course}`;
+  let messages: Message[] = buildMessages(question, company, course, history);
+
+  try {
+    let result = await generateOnce(messages, opts);
+    let grounding = checkGrounding(result.text, material);
+
+    /* 4-5. verify, and give it one chance to correct itself */
+    if (!grounding.grounded) {
+      messages = [
+        ...messages,
+        { role: 'assistant', content: result.text },
+        {
+          role: 'user',
+          content: `These figures in your answer do not appear in COMPANY or COURSE: ${grounding.ungrounded.join(', ')}. Rewrite the answer using only figures that appear there, copied exactly. If a figure is not available, say so instead of working it out.`,
+        },
+      ];
+      result = await generateOnce(messages, opts);
+      grounding = checkGrounding(result.text, material);
+    }
+
+    /* 6. still unsupported: show the engine's own words instead */
+    if (!grounding.grounded) {
+      return finish(
+        offline(
+          result.provider,
+          `the AI stated figures the engine did not produce (${grounding.ungrounded.slice(0, 3).join(', ')}), so this answer is the engine's own`,
+        ),
+      );
+    }
+
+    return finish({
+      ...base,
+      text: result.text,
+      provider: result.provider,
+      ...(result.model ? { model: result.model } : {}),
+      ms: Date.now() - started,
+      checkedFigures: grounding.checked,
+      verified: true,
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    const reason = e instanceof Error ? e.message : String(e);
+    // A network failure is not cached: the next attempt may well succeed.
+    return offline(opts.settings.preferred, reason);
+  }
 }
 
-/** Questions worth offering before the user has typed anything. */
+/** Overview last: the offline composer should lead with the substance. */
+function rank(sections: readonly BriefSection[]): BriefSection[] {
+  return [...sections].sort((a, b) => (a.id === 'overview' ? 1 : b.id === 'overview' ? -1 : 0));
+}
+
+/* ------------------------------------------------------------ suggestions */
+
+/** Questions worth offering before anything has been typed, for this company. */
+export function suggestionsFor(ctx: Context): string[] {
+  const product = ctx.factory.products.find((p) => p.id === ctx.productId)?.name ?? 'one unit';
+  const hasActuals = (ctx.factory.actuals ?? []).some((a) => a.productId === ctx.productId);
+  return [
+    `What does one ${product} cost to make, and which element dominates?`,
+    ...(hasActuals
+      ? [`Why did actual cost come in above standard?`, 'What should we do about the biggest adverse variance?']
+      : []),
+    'Where does the overhead absorption rate come from?',
+    `How many must we sell to break even, and what is our margin of safety?`,
+    'Is the plan within the plant’s capacity?',
+    'What is the difference between allocation and apportionment?',
+  ];
+}
+
+/** Kept for callers that want a fixed list. */
 export const SUGGESTIONS: readonly string[] = [
   'What does one unit cost to make, and which element dominates?',
-  'What is the difference between allocation and apportionment?',
+  'Why did actual cost come in above standard?',
   'Where does the overhead absorption rate come from?',
-  'Why did actual cost differ from standard?',
-  'What is the formula for margin of safety?',
+  'How many must we sell to break even, and what is our margin of safety?',
   'Is the plan within the plant’s capacity?',
+  'What is the difference between allocation and apportionment?',
 ];

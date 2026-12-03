@@ -26,11 +26,14 @@ export function Section({
   title,
   lede,
   actions,
+  basis,
   children,
 }: {
   title: string;
   lede?: ReactNode;
   actions?: ReactNode;
+  /** The basis strip, printed under the heading's rule on every screen that has one. */
+  basis?: ReactNode;
   children?: ReactNode;
 }): ReactElement {
   return (
@@ -42,6 +45,7 @@ export function Section({
         </div>
         {actions ? <div className="section-actions">{actions}</div> : null}
       </header>
+      {basis ? <div className="section-basis">{basis}</div> : null}
       {children}
     </section>
   );

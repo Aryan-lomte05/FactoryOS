@@ -93,7 +93,9 @@ export const benchFactory: Factory = {
       ],
       labour: [
         { workCentreId: 'WC-CUT', actualHours: 1, actualRate: 100 },
-        { workCentreId: 'WC-ASM', actualHours: 1.25, actualRate: 100 }, // ran ahead of standard
+        // Assembly came in half an hour under its 1.5 standard, which is what
+        // takes total labour to 3.5 hours and 350 -- Sir's actual column.
+        { workCentreId: 'WC-ASM', actualHours: 1, actualRate: 100 },
         { workCentreId: 'WC-SND', actualHours: 1.5, actualRate: 100 },
       ],
     },

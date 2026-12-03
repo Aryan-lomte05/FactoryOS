@@ -10,14 +10,17 @@
  */
 
 import {
+  actualSpend,
   buildCostSheet,
   labourVariances,
   marginalCosting,
   materialVariances,
+  reconcileToActual,
   runOverheads,
   salesVariances,
   standardCostOf,
   productionDepartments,
+  varianceReport,
 } from '@factoryos/engine';
 import type { Verdict } from '@factoryos/engine';
 import { abxFactory, benchFactory, clothFactory, reciprocalFactory } from './fixtures.js';
@@ -421,6 +424,62 @@ function droneFrameCostSheet(): ProofCase {
   };
 }
 
+function benchStandardToActual(): ProofCase {
+  // Slide 21 prints three columns: standard, actual, and the variance between
+  // them. The suite checked the first and never the other two, which left the
+  // tool's whole claim about standard costing -- that it tells you where the
+  // money went -- unverified against the one worked example of it.
+  const oh = runOverheads(benchFactory);
+  const sc = standardCostOf(benchFactory, 'PRD-BENCH', oh);
+  const period = benchFactory.actuals?.[0];
+  if (!period) throw new Error('The bench fixture has lost its actuals.');
+
+  const vr = varianceReport(benchFactory, period);
+  const r = reconcileToActual({
+    standardCostPerUnit: sc.standardCost.value,
+    variances: vr,
+    sellingPricePerUnit: 3200,
+  });
+
+  // Counted straight from the quantities recorded, owing nothing to the
+  // variance engine. If this and the reconciliation disagree, one of them is
+  // double counting.
+  const spent = actualSpend(
+    period.materials,
+    period.labour,
+    sc.overheadCost.value * period.actualOutput,
+  );
+
+  return {
+    id: 'm3-bench-standard-to-actual',
+    title: 'Teak bench — standard carried across to actual',
+    module: 'Module 3',
+    slide: 'Slide 21',
+    question:
+      'The bench was costed at 2,300 but the month closed at 2,350. Reproduce the variance column, and show that the standard cost plus those variances is exactly what was spent.',
+    checks: [
+      chk('Standard cost', 2_300, r.standardCost.value, 'INR'),
+      chk('Material cost variance', 100, vr.materials[0]?.total.figure.value ?? 0, 'INR', {
+        expectedVerdict: 'A',
+        actualVerdict: vr.materials[0]?.total.verdict ?? 'NIL',
+      }),
+      chk('Labour cost variance', 50, vr.labour[1]?.total.figure.value ?? 0, 'INR', {
+        expectedVerdict: 'F',
+        actualVerdict: vr.labour[1]?.total.verdict ?? 'NIL',
+      }),
+      chk('Net variance', 50, r.netVariance.value, 'INR', {
+        expectedVerdict: 'A',
+        actualVerdict: vr.netVariance.verdict ?? 'NIL',
+      }),
+      chk('Actual cost (standard + variances)', 2_350, r.actualCost.value, 'INR'),
+      // The identity, reached two independent ways.
+      chk('Actual cost, counted from the quantities recorded', 2_350, spent, 'INR'),
+      chk('Profit at standard', 900, r.standardProfit?.value ?? 0, 'INR'),
+      chk('Profit at actual (what the bank sees)', 850, r.actualProfit?.value ?? 0, 'INR'),
+    ],
+  };
+}
+
 function overheadsAreNotTypedIn(): ProofCase {
   // The integration claim, as a check: raise factory rent and the bench's
   // standard cost must move, because the routing's overhead rate is derived.
@@ -479,6 +538,7 @@ function productionDepartmentsAbsorbEverything(): ProofCase {
 export function runProofs(): ProofCase[] {
   return [
     benchStandardCost(),
+    benchStandardToActual(),
     clothOverheads(),
     abxAbsorptionRates(),
     basicCostSheet(),

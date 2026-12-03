@@ -16,6 +16,7 @@ import { Button, Empty, ErrorNote, NumberInput, Panel, Section, Stat, StatRow } 
 import { useStore } from '../state/store';
 import { downloadCsv } from '../state/templates';
 import { useFactory, useStandardCost } from '../state/derive';
+import { Reconciliation } from './Reconciliation';
 
 export function CostSheet(): ReactElement {
   const factory = useFactory();
@@ -249,6 +250,8 @@ export function CostSheet(): ReactElement {
               </Panel>
             </div>
           </div>
+
+          <Reconciliation factory={factory} productId={activeProductId} />
         </>
       )}
     </div>

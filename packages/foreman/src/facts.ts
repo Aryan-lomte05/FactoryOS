@@ -18,6 +18,7 @@ import {
   explodeBom,
   formatINR,
   rankByConstraint,
+  reconcileToActual,
   runOverheads,
   runPlant,
   standardCostOf,
@@ -269,16 +270,37 @@ export function collectFacts(topic: Topic, ctx: Context): FactSet {
       const r = varianceReport(factory, period);
       const worst = r.ranked.find((v) => v.verdict === 'A');
 
+      /* The variances on their own say what went wrong. Carried across the
+       * standard cost they say what the period actually cost, which is the
+       * question anyone asking about variances is really asking. */
+      const sc = standardCostOf(factory, period.productId, runOverheads(factory));
+      const price = sc.product.sellingPrice ?? 0;
+      const rec = reconcileToActual({
+        standardCostPerUnit: sc.standardCost.value,
+        variances: r,
+        ...(price > 0 ? { sellingPricePerUnit: price } : {}),
+      });
+
       return {
         topic,
         facts: [
           fact(r.totalAdverse),
           fact(r.totalFavourable),
           fact(r.netVariance),
+          fact(rec.standardCost),
+          fact(rec.actualCost),
+          ...(rec.standardProfit ? [fact(rec.standardProfit)] : []),
+          ...(rec.actualProfit ? [fact(rec.actualProfit)] : []),
           ...r.ranked.map((v) => fact(v.figure)),
         ],
         observations: [
           `Against ${r.actualOutput.toLocaleString('en-IN')} units of ${r.productName}, the net variance is ${formatINR(r.netVariance.value)} ${r.netVariance.verdict === 'A' ? 'adverse' : 'favourable'}.`,
+          `Carried across the standard: ${formatINR(rec.standardCost.value)} at standard, ${r.totalAdverse.value > 0 ? `plus ${formatINR(r.totalAdverse.value)} adverse` : 'no adverse variances'}, ${r.totalFavourable.value > 0 ? `less ${formatINR(r.totalFavourable.value)} favourable` : 'no favourable variances'}, gives ${formatINR(rec.actualCost.value)} actually spent.`,
+          ...(rec.standardProfit && rec.actualProfit
+            ? [
+                `Profit was ${formatINR(rec.standardProfit.value)} at standard but ${formatINR(rec.actualProfit.value)} in fact; the variances took the difference.`,
+              ]
+            : []),
           ...r.ranked.map((v) => `${v.label}: ${formatINR(v.figure.value)} ${v.verdict === 'A' ? 'adverse' : 'favourable'}. ${v.explanation}`),
           worst ? `The largest single cause is ${worst.label}.` : '',
           ...(worst?.actions.map((a) => `Suggested action for ${worst.kind}: ${a}`) ?? []),

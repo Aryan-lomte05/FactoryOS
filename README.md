@@ -8,8 +8,8 @@
 absorption, cost sheet, break-even and variance forensics out — and every figure on screen opens to
 show the formula and the inputs that produced it.
 
-[![tests](https://img.shields.io/badge/tests-143%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
-[![proof](https://img.shields.io/badge/textbook%20problems-14%20reproduced-d9c08a?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![tests](https://img.shields.io/badge/tests-151%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![proof](https://img.shields.io/badge/textbook%20problems-15%20reproduced-d9c08a?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![rag](https://img.shields.io/badge/RAG-260%20passages%20indexed-a98ad6?style=flat-square&labelColor=0e1014)](#the-syllabus-rag-over-what-was-actually-taught)
 [![engine](https://img.shields.io/badge/engine-zero%20dependencies-e2763c?style=flat-square&labelColor=0e1014)](#architecture)
 [![typescript](https://img.shields.io/badge/TypeScript-strict-60a5fa?style=flat-square&labelColor=0e1014)](#architecture)
@@ -216,28 +216,34 @@ The same array drives Vitest and this screen, so a case cannot pass in one and f
 | # | Problem | Source | Checked |
 |---|---|---|---|
 | 01 | Teak bench — standard cost per unit | M3 s19–21 | material ₹1,700 · labour ₹400 · overhead ₹200 · **total ₹2,300** |
-| 02 | Cloth company — all five overhead steps | M3 s44–46 | OH/denim ₹75 and ₹25 · **product cost ₹700** |
-| 03 | Depts A, B and X — absorption rates | M3 s47–48 | **₹13.68** and **₹18.64** per machine hour |
-| 04 | Basic cost sheet, 1,000 units | M3 s36–38 | cost of sales ₹10,75,000 · per unit ₹1,075 |
-| 05 | Cost sheet with adjustments | M3 s39 | **cost of sales ₹10,85,000** · sales ₹12,35,000 |
-| 06 | Carbon fibre drone frame — classify and build | M3 s37 | prime ₹22,00,000 · cost of sales ₹28,50,000 |
-| 07 | Break-even — classroom exercise | M4 s40 | contribution ₹3,000 · **BEP 10 units** |
-| 08 | Steel water bottle — full marginal costing | M4 s41 | **BEP 1,500 units / ₹7,50,000** · MoS 100 · target 1,800 |
-| 09 | School bags — material variances | M5 s31 | usage **₹10,000 (A)** · price **₹21,000 (A)** |
-| 10 | Study tables — labour variances | M5 s33 | efficiency **₹4,000 (A)** · rate **₹5,250 (A)** |
-| 11 | Notebooks — sales variances | M5 s35 | quantity ₹10,000 (F) · price ₹6,000 (F) |
-| 12 | Reciprocal services — *beyond the slides* | extension | canteen ₹10,816.33 · maintenance ₹8,163.27 |
-| 13 | The chain holds — *integration* | extension | pool +₹20,000 → rate ₹50→₹60 → cost ₹2,300→₹2,340 |
-| 14 | Conservation — *invariant* | extension | absorbed = incurred, across all three fixtures |
+| 02 | Teak bench — standard carried across to actual | M3 s21 | variances ₹100 (A) and ₹50 (F) · **actual ₹2,350** · profit ₹900 → ₹850 |
+| 03 | Cloth company — all five overhead steps | M3 s44–46 | OH/denim ₹75 and ₹25 · **product cost ₹700** |
+| 04 | Depts A, B and X — absorption rates | M3 s47–48 | **₹13.68** and **₹18.64** per machine hour |
+| 05 | Basic cost sheet, 1,000 units | M3 s36–38 | cost of sales ₹10,75,000 · per unit ₹1,075 |
+| 06 | Cost sheet with adjustments | M3 s39 | **cost of sales ₹10,85,000** · sales ₹12,35,000 |
+| 07 | Carbon fibre drone frame — classify and build | M3 s37 | prime ₹22,00,000 · cost of sales ₹28,50,000 |
+| 08 | Break-even — classroom exercise | M4 s40 | contribution ₹3,000 · **BEP 10 units** |
+| 09 | Steel water bottle — full marginal costing | M4 s41 | **BEP 1,500 units / ₹7,50,000** · MoS 100 · target 1,800 |
+| 10 | School bags — material variances | M5 s31 | usage **₹10,000 (A)** · price **₹21,000 (A)** |
+| 11 | Study tables — labour variances | M5 s33 | efficiency **₹4,000 (A)** · rate **₹5,250 (A)** |
+| 12 | Notebooks — sales variances | M5 s35 | quantity ₹10,000 (F) · price ₹6,000 (F) |
+| 13 | Reciprocal services — *beyond the slides* | extension | canteen ₹10,816.33 · maintenance ₹8,163.27 |
+| 14 | The chain holds — *integration* | extension | pool +₹20,000 → rate ₹50→₹60 → cost ₹2,300→₹2,340 |
+| 15 | Conservation — *invariant* | extension | absorbed = incurred, across all three fixtures |
 
-The last three are not on any slide. Case 12 is hand-solved from
-`C = 10,000 + 0.10M` and `M = 6,000 + 0.20C` and asserted against the engine. Case 14 is the property
+The last three are not on any slide. Case 13 is hand-solved from
+`C = 10,000 + 0.10M` and `M = 6,000 + 0.20C` and asserted against the engine. Case 15 is the property
 that must hold however the system is resolved: **production departments absorb exactly the overhead
 incurred, with nothing stranded in a service department.**
 
+Case 02 earns its place twice over. It reproduces slide 21's actual and variance columns, which went
+unchecked for a long time — and it reaches actual cost **two independent ways**: standard plus the
+net variance, and the recorded quantities times the recorded rates. They have to agree to the rupee,
+and if they ever stop agreeing, a variance is being double counted.
+
 ```
- Test Files  2 passed (2)
-      Tests  106 passed (106)
+ Test Files  4 passed (4)
+      Tests  151 passed (151)
 ```
 
 ### Two notes on honesty

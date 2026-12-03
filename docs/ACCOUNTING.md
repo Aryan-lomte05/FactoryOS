@@ -292,6 +292,50 @@ Each variance type carries the actions from slides 32 and 34 — renegotiate sup
 adverse price variance, recalibrate machinery for an adverse usage variance, and so on. A variance
 nobody acts on is just arithmetic.
 
+### Carrying the standard across to actual
+
+> This is the join between §3 and §5, and the thing a cost sheet at standard is incomplete without.
+
+A cost sheet built on standard cost says what the period *should* have cost. The business spent
+something else. The bridge is the variances:
+
+```
+   Cost of sales at standard
+ + adverse variances            we spent more than the standard allowed
+ − favourable variances         we spent less
+ ───────────────────────────────
+ = Cost of sales at actual
+```
+
+and the same ladder, **with the signs reversed**, carries standard profit to actual profit — an
+adverse variance costs profit. That reversal is the half most often got wrong.
+
+This is what a textbook means by *transferring the variances to the Costing Profit & Loss Account*.
+Without it, a standard cost sheet reports a profit nobody earned.
+
+Worked on the teak bench, which is Module 3 slide 21 in full:
+
+| | |
+|---:|---|
+| ₹2,300 | cost of sales at standard |
+| **+ ₹100** | material price variance, adverse — teak bought at ₹160 against a standard of ₹150 |
+| **− ₹50** | labour efficiency variance, favourable — assembly took 1 hour against a standard of 1.5 |
+| **= ₹2,350** | cost of sales at actual |
+
+and on profit, at a selling price of ₹3,200: **₹900 at standard, ₹850 in fact.**
+
+**One rule, because getting it wrong is silent.** The reconciliation is only valid at the output the
+variances were measured on. A cost sheet drawn for 500 benches cannot be reconciled against
+variances measured on one, so the standard cost is always recomputed at the actual output rather
+than taken from a cost sheet drawn for some other volume.
+
+**And one check worth running.** Actual cost can be reached two independent ways: standard plus the
+net variance, and the recorded quantities multiplied by the recorded rates. They must agree to the
+rupee. If they do not, a variance is being double counted or missed, and every figure on the
+reconciliation is wrong by the same amount. The engine exposes this as `reconciliationHolds()`, the
+Proof screen asserts it, and the Cost sheet screen prints both numbers side by side rather than
+asking to be trusted.
+
 ---
 
 ## 6. The plant

@@ -89,8 +89,14 @@ export function marginalCosting(input: MarginalInput): MarginalResult {
     note: 'Contribution as a share of sales value. Unaffected by volume.',
   });
 
+  /* A break-even volume is multiplied by the selling price to give the
+   * break-even revenue, so it is carried at working precision and rounded only
+   * for display -- as the plant's mix break-even already is. Rounded to 90.91
+   * first, the teak bench's break-even revenue came out at ₹2,90,912 instead
+   * of ₹2,90,909.09, and disagreed with the plant's figure for the same thing. */
   const breakEvenUnits = quotient('Break-even point (units)', 'units', fixedCosts, contributionPerUnit, {
     cite: 'M4 s38 — BEP = Fixed Cost / Contribution per unit',
+    dp: 6,
   });
 
   const breakEvenRupees = mul('Break-even point (₹)', 'INR', breakEvenUnits, sellingPrice, {
@@ -118,6 +124,7 @@ export function marginalCosting(input: MarginalInput): MarginalResult {
     extras.marginOfSafetyUnits = diff('Margin of safety (units)', 'units', planned, breakEvenUnits, {
       cite: 'M4 s39 — MoS = actual sales volume − break-even volume',
       note: 'How far sales can fall before the plant starts losing money.',
+      dp: 6,
     });
     extras.marginOfSafetyRupees = mul(
       'Margin of safety (₹)',

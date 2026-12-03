@@ -30,7 +30,15 @@ export function normaliseNumber(raw: string): string {
  * number rather than as several.
  */
 export function extractNumbers(text: string): string[] {
-  const withoutCitations = text.replace(/\[[^\]]{0,80}\]/g, ' ').replace(/【[^】]{0,80}】/g, ' ');
+  const withoutCitations = text
+    .replace(/\[[^\]]{0,80}\]/g, ' ')
+    .replace(/【[^】]{0,80}】/g, ' ')
+    // "slide 44", "Module 3", "step 4", "Tutorial 9", "slides 19 to 21" and
+    // "M3 s47-48" written in prose are references, not claims about the
+    // factory. A model writing "as slide 44 shows" once had its whole answer
+    // rejected for stating the figure 44.
+    .replace(/\b(?:slides?|modules?|tutorials?|steps?|chapters?)\s*\d+(?:\s*(?:[-–,&]|and|to)\s*\d+)*/gi, ' ')
+    .replace(/\bM\d+\s*s\d+(?:\s*[-–]\s*\d+)?/gi, ' ');
   const pattern = /(?:₹|Rs\.?\s?)?\d{1,3}(?:[,    ]\d{2,3})+(?:\.\d+)?|(?:₹|Rs\.?\s?)?\d+(?:\.\d+)?%?/g;
   const out: string[] = [];
   for (const m of withoutCitations.matchAll(pattern)) {

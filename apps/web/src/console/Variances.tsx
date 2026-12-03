@@ -17,6 +17,7 @@ import {
   formatINR,
   varianceReport,
   type ActualPeriod,
+  type Traced,
   type Variance,
   type VarianceReport,
 } from '@factoryos/engine';
@@ -25,12 +26,21 @@ import { Button, Empty, ErrorNote, NumberInput, Panel, Pill, Section, Select, St
 import { plain } from '../components/text';
 import { useStore } from '../state/store';
 import { useFactory } from '../state/derive';
+import { perUnitFigure, useBasis, type Basis } from '../state/basis';
+import { BasisToggle } from '../components/BasisToggle';
+
+/** A variance exists only at the output actually produced: read it per unit, or in total. */
+const VARIANCE_BASES: readonly Basis[] = ['unit', 'actual'];
 
 export function Variances(): ReactElement {
   const factory = useFactory();
   const update = useStore((s) => s.updateFactory);
   const activeProductId = useStore((s) => s.activeProductId);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const basis = useBasis(activeProductId, {
+    allow: VARIANCE_BASES,
+    fallback: 'actual',
+  });
 
   if (!factory) return <Empty>No factory selected.</Empty>;
 
@@ -88,6 +98,10 @@ export function Variances(): ReactElement {
   };
 
   const worst = report?.ranked.find((v) => v.verdict === 'A');
+  const perUnit = basis?.perUnit ?? false;
+  const output = report?.actualOutput ?? 0;
+  const show = (t: Traced): Traced => (perUnit && output > 0 ? perUnitFigure(t, output) : t);
+  const each = perUnit ? ' per unit' : '';
   const maxMagnitude = Math.max(...(report?.ranked.map((v) => v.figure.value) ?? [1]), 1);
 
   return (
@@ -102,6 +116,21 @@ export function Variances(): ReactElement {
         }
         actions={
           !period && product ? <Button variant="primary" onClick={createPeriod}>Record actuals</Button> : null
+        }
+        basis={
+          basis && product ? (
+            <BasisToggle
+              options={basis.options}
+              value={basis.basis}
+              caption={
+                report
+                  ? perUnit
+                    ? `${product.name}: each variance divided by the ${output.toLocaleString('en-IN')} units produced`
+                    : `${product.name}: variances on the ${output.toLocaleString('en-IN')} units produced`
+                  : `${product.name}: no actuals recorded yet`
+              }
+            />
+          ) : undefined
         }
       />
 
@@ -118,22 +147,26 @@ export function Variances(): ReactElement {
       ) : report ? (
         <>
           <StatRow>
-            <Stat label="Total adverse" tone="adv">
-              <Figure of={report.totalAdverse} size="lg" />
+            <Stat label={`Total adverse${each}`} tone="adv">
+              <Figure of={show(report.totalAdverse)} size="lg" />
             </Stat>
-            <Stat label="Total favourable" tone="fav">
-              <Figure of={report.totalFavourable} size="lg" />
+            <Stat label={`Total favourable${each}`} tone="fav">
+              <Figure of={show(report.totalFavourable)} size="lg" />
             </Stat>
             <Stat
-              label="Net variance"
+              label={`Net variance${each}`}
               tone={report.netVariance.verdict === 'A' ? 'adv' : 'fav'}
-              hint={`on ${report.actualOutput.toLocaleString('en-IN')} units of ${report.productName}`}
+              hint={
+                perUnit
+                  ? `${formatINR(report.netVariance.value)} on ${report.actualOutput.toLocaleString('en-IN')} units of ${report.productName}`
+                  : `on ${report.actualOutput.toLocaleString('en-IN')} units of ${report.productName}`
+              }
             >
-              <Figure of={report.netVariance} size="lg" />
+              <Figure of={show(report.netVariance)} size="lg" />
             </Stat>
             <Stat label="Largest single cause" hint={worst?.subject}>
               <span className="var-worst">
-                {worst ? `${worst.label.split('—')[0]?.trim()}: ${formatINR(worst.figure.value)}` : 'none'}
+                {worst ? `${worst.label.split('—')[0]?.trim()}: ${formatINR(show(worst.figure).value)}${each}` : 'none'}
               </span>
             </Stat>
           </StatRow>
@@ -150,6 +183,7 @@ export function Variances(): ReactElement {
               <VarianceRow
                 key={v.label}
                 v={v}
+                show={show}
                 max={maxMagnitude}
                 open={openKey === v.label}
                 onToggle={() => setOpenKey(openKey === v.label ? null : v.label)}
@@ -331,11 +365,13 @@ export function Variances(): ReactElement {
 
 function VarianceRow({
   v,
+  show,
   max,
   open,
   onToggle,
 }: {
   v: Variance;
+  show: (t: Traced) => Traced;
   max: number;
   open: boolean;
   onToggle: () => void;
@@ -370,7 +406,7 @@ function VarianceRow({
               style={{ width: `${share * 100}%` }}
             />
           </span>
-          <Figure of={v.figure} tone="verdict" />
+          <Figure of={show(v.figure)} tone="verdict" />
           <span className={`verdict verdict-${v.verdict}`}>{v.verdict}</span>
         </div>
       </div>

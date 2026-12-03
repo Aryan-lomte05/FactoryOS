@@ -70,6 +70,88 @@
   flex-wrap: wrap;
 }
 
+/* ---- basis: the "stated for" line printed under the heading ---------------
+   The same strip, in the same place, on every screen that shows a per-unit
+   figure. It reads like the quantity line on a voucher: a printed caption,
+   then the boxes to tick, each with its count already filled in. */
+
+.section-basis { margin-top: 12px; }
+
+.basis {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.basis-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.basis-opts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.basis-opt {
+  appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  border: 0;
+  border-right: 1px solid var(--line-strong);
+  background: none;
+  height: 32px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 560;
+  line-height: 32px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+
+.basis-opt:last-child { border-right: 0; }
+.basis-opt:hover:not(:disabled) { color: var(--text-strong); background: var(--raised); }
+.basis-opt:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.basis-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.basis-on,
+.basis-on:hover:not(:disabled) {
+  color: #fbf8f1;
+  background: var(--text);
+}
+.basis-on .basis-count { color: rgba(251, 248, 241, 0.72); }
+
+/* Not defined for this product: printed, but struck through, like a box the
+   form says does not apply. */
+.basis-off {
+  cursor: not-allowed;
+  color: var(--ghost);
+}
+.basis-off .basis-name { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.basis-caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 /* ---- panel: a sheet with a printed header strip --------------------------- */
 
 .ui-panel { overflow: clip; }

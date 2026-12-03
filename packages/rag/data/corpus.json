@@ -1,7 +1,7 @@
 {
  "version": 1,
  "builtAt": "2026-12-03",
- "digest": "27b7b5a25d14713c",
+ "digest": "f64a63d6d285a78f",
  "documents": [
   {
    "id": "m1",
@@ -149,8 +149,8 @@
    "kind": "module",
    "module": 1,
    "slide": 3,
-   "heading": "Topic",
-   "text": "Topic\nParticulars\nMeaning, Objective & Scope of Accounting\nTypes of Accounting : Financial / Cost / Management\nAccounting Concepts, Conventions & Principals with Basic Accounting Standards\nAccounting Process: Journal , Ledger, Trial Balance & Final Accounts\nDouble Entry System & Basic Entries\nPreparation of Trading Profit & Loss Accounts\nBasic Adjustments & Final Accounts\nFinancial Statement Analysis, Ratio Analysis\nMeaning, Nature & Scope of Cost Accounting\nDifference between Cost Accounting & Financial Accounting\nObjectives & Advantages of Cost Accounting\nClassification of Costs (Fixed / Variable , Direct / Indirect)\nCost Sheet Preparation & Cost Elements\nJob Costing / Batch Costing / Contract Costing / Process Costing\nNormal & Abnormal Loss, Marginal Costing, Break Even Analysis\nMeaning, Objectives & Types of Budgets\nPreparation of Functional Budgets\nBudgetary Control Process\nSyllabus : Finance & Cost Accounting",
+   "heading": "Topic | Particulars",
+   "text": "Topic | Particulars\nIntroduction to Accounting | Meaning, Objective & Scope of Accounting Types of Accounting : Financial / Cost / Management Accounting Concepts, Conventions & Principals with Basic Accounting Standards Accounting Process: Journal , Ledger, Trial Balance & Final Accounts Double Entry System & Basic Entries\nFinancial Accounting | Preparation of Trading Profit & Loss Accounts Basic Adjustments & Final Accounts Financial Statement Analysis, Ratio Analysis\nIntroduction to Cost Accounting | Meaning, Nature & Scope of Cost Accounting Difference between Cost Accounting & Financial Accounting Objectives & Advantages of Cost Accounting Classification of Costs (Fixed / Variable , Direct / Indirect) Cost Sheet Preparation & Cost Elements\nCosting Methods & Techniques | Job Costing / Batch Costing / Contract Costing / Process Costing Normal & Abnormal Loss, Marginal Costing, Break Even Analysis\nBudgetary Control & Decision Making | Meaning, Objectives & Types of Budgets Preparation of Functional Budgets Budgetary Control Process\nSyllabus : Finance & Cost Accounting",
    "cite": "Module 1, slide 3"
   },
   {
@@ -238,7 +238,7 @@
    "module": 1,
    "slide": 12,
    "heading": "Balance sheet (Key Terminologies)",
-   "text": "Key Terminologies\nBalance sheet\nLiabilities\nRs.\nAssets\nShare Capital\n50\nFixed Assets\n75\nRetained Earnings (Reserves & Surplus)\n20\nInventory\n15\nBank Loan\n10\nDebtors\nCreditors\nTotal\n100\nClassroom Exercise :\nCalculate value of Total Assets\nCalculate value of External Liabilities\nCalculate value of Equity\nSources of Funds\nApplication of Funds\nGolden Formula : Assets = Equity + Liabilities (External)",
+   "text": "Key Terminologies\nBalance sheet\nLiabilities | Rs. | - | Assets | Rs.\nShare Capital | 50 | - | Fixed Assets | 75\nRetained Earnings (Reserves & Surplus) | 20 | - | Inventory | 15\nBank Loan | 10 | - | Debtors | 10\nCreditors | 20 | - | - | -\nTotal | 100 | - | Total | 100\nClassroom Exercise :\nCalculate value of Total Assets\nCalculate value of External Liabilities\nCalculate value of Equity\nSources of Funds\nApplication of Funds\nGolden Formula : Assets = Equity + Liabilities (External)",
    "cite": "Module 1, slide 12"
   },
   {
@@ -249,7 +249,7 @@
    "module": 1,
    "slide": 13,
    "heading": "Balance sheet (Key Terminologies)",
-   "text": "Key Terminologies\nBalance sheet\nLiabilities\nRs.\nAssets\nShare Capital (Equity)\n50\nFixed Assets\n75\nRetained Earnings (Reserves & Surplus)\n20\nInventory (Current Assets)\n15\nBank Loan (Long Term Liabilities )\n10\nDebtors (Current Assets)\nCreditors (Current Liabilities)\nTotal\n100\nAssets = Fixed Assets + Current Assets = 75 + 15 + 10 = 100\nExternal Liabilities = Long Term Liabilities + Current Liabilities = 10 + 20 = 30\nEquity = Equity Share Capital + Retained Earnings = 50 + 20 = 70\nAssets = Equity + Liabilities (External)\nSources of Funds\nApplication of Funds",
+   "text": "Key Terminologies\nBalance sheet\nLiabilities | Rs. | - | Assets | Rs.\nShare Capital (Equity) | 50 | - | Fixed Assets | 75\nRetained Earnings (Reserves & Surplus) | 20 | - | Inventory (Current Assets) | 15\nBank Loan (Long Term Liabilities ) | 10 | - | Debtors (Current Assets) | 10\nCreditors (Current Liabilities) | 20 | - | - | -\nTotal | 100 | - | Total | 100\nAssets = Fixed Assets + Current Assets = 75 + 15 + 10 = 100\nExternal Liabilities = Long Term Liabilities + Current Liabilities = 10 + 20 = 30\nEquity = Equity Share Capital + Retained Earnings = 50 + 20 = 70\nAssets = Equity + Liabilities (External)\nSources of Funds\nApplication of Funds",
    "cite": "Module 1, slide 13"
   },
   {
@@ -292,8 +292,8 @@
    "kind": "module",
    "module": 1,
    "slide": 17,
-   "heading": "Particulars (Key Terminologies)",
-   "text": "Key Terminologies\nParticulars\nDebit Rs.\nCredit Rs.\nTo Raw Material Exp. (Direct Cost )\n70\nBy Revenue (Sales)\n95\nTo Wage (Direct Cost )\n10\nBy Other Income\n5\nTo Gross Profit\n20\nTotal\n100\nTo Electricity (Operating Expenses)\n2\nBy Gross Profit\nTo Rent (Operating Expenses)\n3\nTo Net Profit\n15\nProfit & Loss Account / Income Statement\nDirect Cost = Raw Materials + Wages = 70 + 10 = 80\nGross Profit = Total Income – Direct Cost = 100 – 80 = 20\nNet Profit = Gross Profit – Operating Expenses = 20 - 2-3 = 15",
+   "heading": "Key Terminologies",
+   "text": "Key Terminologies\nParticulars | Debit Rs. | - | Particulars | Credit Rs.\nTo Raw Material Exp. (Direct Cost ) | 70 | - | By Revenue (Sales) | 95\nTo Wage (Direct Cost ) | 10 | - | By Other Income | 5\nTo Gross Profit | 20 | - | - | -\nTotal | 100 | - | Total | 100\nTo Electricity (Operating Expenses) | 2 | - | By Gross Profit | 20\nTo Rent (Operating Expenses) | 3 | - | - | -\nTo Net Profit | 15 | - | - | -\nTotal | 20 | - | Total | 20\nProfit & Loss Account / Income Statement\nDirect Cost = Raw Materials + Wages = 70 + 10 = 80\nGross Profit = Total Income – Direct Cost = 100 – 80 = 20\nNet Profit = Gross Profit – Operating Expenses = 20 - 2-3 = 15",
    "cite": "Module 1, slide 17"
   },
   {
@@ -370,7 +370,7 @@
    "module": 1,
    "slide": 27,
    "heading": "Assets = Liabilities + Equity (Capital) (Basic Accounting Terminologies)",
-   "text": "Basic Accounting Terminologies\nAssets = Liabilities + Equity (Capital)\nAssets mean Property of the Company. e.g. Fixed Assets, Land & Building\nLiabilities means money payable to outsiders e.g. Creditors , Bank Loan\nEquity means money payable to shareholders / owners of the company\nLiabilities\nRs.\nAssets\nEquity (Share Capital)\n60\nFixed Assets\n75\nRetained Earnings (Reserves & Surplus)\n10\nCurrent Assets – Inventory & Debtors\n25\nLong Term Liabilities – Bank Loan\nCurrent Liabilities - Creditors\n20\nTotal\n100\nBalance sheet",
+   "text": "Basic Accounting Terminologies\nAssets = Liabilities + Equity (Capital)\nAssets mean Property of the Company. e.g. Fixed Assets, Land & Building\nLiabilities means money payable to outsiders e.g. Creditors , Bank Loan\nEquity means money payable to shareholders / owners of the company\nLiabilities | Rs. | - | Assets | Rs.\nEquity (Share Capital) | 60 | - | Fixed Assets | 75\nRetained Earnings (Reserves & Surplus) | 10 | - | Current Assets – Inventory & Debtors | 25\nLong Term Liabilities – Bank Loan | 10 | - | - | -\nCurrent Liabilities - Creditors | 20 | - | - | -\nTotal | 100 | - | Total | 100\nBalance sheet",
    "cite": "Module 1, slide 27"
   },
   {
@@ -392,7 +392,7 @@
    "module": 1,
    "slide": 30,
    "heading": "Income – Expenses = Profit (Basic Accounting Terminologies)",
-   "text": "Basic Accounting Terminologies\nIncome – Expenses = Profit\nIncome mean money generated by the Company out of operating business. e.g. Sales , Other Incomes\nExpense means money spend by the company for Operating expenses e.g. Rent, Electricity, Salary cost\nProfit means balance money from income after paying operating expenses of the company\nParticulars\nDebit Rs.\nCredit Rs.\nTo Raw Material Exp. (Direct Cost )\n70\nBy Revenue (Sales)\n95\nTo Wage (Direct Cost )\n10\nBy Other Income\n5\nTo Gross Profit\n20\nTotal\n100\nTo Electricity (Operating Expenses)\n2\nBy Gross Profit\nTo Rent (Operating Expenses)\n3\nTo Net Profit\n15",
+   "text": "Basic Accounting Terminologies\nIncome – Expenses = Profit\nIncome mean money generated by the Company out of operating business. e.g. Sales , Other Incomes\nExpense means money spend by the company for Operating expenses e.g. Rent, Electricity, Salary cost\nProfit means balance money from income after paying operating expenses of the company\nParticulars | Debit Rs. | - | Particulars | Credit Rs.\nTo Raw Material Exp. (Direct Cost ) | 70 | - | By Revenue (Sales) | 95\nTo Wage (Direct Cost ) | 10 | - | By Other Income | 5\nTo Gross Profit | 20 | - | - | -\nTotal | 100 | - | Total | 100\nTo Electricity (Operating Expenses) | 2 | - | By Gross Profit | 20\nTo Rent (Operating Expenses) | 3 | - | - | -\nTo Net Profit | 15 | - | - | -\nTotal | 20 | - | Total | 20",
    "cite": "Module 1, slide 30"
   },
   {
@@ -447,7 +447,7 @@
    "module": 1,
    "slide": 36,
    "heading": "Scope of Accounting",
-   "text": "Scope of Accounting\nBusiness event: A company purchases 10 delivery vans for ₹5,000,000 in cash\nAccounting Scope\nExample\nIdentification\nThe purchase of delivery vans is identified as a financial transaction because it involves an exchange of economic value.\nMeasurement\nThe transaction value is measured and validated by invoices at exactly ₹5,000,000.\nRecording\nThe accountant records a Journal Entry in the books of Accounts\nThis entry simultaneously increases the Vans Asset account and decreases the Cash Asset account by ₹5,000,000\nClassification\nThe ₹5,000,000 reduction is posted to the Cash Ledger, while the increase is posted to the Vehicles Ledger. This separates van expenses from other expenses\nSummarization\nAt the end of the financial year, all ledger balances are compiled into a Trial Balance which is then used to create the Balance Sheet, to list vans under Fixed Assets\nAnalysis\nManagement analyzes how the ₹5,000,000 Investment impacts corporate liquidity, increased delivery revenue\nCommunication\nThe final financial statements are published in the Corporate Annual Report for the benefit of Investors, banks and tax authorities",
+   "text": "Scope of Accounting\nBusiness event: A company purchases 10 delivery vans for ₹5,000,000 in cash\nAccounting Scope | Example\nIdentification | The purchase of delivery vans is identified as a financial transaction because it involves an exchange of economic value.\nMeasurement | The transaction value is measured and validated by invoices at exactly ₹5,000,000.\nRecording | The accountant records a Journal Entry in the books of Accounts This entry simultaneously increases the Vans Asset account and decreases the Cash Asset account by ₹5,000,000\nClassification | The ₹5,000,000 reduction is posted to the Cash Ledger, while the increase is posted to the Vehicles Ledger. This separates van expenses from other expenses\nSummarization | At the end of the financial year, all ledger balances are compiled into a Trial Balance which is then used to create the Balance Sheet, to list vans under Fixed Assets\nAnalysis | Management analyzes how the ₹5,000,000 Investment impacts corporate liquidity, increased delivery revenue\nCommunication | The final financial statements are published in the Corporate Annual Report for the benefit of Investors, banks and tax authorities",
    "cite": "Module 1, slide 36"
   },
   {
@@ -469,7 +469,7 @@
    "module": 1,
    "slide": 40,
    "heading": "Types of Accounting",
-   "text": "Types of Accounting\nFeatures\nCost Accounting\nManagement Accounting\nPrimary Users\nExternal parties :\nInvestors, creditors, and tax authorities.\nInternal Parties :\nManagers\nInternal Parties:\nExecutives\nExample\nRecords that the company made ₹10 crore in total sales last year.\nCalculates that each bike requires ₹25,000 in aluminium, ₹15,000 for the battery, and ₹5,000 in assembly labor.\nThis determines the exact factory cost of ₹45,000 per unit.\nBased upon Last year’s cost, next year's budget is prepared.\nIt simulates whether switching to a cheaper battery supplier makes strategic sense.\nContains\nProfit & Loss Account\nBalance sheet\nCashflow Statement\nCost sheet\nCost & Revenue Budget\nBudget vs. Actual performance\nMake or Buy Analysis",
+   "text": "Types of Accounting\nFeatures | Financial Accounting | Cost Accounting | Management Accounting\nPrimary Users | External parties : Investors, creditors, and tax authorities. | Internal Parties : Managers | Internal Parties: Executives\nExample | Records that the company made ₹10 crore in total sales last year. | Calculates that each bike requires ₹25,000 in aluminium, ₹15,000 for the battery, and ₹5,000 in assembly labor. This determines the exact factory cost of ₹45,000 per unit. | Based upon Last year’s cost, next year's budget is prepared. It simulates whether switching to a cheaper battery supplier makes strategic sense.\nContains | Profit & Loss Account Balance sheet Cashflow Statement | Cost sheet | Cost & Revenue Budget Budget vs. Actual performance Make or Buy Analysis",
    "cite": "Module 1, slide 40"
   },
   {
@@ -502,7 +502,7 @@
    "module": 1,
    "slide": 46,
    "heading": "Core Accounting Concepts",
-   "text": "Accounting Concepts, Conventions & Principals with Basic Accounting Standards\nCore Accounting Concepts\nAccounting Concept\nParticulars\nExample\nBusiness Entity\nTreats the business as separate legal entity from its owner\nIf a business owner buys a ₹50,000 personal laptop using the company's bank account, it is recorded as Drawings by Owner\nMoney Measurement\nRecords only transactions in monetary units.\nA company cannot list its high skilled workforce as these intangible assets cannot be assigned a monetary value\nGoing Concern\nAssumes the business will continue operations indefinitely\nA company purchases a manufacturing machine for ₹10 Lakhs expecting it to last for 10 years. It spreads the expense over a decade via annual depreciation instead of charging the full cost to the current year\nAccounting Period\nDivides the life of a business into standard time intervals\nA business calculates its net profit and files taxes from 1st April to 31st March each year\nAccrual Concept\nRecognizes revenues when earned & expenses when incurred, regardless of cash flow timing.\nA consulting firm delivers a project to a client in March and but receives the cash payment in May. The revenue must be recorded in the March financial books",
+   "text": "Accounting Concepts, Conventions & Principals with Basic Accounting Standards\nCore Accounting Concepts\nAccounting Concept | Particulars | Example\nBusiness Entity | Treats the business as separate legal entity from its owner | If a business owner buys a ₹50,000 personal laptop using the company's bank account, it is recorded as Drawings by Owner\nMoney Measurement | Records only transactions in monetary units. | A company cannot list its high skilled workforce as these intangible assets cannot be assigned a monetary value\nGoing Concern | Assumes the business will continue operations indefinitely | A company purchases a manufacturing machine for ₹10 Lakhs expecting it to last for 10 years. It spreads the expense over a decade via annual depreciation instead of charging the full cost to the current year\nAccounting Period | Divides the life of a business into standard time intervals | A business calculates its net profit and files taxes from 1st April to 31st March each year\nAccrual Concept | Recognizes revenues when earned & expenses when incurred, regardless of cash flow timing. | A consulting firm delivers a project to a client in March and but receives the cash payment in May. The revenue must be recorded in the March financial books",
    "cite": "Module 1, slide 46"
   },
   {
@@ -556,8 +556,8 @@
    "kind": "module",
    "module": 1,
    "slide": 53,
-   "heading": "Accounting Standard (Basic Accounting Standards)",
-   "text": "Basic Accounting Standards\nAuthoritative statements issued by regulatory bodies (like GAAP, IFRS, or Ind AS) that codify recognition, measurement, and disclosure rules.\nPurpose: Eliminate variations in local practices & ensure global comparability across corporate entities.\nAccounting Standard\nGoverning Body\nUsed in\nApproach\nIFRS\nInternational Financial Reporting Standard\nIASB\nInternational Accounting Standard Board\nGlobal (140 Countries)\nPrincipal based (Flexible)\ne.g. Asset Reevaluation allowed , Capitalization of Developmental cost allowed\nUS GAAP\nGenerally Accepted Accounting Principals\nFASB\nFinancial Accounting Standard Board\nUnited States\nRule based (Rigid)\ne.g. Asset Reevaluation not allowed, Capitalization of Developmental cost not allowed\nInd AS\nIndian Accounting Standards\nICAI / MCA\nInstitute of Chartered Accountants of India / Ministry of Company Affairs\nIndia\nIFRS - Converged",
+   "heading": "Basic Accounting Standards",
+   "text": "Basic Accounting Standards\nAuthoritative statements issued by regulatory bodies (like GAAP, IFRS, or Ind AS) that codify recognition, measurement, and disclosure rules.\nPurpose: Eliminate variations in local practices & ensure global comparability across corporate entities.\nAccounting Standard | Governing Body | Used in | Approach\nIFRS International Financial Reporting Standard | IASB International Accounting Standard Board | Global (140 Countries) | Principal based (Flexible) e.g. Asset Reevaluation allowed , Capitalization of Developmental cost allowed\nUS GAAP Generally Accepted Accounting Principals | FASB Financial Accounting Standard Board | United States | Rule based (Rigid) e.g. Asset Reevaluation not allowed, Capitalization of Developmental cost not allowed\nInd AS Indian Accounting Standards | ICAI / MCA Institute of Chartered Accountants of India / Ministry of Company Affairs | India | IFRS - Converged",
    "cite": "Module 1, slide 53"
   },
   {
@@ -611,8 +611,8 @@
    "kind": "module",
    "module": 1,
    "slide": 60,
-   "heading": "Particulars (Golden Rules of Accounting)",
-   "text": "Golden Rules of Accounting\nParticulars\nPersonal Account\n(Who is involved)\nAccount deals with\nPeople, Companies, or Organizations\n(e. g. Supplier, Customer)\nRule\nDebit the receiver,\nCredit the giver.\nMeaning\nIf someone receives something from your business, debit their account.\nIf someone gives something to your business, credit their account.\nExample\nYou pay ₹10,000 cash to Rahul.\nRahul is the receiver → Debit Rahul's Account\nYou are giver  Credit your Account",
+   "heading": "Particulars | Personal Account (Who is involved) (Golden Rules of Accounting)",
+   "text": "Golden Rules of Accounting\nParticulars | Personal Account (Who is involved)\nAccount deals with | People, Companies, or Organizations (e. g. Supplier, Customer)\nRule | Debit the receiver, Credit the giver.\nMeaning | If someone receives something from your business, debit their account. If someone gives something to your business, credit their account.\nExample | You pay ₹10,000 cash to Rahul. Rahul is the receiver → Debit Rahul's Account You are giver  Credit your Account",
    "cite": "Module 1, slide 60"
   },
   {
@@ -622,8 +622,8 @@
    "kind": "module",
    "module": 1,
    "slide": 61,
-   "heading": "Particulars (Golden Rules of Accounting)",
-   "text": "Golden Rules of Accounting\nParticulars\nReal Account\n(What do you own)\nAccount deals with\nAssets & Properties\n(e.g., Cash, Building, Machinery).\nRule\nDebit what comes in, Credit what goes out\nMeaning\nIf an asset enters your business, debit it.\nIf an asset leaves your business, credit it.\nExample\nYou buy a computer for ₹30,000 on cash.\nThe computer comes in → Debit Computer Account\nCash goes out → Credit Cash Account",
+   "heading": "Particulars | Real Account (What do you own) (Golden Rules of Accounting)",
+   "text": "Golden Rules of Accounting\nParticulars | Real Account (What do you own)\nAccount deals with | Assets & Properties (e.g., Cash, Building, Machinery).\nRule | Debit what comes in, Credit what goes out\nMeaning | If an asset enters your business, debit it. If an asset leaves your business, credit it.\nExample | You buy a computer for ₹30,000 on cash. The computer comes in → Debit Computer Account Cash goes out → Credit Cash Account",
    "cite": "Module 1, slide 61"
   },
   {
@@ -633,8 +633,8 @@
    "kind": "module",
    "module": 1,
    "slide": 62,
-   "heading": "Particulars (Golden Rules of Accounting)",
-   "text": "Golden Rules of Accounting\nParticulars\nNominal Accounts\n(Why is money spent or earned?)\nAccount deals with\nExpenses, Losses, Incomes, & Gains\n(e.g., Salary paid, Rent Paid, or Sales revenue).\nRule\nDebit all expenses and losses,\nCredit all incomes and gains\nMeaning\nIf you lose money or pay for a service, debit it.\nIf you earn money or make a profit, credit it.\nExample\nYou pay ₹5,000 for office rent on cash.\nRent is an expense → Debit Rent Account\n(Cash is going out → Credit Cash Account )",
+   "heading": "Golden Rules of Accounting",
+   "text": "Golden Rules of Accounting\nParticulars | Nominal Accounts (Why is money spent or earned?)\nAccount deals with | Expenses, Losses, Incomes, & Gains (e.g., Salary paid, Rent Paid, or Sales revenue).\nRule | Debit all expenses and losses, Credit all incomes and gains\nMeaning | If you lose money or pay for a service, debit it. If you earn money or make a profit, credit it.\nExample | You pay ₹5,000 for office rent on cash. Rent is an expense → Debit Rent Account (Cash is going out → Credit Cash Account )",
    "cite": "Module 1, slide 62"
   },
   {
@@ -656,7 +656,7 @@
    "module": 1,
    "slide": 65,
    "heading": "Prepare Journal Entries for following transaction (Classroom Exercise)",
-   "text": "Classroom Exercise\nPrepare Journal Entries for following transaction\n1: Started business with a cash investment of Rs.2 Crore\n2: Purchased office equipment on credit from Tech Supply Corp for Rs. 10 Lakh\n3: Sold goods to a customer, Sarah Mills, on account (credit) for Rs. 20 Lakh\n4: Paid employee salaries for the month totalling Rs. 10 Lakh through Bank Transfer\nAsset / Expenses / Liability / Revenue\nIncrease / Decrease\nAccounting Effect\nAsset / Expense\nIncrease\nDebit\nDecrease\nCredit\nLiability / Revenue",
+   "text": "Classroom Exercise\nPrepare Journal Entries for following transaction\n1: Started business with a cash investment of Rs.2 Crore\n2: Purchased office equipment on credit from Tech Supply Corp for Rs. 10 Lakh\n3: Sold goods to a customer, Sarah Mills, on account (credit) for Rs. 20 Lakh\n4: Paid employee salaries for the month totalling Rs. 10 Lakh through Bank Transfer\nAsset / Expenses / Liability / Revenue | Increase / Decrease | Accounting Effect\nAsset / Expense | Increase | Debit\nAsset / Expense | Decrease | Credit\nLiability / Revenue | Increase | Credit\nLiability / Revenue | Decrease | Debit",
    "cite": "Module 1, slide 65"
   },
   {
@@ -721,8 +721,8 @@
    "kind": "module",
    "module": 1,
    "slide": 71,
-   "heading": "Accounting Step (Accounting Journey Process)",
-   "text": "Accounting Journey Process\nAccounting Step\nParticulars\nJournal\nPrepare Journal Entries\nLedger\n(Category wise Account)\nPrepare Ledger Account\nTrial Balance\nPrepare Trial Balance\nFinal Accounts\n(Income Statement & Balance sheet )\nPrepare Profit & Loss Account and Balance sheet\nPrepare Journal Entries , Ledger Accounts, Trial Balance and Balance sheet based upon below transaction:\n1. Started business with a Cash of Rs. 10,000\n2. Bought goods with a Cash of Rs. 2,000",
+   "heading": "Accounting Step | Particulars (Accounting Journey Process)",
+   "text": "Accounting Journey Process\nAccounting Step | Particulars\nJournal | Prepare Journal Entries\nLedger (Category wise Account) | Prepare Ledger Account\nTrial Balance | Prepare Trial Balance\nFinal Accounts (Income Statement & Balance sheet ) | Prepare Profit & Loss Account and Balance sheet\nPrepare Journal Entries , Ledger Accounts, Trial Balance and Balance sheet based upon below transaction:\n1. Started business with a Cash of Rs. 10,000\n2. Bought goods with a Cash of Rs. 2,000",
    "cite": "Module 1, slide 71"
   },
   {
@@ -777,7 +777,7 @@
    "module": 1,
    "slide": 77,
    "heading": "Started business with cash ₹5,00,000…..Use Capital Account (Classroom Exercise)",
-   "text": "Classroom Exercise\nStarted business with cash ₹5,00,000…..Use Capital Account\nOpened a current bank account with HDFC Bank and deposited ₹3,00,000. ….Use Bank Account\nPurchased Machinery worth ₹1,50,000 from Sharma Tech Traders on credit. ….Use Machinery Account\nSold goods to Rohit on credit for ₹80,000…..Use Sales Account\nPaid cash for office stationery amounting to ₹4,500…..Use Printing & Stationery Account\nPass Journal entries for following transactions\nJournal Entry :\nParticulars\nDr. Rs.\nCrs. Rs.\nCash A/C\nXXX\nTo Capital A/C",
+   "text": "Classroom Exercise\nStarted business with cash ₹5,00,000…..Use Capital Account\nOpened a current bank account with HDFC Bank and deposited ₹3,00,000. ….Use Bank Account\nPurchased Machinery worth ₹1,50,000 from Sharma Tech Traders on credit. ….Use Machinery Account\nSold goods to Rohit on credit for ₹80,000…..Use Sales Account\nPaid cash for office stationery amounting to ₹4,500…..Use Printing & Stationery Account\nPass Journal entries for following transactions\nJournal Entry : | - | -\nParticulars | Dr. Rs. | Crs. Rs.\nCash A/C | XXX | -\nTo Capital A/C | - | XXX",
    "cite": "Module 1, slide 77"
   },
   {
@@ -788,7 +788,7 @@
    "module": 1,
    "slide": 78,
    "heading": "Withdrew ₹15,000 from the bank. ....Use Bank Account (Classroom Exercise)",
-   "text": "Classroom Exercise\nReceived money from Rohit for ₹78,000 in full settlement of his account....Use Cash Account\nPaid Sharma Tech Traders ₹1,00,000 by bank cheque on account. ....Use Bank Account\nWithdrew ₹15,000 from the bank. ....Use Bank Account\nPaid shop rent of ₹20,000 by cheque and salaries of ₹35,000 in cash….Use Rent Account & Salaries Account\nCharged 10% depreciation on office furniture valued at ₹50,000….Use Depreciation Account\nPass Journal entries & Ledger Accounts for following transactions\nLedger Account\nCash Account\nParticulars\nDr. Rs.\nCr. Rs.\nTo Capital Account\nXXX\nBy Purchases",
+   "text": "Classroom Exercise\nReceived money from Rohit for ₹78,000 in full settlement of his account....Use Cash Account\nPaid Sharma Tech Traders ₹1,00,000 by bank cheque on account. ....Use Bank Account\nWithdrew ₹15,000 from the bank. ....Use Bank Account\nPaid shop rent of ₹20,000 by cheque and salaries of ₹35,000 in cash….Use Rent Account & Salaries Account\nCharged 10% depreciation on office furniture valued at ₹50,000….Use Depreciation Account\nPass Journal entries & Ledger Accounts for following transactions\nLedger Account | - | - | - | -\nCash Account | - | - | - | -\nParticulars | Dr. Rs. | - | Particulars | Cr. Rs.\nTo Capital Account | XXX | - | By Purchases | XXX",
    "cite": "Module 1, slide 78"
   },
   {
@@ -897,8 +897,8 @@
    "kind": "module",
    "module": 2,
    "slide": 6,
-   "heading": "Cost Elements",
-   "text": "Cost Elements\nExample for Bike Manufacturing\nDirect Material\nBattery packs, motors, tyres, aluminum frames\n+ Direct Labour\nWages paid to assembly line technicians\n+ Direct Expenses\nRoyalties paid per bike design, Freight Inwards\n+ Factory Overheads\nFactory rent, supervisor salary, Factory power & fuel, plant depreciation)\n= Factory Cost (Cost of Production)\n+ Op. Stock of Finished Goods\n+ Purchases of Finished Goods\n- Closing Stock of Finished Goods\n= Cost of Goods Sold (COGS)\n+ Operating Expenses\nOffice staff salaries, Office Rent, Office Power, Office Depreciation, Showroom Rent, Freight Outwards, Marketing Expenses\n+ Non-Operating Expenses\nInterest , Loss on Investment, Fines & penalties\nTotal Cost\nCost Components of Trading and Profit & Loss Accounts",
+   "heading": "Cost Elements | Example for Bike Manufacturing",
+   "text": "Cost Elements | Example for Bike Manufacturing\nDirect Material | Battery packs, motors, tyres, aluminum frames\n+ Direct Labour | Wages paid to assembly line technicians\n+ Direct Expenses | Royalties paid per bike design, Freight Inwards\n+ Factory Overheads | Factory rent, supervisor salary, Factory power & fuel, plant depreciation)\n= Factory Cost (Cost of Production) | -\n+ Op. Stock of Finished Goods | -\n+ Purchases of Finished Goods | -\n- Closing Stock of Finished Goods | -\n= Cost of Goods Sold (COGS) | -\n+ Operating Expenses | Office staff salaries, Office Rent, Office Power, Office Depreciation, Showroom Rent, Freight Outwards, Marketing Expenses\n+ Non-Operating Expenses | Interest , Loss on Investment, Fines & penalties\nTotal Cost | -\nCost Components of Trading and Profit & Loss Accounts",
    "cite": "Module 2, slide 6"
   },
   {
@@ -909,7 +909,7 @@
    "module": 2,
    "slide": 7,
    "heading": "Cost of Goods Sold (COGS)",
-   "text": "Cost of Goods Sold (COGS)\nCost of Goods Sold (COGS) is the direct money a business spends to make or buy the products it sells.\nExample\nSales Price : Imagine you run a burger shop. You sell a burger for Rs. 40\nCOGS :To make that specific burger, you spent:\nRs. 10.00 for the patty, Rs. 17.00 for the bun and cheese, Rs. 3.00 for the wages of the chef\nYour COGS for that burger is Rs. 30\nGross Profit : Your Gross Profit is Rs. 10\nWat is included in COGS?\nWhat is not included in COGS ?\nDirect Cost\nIndirect Cost\nRaw materials\nRent and utilities\nFactory labor\nMarketing and ads\nFreight-inward (shipping costs to get materials to your shop)\nSoftware subscriptions\nStock Adjustment (Add Op. Stock & Less Cl. Stock)\nManager salaries\nAccording to fundamental accounting principles, an expense can only be part of COGS if it is directly required to bring an item into existence or get it into a saleable condition at your place of business",
+   "text": "Cost of Goods Sold (COGS)\nCost of Goods Sold (COGS) is the direct money a business spends to make or buy the products it sells.\nExample\nSales Price : Imagine you run a burger shop. You sell a burger for Rs. 40\nCOGS :To make that specific burger, you spent:\nRs. 10.00 for the patty, Rs. 17.00 for the bun and cheese, Rs. 3.00 for the wages of the chef\nYour COGS for that burger is Rs. 30\nGross Profit : Your Gross Profit is Rs. 10\nWat is included in COGS? | What is not included in COGS ?\nDirect Cost | Indirect Cost\nRaw materials | Rent and utilities\nFactory labor | Marketing and ads\nFreight-inward (shipping costs to get materials to your shop) | Software subscriptions\nStock Adjustment (Add Op. Stock & Less Cl. Stock) | Manager salaries\nAccording to fundamental accounting principles, an expense can only be part of COGS if it is directly required to bring an item into existence or get it into a saleable condition at your place of business",
    "cite": "Module 2, slide 7"
   },
   {
@@ -930,8 +930,8 @@
    "kind": "module",
    "module": 2,
    "slide": 9,
-   "heading": "Cost Element (Classroom Exercise)",
-   "text": "Classroom Exercise\nCost Element\nCost Category\nDepreciation on office building\nOperating Expenses\nFactory rent and rates\nFactory Overheads\nInterest paid on bank loan\nNon-Operating Expenses\nFinancing Cost\nSales commission paid\nLoss on sale of machinery\nConsumable stores used in factory\nOffice electricity and lighting\nLegal charges for business dispute\nCarriage outward (delivery to customers)\nDepreciation on plant and machinery\nAudit fees and director's fees\nFactory supervisor's salary\nAdvertising and publicity expenses\nBank charges and commission\nPower used in factory operations",
+   "heading": "Cost Element | Cost Category | - (Classroom Exercise)",
+   "text": "Classroom Exercise\nCost Element | Cost Category | -\nDepreciation on office building | Operating Expenses | -\nFactory rent and rates | Factory Overheads | -\nInterest paid on bank loan | Non-Operating Expenses | Financing Cost\nSales commission paid | Operating Expenses | -\nLoss on sale of machinery | Non-Operating Expenses | -\nConsumable stores used in factory | Factory Overheads | -\nOffice electricity and lighting | Operating Expenses | -\nLegal charges for business dispute | Non-Operating Expenses | -\nCarriage outward (delivery to customers) | Operating Expenses | -\nDepreciation on plant and machinery | Factory Overheads | -\nAudit fees and director's fees | Operating Expenses | -\nFactory supervisor's salary | Factory Overheads | -\nAdvertising and publicity expenses | Operating Expenses | -\nBank charges and commission | Non-Operating Expenses | Financing Cost\nPower used in factory operations | Factory Overheads | -",
    "cite": "Module 2, slide 9"
   },
   {
@@ -942,7 +942,7 @@
    "module": 2,
    "slide": 10,
    "heading": "Preparation of Trading Account",
-   "text": "Preparation of Trading Account\nFor a firm involved only in Manufacturing\nTrading Account as on 31.03.2026\nParticulars\nDebit Rs.\nCredit Rs\nTo Op. Stock of Finished Goods\n5\nBy Sales\n55\nTo Finished Goods Purchases\n35\nBy Cl. Stock of Finished Goods\nTo Gross Profit\n20\nTotal\n60\nManufacturing Account as on 31.03.2026\nTo Op. Stock of Raw Materials\n8\n90\nTo Raw Materials Purchases\nBy Cl. Stock of Raw Materials\n10\nTo Direct Wages\nTo Freight inwards\n2\n25\n100\nFor a firm involved only in Trading",
+   "text": "Preparation of Trading Account\nFor a firm involved only in Manufacturing\nTrading Account as on 31.03.2026 | - | - | - | -\nParticulars | Debit Rs. | - | Particulars | Credit Rs\nTo Op. Stock of Finished Goods | 5 | - | By Sales | 55\nTo Finished Goods Purchases | 35 | - | By Cl. Stock of Finished Goods | 5\nTo Gross Profit | 20 | - | - | -\nTotal | 60 | - | Total | 60\nManufacturing Account as on 31.03.2026 | - | - | - | -\nTo Op. Stock of Raw Materials | 8 | - | By Sales | 90\nTo Raw Materials Purchases | 55 | - | By Cl. Stock of Raw Materials | 10\nTo Direct Wages | 10 | - | - | -\nTo Freight inwards | 2 | - | - | -\nTo Gross Profit | 25 | - | - | -\nTotal | 100 | - | Total | 100\nFor a firm involved only in Trading",
    "cite": "Module 2, slide 10"
   },
   {
@@ -953,7 +953,7 @@
    "module": 2,
    "slide": 11,
    "heading": "Preparation of Trading Account",
-   "text": "Preparation of Trading Account\nManufacturing & Trading Account (For a firm involved in Manufacturing as well as Trading Operations)\nManufacturing & Trading Account as on 31.03.2026\nParticulars\nDebit Rs.\nCredit Rs\nTo Op. Stock of Raw Materials\n8\nBy Cl. Stock of Raw Materials\n10\nTo Raw Materials Purchases\n50\nBy Cost of Production c/f\n60\nTo Direct Wages\nTo Freight inwards\n2\nTotal\n70\nTo Cost of Production b/f\nBy Sales\n115\nTo Op. Stock of Finished Goods\n5\nBy Cl. Stock of Finished Goods\nTo Finished Goods Purchases\n35\nTo Gross Profit\n20\n120",
+   "text": "Preparation of Trading Account\nManufacturing & Trading Account (For a firm involved in Manufacturing as well as Trading Operations)\nManufacturing & Trading Account as on 31.03.2026 | - | - | - | -\nParticulars | Debit Rs. | - | Particulars | Credit Rs\nTo Op. Stock of Raw Materials | 8 | - | By Cl. Stock of Raw Materials | 10\nTo Raw Materials Purchases | 50 | - | By Cost of Production c/f | 60\nTo Direct Wages | 10 | - | - | -\nTo Freight inwards | 2 | - | - | -\nTotal | 70 | - | Total | 70\nTo Cost of Production b/f | 60 | - | By Sales | 115\nTo Op. Stock of Finished Goods | 5 | - | By Cl. Stock of Finished Goods | 5\nTo Finished Goods Purchases | 35 | - | - | -\nTo Gross Profit | 20 | - | - | -\nTotal | 120 | - | Total | 120",
    "cite": "Module 2, slide 11"
   },
   {
@@ -963,8 +963,8 @@
    "kind": "module",
    "module": 2,
    "slide": 12,
-   "heading": "Particulars (Classroom Exercise)",
-   "text": "Classroom Exercise\nFrom the following balances extracted from the books of Alpha Manufacturing Enterprise for the year ended 31st March, 2026, prepare a Manufacturing Account and a Trading Account.\nParticulars\nRs.\nOp. Stock of Raw Materials\n25,000\nOp. Stock of Finished Goods\n40,000\nPurchase of Raw Materials\n1,40,000\nProduction Wages\n60,000\nFactory supervisor's salary\n15,000\nFactory Rent & Taxes\n8000\nFactory Power & Fuel\n5,000\nSales\n3.20,000\nCarriage Inward on Raw Materials\n3,000\nDepreciation on plant and machinery\n7,000\nRoyalty paid on Production\n4,000\nCl. Stock of Raw Materials\n20,000\nCl. Stock of Finished Goods\n45,000",
+   "heading": "Op. Stock of Raw Materials | 25,000 (Classroom Exercise)",
+   "text": "Classroom Exercise\nFrom the following balances extracted from the books of Alpha Manufacturing Enterprise for the year ended 31st March, 2026, prepare a Manufacturing Account and a Trading Account.\nParticulars | Rs.\nOp. Stock of Raw Materials | 25,000\nOp. Stock of Finished Goods | 40,000\nPurchase of Raw Materials | 1,40,000\nProduction Wages | 60,000\nFactory supervisor's salary | 15,000\nFactory Rent & Taxes | 8000\nFactory Power & Fuel | 5,000\nSales | 3.20,000\nCarriage Inward on Raw Materials | 3,000\nDepreciation on plant and machinery | 7,000\nRoyalty paid on Production | 4,000\nCl. Stock of Raw Materials | 20,000\nCl. Stock of Finished Goods | 45,000",
    "cite": "Module 2, slide 12"
   },
   {
@@ -974,8 +974,8 @@
    "kind": "module",
    "module": 2,
    "slide": 13,
-   "heading": "Manufacturing & Trading Account as on 31.03.2026 (Classroom Exercise)",
-   "text": "Classroom Exercise\nManufacturing & Trading Account as on 31.03.2026\nParticulars\nDebit Rs.\nCredit Rs\nTo Op. Stock of Raw Materials\n25,000\nBy Cl. Stock of Raw Materials\n20,000\nTo Raw Materials Purchases\n1,40,000\nBy Cost of Production c/f\n2.47,000\nTo Production Wages\n60,000\nTo Factory Supervisor’s Salary\n15,000\nTo Factory Rent & Taxes\n8,000\nTo Factory Power & Fuel\n5,000\nTo Carriage Inwards on RM\n3,000\nTo Depreciation on Plant & Mach.\n7,000\nTo Royalty Paid on Production\n4,000\nTotal\n2,67,000\nTo Cost of Production b/f\n2,47,000\nBy Sales\n3,20,000\nTo Op. Stock of Finished Goods\n40,000\nBy Cl. Stock of Finished Goods\n45,000\nTo Gross Profit\n78,000\n3,65,000",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nManufacturing & Trading Account as on 31.03.2026 | - | - | - | -\nParticulars | Debit Rs. | - | Particulars | Credit Rs\nTo Op. Stock of Raw Materials | 25,000 | - | By Cl. Stock of Raw Materials | 20,000\nTo Raw Materials Purchases | 1,40,000 | - | By Cost of Production c/f | 2.47,000\nTo Production Wages | 60,000 | - | - | -\nTo Factory Supervisor’s Salary | 15,000 | - | - | -\nTo Factory Rent & Taxes | 8,000 | - | - | -\nTo Factory Power & Fuel | 5,000 | - | - | -\nTo Carriage Inwards on RM | 3,000 | - | - | -\nTo Depreciation on Plant & Mach. | 7,000 | - | - | -\nTo Royalty Paid on Production | 4,000 | - | - | -\nTotal | 2,67,000 | - | Total | 2,67,000\nTo Cost of Production b/f | 2,47,000 | - | By Sales | 3,20,000\nTo Op. Stock of Finished Goods | 40,000 | - | By Cl. Stock of Finished Goods | 45,000\nTo Gross Profit | 78,000 | - | - | -\nTotal | 3,65,000 | - | Total | 3,65,000",
    "cite": "Module 2, slide 13"
   },
   {
@@ -996,8 +996,8 @@
    "kind": "module",
    "module": 2,
    "slide": 16,
-   "heading": "Particulars (Classroom Exercise)",
-   "text": "Preparation of Profit & Loss Accounts\nClassroom Exercise\nFrom the following balances extracted for the year ended 31st March, 2026, prepare a Trading Account & Profit & Loss Account\nParticulars\nRs.\nOp. Stock of Finished Goods\n50,000\nPurchase of Raw Materials\n2,00,000\nDirect Wages\n60,000\nOffice Rent\n10,000\nFactory supervisor's salary\n25,000\nFactory Power & Fuel\nInterest on Loan\nSales\n5,00,000\nCl. Stock of Finished Goods\n45,000\nStaff Salaries\n1,00,000\nAll Factory related expenses will come in Manufacturing Account\nTrading Account will cover Opening & Closing Stock of FG, Sales & Cost of Production b/f\nProfit & Loss Account will cover all indirect / non factory related expenses",
+   "heading": "Op. Stock of Finished Goods | 50,000 (Classroom Exercise)",
+   "text": "Preparation of Profit & Loss Accounts\nClassroom Exercise\nFrom the following balances extracted for the year ended 31st March, 2026, prepare a Trading Account & Profit & Loss Account\nParticulars | Rs.\nOp. Stock of Finished Goods | 50,000\nPurchase of Raw Materials | 2,00,000\nDirect Wages | 60,000\nOffice Rent | 10,000\nFactory supervisor's salary | 25,000\nFactory Power & Fuel | 25,000\nInterest on Loan | 25,000\nSales | 5,00,000\nCl. Stock of Finished Goods | 45,000\nStaff Salaries | 1,00,000\nAll Factory related expenses will come in Manufacturing Account\nTrading Account will cover Opening & Closing Stock of FG, Sales & Cost of Production b/f\nProfit & Loss Account will cover all indirect / non factory related expenses",
    "cite": "Module 2, slide 16"
   },
   {
@@ -1007,8 +1007,8 @@
    "kind": "module",
    "module": 2,
    "slide": 17,
-   "heading": "Trading and Profit & Loss Account as on 31.03.2026 (Classroom Exercise)",
-   "text": "Classroom Exercise\nTrading and Profit & Loss Account as on 31.03.2026\nParticulars\nDebit Rs.\nCredit Rs\nTo Raw Materials Purchases\n2,00,000\nBy Cost of Production c/f\n3.10.000\nTo Direct Wages\n60,000\nTo Factory Supervisor’s Salary\n25,000\nTo Factory Power & Fuel\nTotal\n3,10,000\nTo Cost of Production b/f\nBy Sales\n5,00,000\nTo Op. Stock of Finished Goods\n50,000\nBy Cl. Stock of Finished Goods\n45,000\nTo Gross Profit c/f\n1,85,000\n5,45,000\nStaff Salaries\n1,00,000\nBy Gross Profit b/f\nOffice Rent\n10,000\nInterest on Loan\nTo Net Profit",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nTrading and Profit & Loss Account as on 31.03.2026 | - | - | - | -\nParticulars | Debit Rs. | - | Particulars | Credit Rs\nTo Raw Materials Purchases | 2,00,000 | - | By Cost of Production c/f | 3.10.000\nTo Direct Wages | 60,000 | - | - | -\nTo Factory Supervisor’s Salary | 25,000 | - | - | -\nTo Factory Power & Fuel | 25,000 | - | - | -\nTotal | 3,10,000 | - | Total | 3,10,000\nTo Cost of Production b/f | 3,10,000 | - | By Sales | 5,00,000\nTo Op. Stock of Finished Goods | 50,000 | - | By Cl. Stock of Finished Goods | 45,000\nTo Gross Profit c/f | 1,85,000 | - | - | -\nTotal | 5,45,000 | - | Total | 5,45,000\nStaff Salaries | 1,00,000 | - | By Gross Profit b/f | 1,85,000\nOffice Rent | 10,000 | - | - | -\nInterest on Loan | 25,000 | - | - | -\nTo Net Profit | 50,000 | - | - | -\nTotal | 1,85,000 | - | Total | 1,85,000",
    "cite": "Module 2, slide 17"
   },
   {
@@ -1018,8 +1018,8 @@
    "kind": "module",
    "module": 2,
    "slide": 18,
-   "heading": "Debit Balances (Classroom Exercise)",
-   "text": "Classroom Exercise\nDebit Balances\nAmount (₹)\nCredit Balances\nPlant & Machinery\n1,20,000\nCapital Account\n2,50,000\nLand & Buildings\n2,00,000\nSales\n4,20,000\nOpening Stock\n45,000\nSundry Creditors\n42,000\nPurchases\n2,10,000\nBills Payable\n15,000\nSundry Debtors\n60,000\nBank Overdraft\n18,000\nWages (Factory)\n35,000\nProvision for Doubtful Debts\n3,000\nSalaries (Office)\n24,000\nFreight Inwards\n8,000\nFreight Outwards\n6,000\nInsurance\n4,000\nCash in Hand\n12,000\nBills Receivable\nTotal\n7,48,000\nPrepare Trading, Profit & Loss Account and Balance sheet from Trial Balance given",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nDebit Balances | Amount (₹) | - | Credit Balances | Amount (₹)\nPlant & Machinery | 1,20,000 | - | Capital Account | 2,50,000\nLand & Buildings | 2,00,000 | - | Sales | 4,20,000\nOpening Stock | 45,000 | - | Sundry Creditors | 42,000\nPurchases | 2,10,000 | - | Bills Payable | 15,000\nSundry Debtors | 60,000 | - | Bank Overdraft | 18,000\nWages (Factory) | 35,000 | - | Provision for Doubtful Debts | 3,000\nSalaries (Office) | 24,000 | - | - | -\nFreight Inwards | 8,000 | - | - | -\nFreight Outwards | 6,000 | - | - | -\nInsurance | 4,000 | - | - | -\nCash in Hand | 12,000 | - | - | -\nBills Receivable | 24,000 | - | - | -\nTotal | 7,48,000 | - | Total | 7,48,000\nPrepare Trading, Profit & Loss Account and Balance sheet from Trial Balance given",
    "cite": "Module 2, slide 18"
   },
   {
@@ -1085,7 +1085,7 @@
    "module": 2,
    "slide": 25,
    "heading": "Basic Adjustments ",
-   "text": "Basic Adjustments :\nOutstanding Exp. vs Prepaid Exp.\nOutstanding Expenses\nPrepaid Expenses\nBasic Difference\nExpenses due but not yet paid\n(Expense Due , Payment pending)\nExpenses paid in advance for a future period\n(Payment made, Expense not yet due)\nExample\nRent for the month of March Rs. 10,000 is due but not paid\nInsurance Premium of Rs. 9,000 is paid in advance for the year\nJournal Entry\nRent A/C Dr. 10,000\nTo Outstanding Rent A/C Cr. 10,000\nPrepaid Insurance A/C Dr. 9,000\nTo Insurance A/C Cr. 9,000\nIncrease in Expense :\nExpense Account is debited\nReduction in Expense :\nExpense Account is Credited",
+   "text": "Basic Adjustments :\nOutstanding Exp. vs Prepaid Exp.\n- | Outstanding Expenses | Prepaid Expenses\nBasic Difference | Expenses due but not yet paid (Expense Due , Payment pending) | Expenses paid in advance for a future period (Payment made, Expense not yet due)\nExample | Rent for the month of March Rs. 10,000 is due but not paid | Insurance Premium of Rs. 9,000 is paid in advance for the year\nJournal Entry | Rent A/C Dr. 10,000 To Outstanding Rent A/C Cr. 10,000 | Prepaid Insurance A/C Dr. 9,000 To Insurance A/C Cr. 9,000\nIncrease in Expense :\nExpense Account is debited\nReduction in Expense :\nExpense Account is Credited",
    "cite": "Module 2, slide 25"
   },
   {
@@ -1173,7 +1173,7 @@
    "module": 2,
    "slide": 33,
    "heading": "Final Accounts : Balance Sheet",
-   "text": "Final Accounts : Balance Sheet\nBalance sheet\nAs on 31st March 2026\nLiabilities\nRs.\nAssets\nRs\nOwner’s Equity\nFixed Assets\nEquity Share Capital\n50\nLand & Building\n25\nReserves & Surplus (Retained Earnings)\n16\nPlant & Machinery\n30\nVehicles\n5\nLong Term Liabilities\nComputers\n2\nBank Loans\n10\nCurrent Assets\nCurrent Liabilities\nSundry Debtors\nSundry Creditors\nBills Receivable\n1\nBills Payable\nInventory\nBank Overdrafts\nCash\nTotal\n85",
+   "text": "Final Accounts : Balance Sheet\nBalance sheet | - | - | - | -\nAs on 31st March 2026 | - | - | - | -\nLiabilities | Rs. | - | Assets | Rs\nOwner’s Equity | - | - | Fixed Assets | -\nEquity Share Capital | 50 | - | Land & Building | 25\nReserves & Surplus (Retained Earnings) | 16 | - | Plant & Machinery | 30\n- | - | - | Vehicles | 5\nLong Term Liabilities | - | - | Computers | 2\nBank Loans | 10 | - | - | -\n- | - | - | Current Assets | -\nCurrent Liabilities | - | - | Sundry Debtors | 5\nSundry Creditors | 5 | - | Bills Receivable | 1\nBills Payable | 2 | - | Inventory | 5\nBank Overdrafts | 1 | - | Cash | 2\nTotal | 85 | - | Total | 85",
    "cite": "Module 2, slide 33"
   },
   {
@@ -1183,8 +1183,8 @@
    "kind": "module",
    "module": 2,
    "slide": 34,
-   "heading": "Debit Balances (Classroom Exercise)",
-   "text": "Classroom Exercise\nFrom the following Trial Balance , prepare the Trading and Profit & Loss Account for the year ended 31st March, 2026, and a Balance Sheet as of that date.\nDebit Balances\nAmount (₹)\nCredit Balances\nPlant & Machinery\n1,20,000\nCapital Account\n2,50,000\nLand & Buildings\n2,00,000\nSales\n4,20,000\nOpening Stock\n45,000\nSundry Creditors\n42,000\nPurchases\n2,10,000\nBills Payable\n15,000\nSundry Debtors\n60,000\nBank Overdraft\n18,000\nWages (Factory)\n35,000\nProvision for Doubtful Debts\n3,000\nSalaries (Office)\n24,000\nFreight Inwards\n8,000\nFreight Outwards\n6,000\nInsurance\n4,000\nCash in Hand\n12,000\nBills Receivable\nTotal\n7,48,000\nAdjustments to incorporate:\nClosing Stock on 31st March, 2026, was valued at ₹55,000.\nDepreciate Plant & Machinery at 10% per annum and Land & Buildings at 5% per annum.\nOutstanding Expenses: Salaries of ₹2,000 are due but unpaid.\nPrepaid Insurance: Insurance includes a prepayment of ₹1,000.\nBad Debts & Provisions: Maintain the Provision for Doubtful Debts at 5% on Sundry Debtors.",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nFrom the following Trial Balance , prepare the Trading and Profit & Loss Account for the year ended 31st March, 2026, and a Balance Sheet as of that date.\nDebit Balances | Amount (₹) | - | Credit Balances | Amount (₹)\nPlant & Machinery | 1,20,000 | - | Capital Account | 2,50,000\nLand & Buildings | 2,00,000 | - | Sales | 4,20,000\nOpening Stock | 45,000 | - | Sundry Creditors | 42,000\nPurchases | 2,10,000 | - | Bills Payable | 15,000\nSundry Debtors | 60,000 | - | Bank Overdraft | 18,000\nWages (Factory) | 35,000 | - | Provision for Doubtful Debts | 3,000\nSalaries (Office) | 24,000 | - | - | -\nFreight Inwards | 8,000 | - | - | -\nFreight Outwards | 6,000 | - | - | -\nInsurance | 4,000 | - | - | -\nCash in Hand | 12,000 | - | - | -\nBills Receivable | 24,000 | - | - | -\nTotal | 7,48,000 | - | Total | 7,48,000\nAdjustments to incorporate:\nClosing Stock on 31st March, 2026, was valued at ₹55,000.\nDepreciate Plant & Machinery at 10% per annum and Land & Buildings at 5% per annum.\nOutstanding Expenses: Salaries of ₹2,000 are due but unpaid.\nPrepaid Insurance: Insurance includes a prepayment of ₹1,000.\nBad Debts & Provisions: Maintain the Provision for Doubtful Debts at 5% on Sundry Debtors.",
    "cite": "Module 2, slide 34"
   },
   {
@@ -1194,8 +1194,8 @@
    "kind": "module",
    "module": 2,
    "slide": 35,
-   "heading": "Profit & Loss Account (Classroom Exercise)",
-   "text": "Classroom Exercise\nProfit & Loss Account\nParticulars\nDr. Rs\nCr. Rs.\nTo Opening Stock\n45,000\nBy Sales\n4,20,000\nTo Purchases\n2,10,000\nBy Closing Stock\n55,000\nTo Wages (Factory)\n35,000\nTo Freight Inwards\n8,000\nTo Depreciation - P&M\n12,000\nTo Depreciation - L&B\n10,000\nTo Gross Profit c/f\n1,55,000\nTotal\n4,75,000\nTo Salaries (Office)\n26,000\nBy Gross Profit b/f\nTo Freight Outwards\n6,000\nTo Insurance\n3,000\nTo Net Profit\n1,20,000\nBalance Sheet\nLaiabilities\nRs.\nAssets\nCapital Account\n2,50,000\nPlant & Machinery\n1,08,000\nSundry Creditors\n42,000\nLand & Buildings\n1,90,000\nBills Payable\n15,000\nSundry Debtors\n60,000\nBank Overdraft\n18,000\nCash in Hand\nProvision for Doubtful Debts\nBills Receivable\n24,000\nOutstanding Salaies\n2,000\nClosing Stock\nReserves & Surplus\nPrepaid Insurance\n1,000\n4,50,000",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nProfit & Loss Account | - | - | - | -\nParticulars | Dr. Rs | - | Particulars | Cr. Rs.\nTo Opening Stock | 45,000 | - | By Sales | 4,20,000\nTo Purchases | 2,10,000 | - | By Closing Stock | 55,000\nTo Wages (Factory) | 35,000 | - | - | -\nTo Freight Inwards | 8,000 | - | - | -\nTo Depreciation - P&M | 12,000 | - | - | -\nTo Depreciation - L&B | 10,000 | - | - | -\nTo Gross Profit c/f | 1,55,000 | - | - | -\nTotal | 4,75,000 | - | Total | 4,75,000\nTo Salaries (Office) | 26,000 | - | By Gross Profit b/f | 1,55,000\nTo Freight Outwards | 6,000 | - | - | -\nTo Insurance | 3,000 | - | - | -\nTo Net Profit | 1,20,000 | - | - | -\nTotal | 1,55,000 | - | Total | 1,55,000\nBalance Sheet | - | - | - | -\nLaiabilities | Rs. | - | Assets | Rs.\nCapital Account | 2,50,000 | - | Plant & Machinery | 1,08,000\nSundry Creditors | 42,000 | - | Land & Buildings | 1,90,000\nBills Payable | 15,000 | - | Sundry Debtors | 60,000\nBank Overdraft | 18,000 | - | Cash in Hand | 12,000\nProvision for Doubtful Debts | 3,000 | - | Bills Receivable | 24,000\nOutstanding Salaies | 2,000 | - | Closing Stock | 55,000\nReserves & Surplus | 1,20,000 | - | Prepaid Insurance | 1,000\nTotal | 4,50,000 | - | Total | 4,50,000",
    "cite": "Module 2, slide 35"
   },
   {
@@ -1228,7 +1228,7 @@
    "module": 2,
    "slide": 40,
    "heading": "Horizontal analysis (Trend Analysis) (Financial Statement Analysis)",
-   "text": "Financial Statement Analysis\nHorizontal analysis (trends over time)\nFinancial Statement Analysis\nHorizontal analysis (Trend Analysis)\nAssets\n2024-25\n2025-26\nIncrease / Decrease Amount\nIncrease / Decrease %\nPlant & Machinery\n1,08,000\n1,15,560\n7,560\n7%\nLand & Buildings\n1,90,000\n1,00,000\n-90,000\n-47%\nSundry Debtors\n60,000\n57,000\n-3,000\n-5%\nCash in Hand\n12,000\n0\n0%\nInventory\n55,000\n82,500\n27,500\n50%\nTotal\n4,25,000\n3,67,060\n-57,940\n-14%\nSimilar analysis can be done for other elements of Liabilities, Incomes & Expenses\nSales has increased by 10% in 2025-26\nTime Travel View",
+   "text": "Financial Statement Analysis\nHorizontal analysis (trends over time)\nFinancial Statement Analysis\nHorizontal analysis (Trend Analysis)\nAssets | 2024-25 | 2025-26 | Increase / Decrease Amount | Increase / Decrease %\nPlant & Machinery | 1,08,000 | 1,15,560 | 7,560 | 7%\nLand & Buildings | 1,90,000 | 1,00,000 | -90,000 | -47%\nSundry Debtors | 60,000 | 57,000 | -3,000 | -5%\nCash in Hand | 12,000 | 12,000 | 0 | 0%\nInventory | 55,000 | 82,500 | 27,500 | 50%\nTotal | 4,25,000 | 3,67,060 | -57,940 | -14%\nSimilar analysis can be done for other elements of Liabilities, Incomes & Expenses\nSales has increased by 10% in 2025-26\nTime Travel View",
    "cite": "Module 2, slide 40"
   },
   {
@@ -1239,7 +1239,7 @@
    "module": 2,
    "slide": 41,
    "heading": "Vertical analysis (Common Size Financial Statements) (Financial Statement Analysis)",
-   "text": "Financial Statement Analysis\nVertical analysis (Common Size Financial Statements)\nSimilar analysis can be done for other elements of Liabilities, Incomes & Expenses\nAssets\n2024-25\n2025-26\nPlant & Machinery\n1,08,000\n1,15,560\nLand & Buildings\n1,90,000\n1,00,000\nSundry Debtors\n60,000\n57,000\nCash in Hand\n12,000\nInventory\n55,000\n82,500\nTotal\n4,25,000\n3,67,060\n25%\n31%\n45%\n27%\n14%\n16%\n3%\n13%\n22%\n100%\nPie Chart View",
+   "text": "Financial Statement Analysis\nVertical analysis (Common Size Financial Statements)\nSimilar analysis can be done for other elements of Liabilities, Incomes & Expenses\nAssets | 2024-25 | 2025-26\nPlant & Machinery | 1,08,000 | 1,15,560\nLand & Buildings | 1,90,000 | 1,00,000\nSundry Debtors | 60,000 | 57,000\nCash in Hand | 12,000 | 12,000\nInventory | 55,000 | 82,500\nTotal | 4,25,000 | 3,67,060\nPlant & Machinery | 25% | 31%\nLand & Buildings | 45% | 27%\nSundry Debtors | 14% | 16%\nCash in Hand | 3% | 3%\nInventory | 13% | 22%\nTotal | 100% | 100%\nPie Chart View",
    "cite": "Module 2, slide 41"
   },
   {
@@ -1271,8 +1271,8 @@
    "kind": "module",
    "module": 2,
    "slide": 44,
-   "heading": "Account Item (Classroom Exercise)",
-   "text": "Classroom Exercise\nFrom the following financial records, calculate the current ratio.\nAccount Item\nAmount (₹)\nCash & Bank Balance\n50,000\nAccounts Receivable (Debtors)\n30,000\nInventory (Stock)\n20,000\nPrepaid Expenses\n10,000\nMachinery (Fixed Asset)\n1,50,000\nAccounts Payable (Creditors)\n40,000\nShort-term Bank Loan\n15,000\nAccrued Expenses (Outstanding Salaries)\n5,000\nLong-term Capital\n2,00,000",
+   "heading": "Account Item | Amount (₹) (Classroom Exercise)",
+   "text": "Classroom Exercise\nFrom the following financial records, calculate the current ratio.\nAccount Item | Amount (₹)\nCash & Bank Balance | 50,000\nAccounts Receivable (Debtors) | 30,000\nInventory (Stock) | 20,000\nPrepaid Expenses | 10,000\nMachinery (Fixed Asset) | 1,50,000\nAccounts Payable (Creditors) | 40,000\nShort-term Bank Loan | 15,000\nAccrued Expenses (Outstanding Salaries) | 5,000\nLong-term Capital | 2,00,000",
    "cite": "Module 2, slide 44"
   },
   {
@@ -1282,8 +1282,8 @@
    "kind": "module",
    "module": 2,
    "slide": 45,
-   "heading": "Account Item (Classroom Exercise)",
-   "text": "Classroom Exercise\nFrom the following financial records, calculate the current ratio.\nAccount Item\nAmount (₹)\nCA or CL ?\nCash & Bank Balance\n50,000\nCA\nAccounts Receivable (Debtors)\n30,000\nInventory (Stock)\n20,000\nPrepaid Expenses\n10,000\nMachinery (Fixed Asset)\n1,50,000\nAccounts Payable (Creditors)\n40,000\nCL\nShort-term Bank Loan\n15,000\nAccrued Expenses (Outstanding Salaries)\n5,000\nLong-term Capital\n2,00,000\nTotal CA = 1,10,000\nTotal CL = 60,000\nCurrent Ratio = CA / CL = 1,10,000/60,000 = 1.83\nBusiness possesses ₹1.83 of liquid resources to cover every ₹1.00 of immediate financial obligations.",
+   "heading": "Accounts Receivable (Debtors) | 30,000 | CA (Classroom Exercise)",
+   "text": "Classroom Exercise\nFrom the following financial records, calculate the current ratio.\nAccount Item | Amount (₹) | CA or CL ?\nCash & Bank Balance | 50,000 | CA\nAccounts Receivable (Debtors) | 30,000 | CA\nInventory (Stock) | 20,000 | CA\nPrepaid Expenses | 10,000 | CA\nMachinery (Fixed Asset) | 1,50,000 | -\nAccounts Payable (Creditors) | 40,000 | CL\nShort-term Bank Loan | 15,000 | CL\nAccrued Expenses (Outstanding Salaries) | 5,000 | CL\nLong-term Capital | 2,00,000 | -\nTotal CA = 1,10,000\nTotal CL = 60,000\nCurrent Ratio = CA / CL = 1,10,000/60,000 = 1.83\nBusiness possesses ₹1.83 of liquid resources to cover every ₹1.00 of immediate financial obligations.",
    "cite": "Module 2, slide 45"
   },
   {
@@ -1304,8 +1304,8 @@
    "kind": "module",
    "module": 2,
    "slide": 47,
-   "heading": "Account Item (Classroom Exercise)",
-   "text": "Classroom Exercise\nFrom the following financial records, calculate the Inventory Turnover ratio.\nAccount Item\nAmount (₹)\nSales\n30,00,000\nGross Margin\n20%\nOpening Inventory\n2,50,000\nClosing Inventory\n3,50,000\nCOGS = Sales – Gross Margin = 30,00,000 – 6,00,000 = 24,00,000\nAverage Inventory = 3,00,000\nInventory Turnover Ratio = COGS / Average Inventory – 24,00,000 / 3,00,000 = 8\nAverage Days in Inventory = 365 / 8 = 45.6 Days",
+   "heading": "Account Item | Amount (₹) (Classroom Exercise)",
+   "text": "Classroom Exercise\nFrom the following financial records, calculate the Inventory Turnover ratio.\nAccount Item | Amount (₹)\nSales | 30,00,000\nGross Margin | 20%\nOpening Inventory | 2,50,000\nClosing Inventory | 3,50,000\nCOGS = Sales – Gross Margin = 30,00,000 – 6,00,000 = 24,00,000\nAverage Inventory = 3,00,000\nInventory Turnover Ratio = COGS / Average Inventory – 24,00,000 / 3,00,000 = 8\nAverage Days in Inventory = 365 / 8 = 45.6 Days",
    "cite": "Module 2, slide 47"
   },
   {
@@ -1359,8 +1359,8 @@
    "kind": "module",
    "module": 2,
    "slide": 52,
-   "heading": "Balance Sheet (Ratio Analysis)",
-   "text": "Ratio Analysis\nBalance Sheet\nLaiabilities\nRs.\nAssets\nCapital Account\n2,50,000\nPlant & Machinery\n1,08,000\nSundry Creditors\n42,000\nLand & Buildings\n1,90,000\nBills Payable\n15,000\nSundry Debtors\n60,000\nBank Overdraft\n18,000\nCash in Hand\n12,000\nProvision for Doubtful Debts\n3,000\nBills Receivable\n24,000\nOutstanding Salaries\n2,000\nClosing Stock\n55,000\nReserves & Surplus\n1,20,000\nPrepaid Insurance\n1,000\nTotal\n4,50,000\nCapital Employed = Fixed Assets + Current Assets – Current Liabilities = 2,98,000 + 1,52,000 – 80,000 = 3,70,000\nCapital Employed = Shareholder's Equity + Long Term Liabilities = 3,70,000 + 0 = 3,70,000\nFixed Assets = 2,98,000\nCurrent Assets = 1,52,000\nCurrent Liabilities = 80,000\nShareholders Equity = 3,70,000\nLong Term Liabilities = 0\nCapital Employed",
+   "heading": "Ratio Analysis",
+   "text": "Ratio Analysis\nBalance Sheet | - | - | - | -\nLaiabilities | Rs. | - | Assets | Rs.\nCapital Account | 2,50,000 | - | Plant & Machinery | 1,08,000\nSundry Creditors | 42,000 | - | Land & Buildings | 1,90,000\nBills Payable | 15,000 | - | Sundry Debtors | 60,000\nBank Overdraft | 18,000 | - | Cash in Hand | 12,000\nProvision for Doubtful Debts | 3,000 | - | Bills Receivable | 24,000\nOutstanding Salaries | 2,000 | - | Closing Stock | 55,000\nReserves & Surplus | 1,20,000 | - | Prepaid Insurance | 1,000\nTotal | 4,50,000 | - | Total | 4,50,000\nCapital Employed = Fixed Assets + Current Assets – Current Liabilities = 2,98,000 + 1,52,000 – 80,000 = 3,70,000\nCapital Employed = Shareholder's Equity + Long Term Liabilities = 3,70,000 + 0 = 3,70,000\nFixed Assets = 2,98,000\nCurrent Assets = 1,52,000\nCurrent Liabilities = 80,000\nShareholders Equity = 3,70,000\nLong Term Liabilities = 0\nCapital Employed",
    "cite": "Module 2, slide 52"
   },
   {
@@ -1370,8 +1370,8 @@
    "kind": "module",
    "module": 2,
    "slide": 53,
-   "heading": "Liabilities (Classroom Exercise)",
-   "text": "Classroom Exercise\nLiabilities\nAmount (₹)\nAssets\nShareholder’s Equity\n12,00,000\nFixed Assets\n15,00,000\nLong Term Loan\n4,00,000\nCurrent Asset\n5,00,000\nCurrent Liabilities\nTotal\n20,00,000\nCalculate Capital Employed",
+   "heading": "Liabilities | Amount (₹) | Assets | Amount (₹) (Classroom Exercise)",
+   "text": "Classroom Exercise\nLiabilities | Amount (₹) | Assets | Amount (₹)\nShareholder’s Equity | 12,00,000 | Fixed Assets | 15,00,000\nLong Term Loan | 4,00,000 | Current Asset | 5,00,000\nCurrent Liabilities | 4,00,000 | - | -\nTotal | 20,00,000 | Total | 20,00,000\nCalculate Capital Employed",
    "cite": "Module 2, slide 53"
   },
   {
@@ -1470,7 +1470,7 @@
    "module": 3,
    "slide": 8,
    "heading": "Difference between Cost Accounting & Financial Accounting",
-   "text": "Scope of Cost Accounting\nDifference between Cost Accounting & Financial Accounting\nDifference between Cost Accounting & Financial Accounting\nCost Accounting\nAscertains Cost of Production\nRecords transactions & determines Profit & Loss Account as well as Financial Position\nProvides information with Internal Customers\nProvides information with Externals well as Internal Customers\nNarrow Scope\nBroder Scope\nFocuses on Short Term Planning\nFocuses on Long Term Planning\nRecords includes:\nStandard Cost sheet\nMarginal Costing\nProfit & Loss Accounts\nBalance sheet\nCashflow Statement",
+   "text": "Scope of Cost Accounting\nDifference between Cost Accounting & Financial Accounting\nDifference between Cost Accounting & Financial Accounting\nCost Accounting | Financial Accounting\nAscertains Cost of Production | Records transactions & determines Profit & Loss Account as well as Financial Position\nProvides information with Internal Customers | Provides information with Externals well as Internal Customers\nNarrow Scope | Broder Scope\nFocuses on Short Term Planning | Focuses on Long Term Planning\nRecords includes: Standard Cost sheet Marginal Costing | Records includes: Profit & Loss Accounts Balance sheet Cashflow Statement",
    "cite": "Module 3, slide 8"
   },
   {
@@ -1547,7 +1547,7 @@
    "module": 3,
    "slide": 17,
    "heading": "Advanced Cost Concepts (Basic Terms of Cost Accounting)",
-   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nMarginal Cost\nThe extra cost incurred to produce just one additional unit of output.\nMarginal Cost = Change in Total Cost / Change in Quantity\nQuantity\nTotal Cost\n0\n90\n-\n1\n100\n10\n2\n120\n20\n3\n150\n30\n4\n190\n40\n5\n240\n50\n6\n300\n60\n7\n450",
+   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nMarginal Cost\nThe extra cost incurred to produce just one additional unit of output.\nMarginal Cost = Change in Total Cost / Change in Quantity\nMarginal Cost | - | -\nQuantity | Total Cost | Marginal Cost\n0 | 90 | -\n1 | 100 | 10\n2 | 120 | 20\n3 | 150 | 30\n4 | 190 | 40\n5 | 240 | 50\n6 | 300 | 60\n7 | 450 | 150",
    "cite": "Module 3, slide 17"
   },
   {
@@ -1569,7 +1569,7 @@
    "module": 3,
    "slide": 19,
    "heading": "Advanced Cost Concepts (Basic Terms of Cost Accounting)",
-   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nStandard Cost : BOM for a Bench\nCode\nDescription\nQuantity\nUOM\nRate\nStandard Material Cost\nMAT-001\nPremium Teak Wood\n10\nKg\n150\n1500\nMAT-002\nWood Glue & Screws\n1\nPack\n50\nMAT-003\nWood Polish\n0.5\nLitre\n300\nTotal\n1700\nBill of Material (BOM)",
+   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nStandard Cost : BOM for a Bench\nCode | Description | Quantity | UOM | - | Rate | Standard Material Cost\nMAT-001 | Premium Teak Wood | 10 | Kg | - | 150 | 1500\nMAT-002 | Wood Glue & Screws | 1 | Pack | - | 50 | 50\nMAT-003 | Wood Polish | 0.5 | Litre | - | 300 | 150\nTotal | - | - | - | - | - | 1700\nBill of Material (BOM)",
    "cite": "Module 3, slide 19"
   },
   {
@@ -1580,7 +1580,7 @@
    "module": 3,
    "slide": 20,
    "heading": "Advanced Cost Concepts (Basic Terms of Cost Accounting)",
-   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nStandard Cost : Routing for manufacturing a bench\nStep / Sequence\nWork Centre\nOperation Description\nLabor Time\nLabor Rate Per Hour\nStandard Labor Cost\nOverhead Rate Per Hour\nStandard Overhead Cost\n1\nCutting Shop\nCutting raw teak wood logs into table legs and tabletop boards\n1 Hour\n100\n50\n2\nAssembly Bench\nGluing, joining, and screwing the legs to the tabletop frame.\n1.5 Hours\n150\n75\n3\nSanding & Polishing\nSanding rough edges smooth and applying the varnish coat\nTotal\n4.0 Hours\n400\n200",
+   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nStandard Cost : Routing for manufacturing a bench\nStep / Sequence | Work Centre | Operation Description | Labor Time | Labor Rate Per Hour | Standard Labor Cost | Overhead Rate Per Hour | Standard Overhead Cost\n1 | Cutting Shop | Cutting raw teak wood logs into table legs and tabletop boards | 1 Hour | 100 | 100 | 50 | 50\n2 | Assembly Bench | Gluing, joining, and screwing the legs to the tabletop frame. | 1.5 Hours | 100 | 150 | 50 | 75\n3 | Sanding & Polishing | Sanding rough edges smooth and applying the varnish coat | 1.5 Hours | 100 | 150 | 50 | 75\nTotal | - | - | 4.0 Hours | - | 400 | - | 200",
    "cite": "Module 3, slide 20"
   },
   {
@@ -1591,7 +1591,7 @@
    "module": 3,
    "slide": 21,
    "heading": "Advanced Cost Concepts (Basic Terms of Cost Accounting)",
-   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nStandard Cost\nParticulars\nStandard Cost Rs.\nActual Cost Rs.\nVariance\nMaterial Cost\n1700\n1800\n-100\nLabor Cost\n400\n350\n50\nManufacturing Overhead\n200\n-\nTotal Cost\n2300\n2350\n-50\nVariance can be due to qty and / or rate :\nMaterial Cost Variance : Variation in Scrap % , Variation in Material quality , Variation in Material rate\nLabor Cost Variance : Variation in labor productivity, Idle time , Variation in Labor rate\nManufacturing Overheads Variance : Variation in labor / Machine time , Variation in rate",
+   "text": "Basic Terms of Cost Accounting\nAdvanced Cost Concepts\nStandard Cost\nParticulars | Standard Cost Rs. | - | Actual Cost Rs. | - | Variance\nMaterial Cost | 1700 | - | 1800 | - | -100\nLabor Cost | 400 | - | 350 | - | 50\nManufacturing Overhead | 200 | - | 200 | - | -\nTotal Cost | 2300 | - | 2350 | - | -50\nVariance can be due to qty and / or rate :\nMaterial Cost Variance : Variation in Scrap % , Variation in Material quality , Variation in Material rate\nLabor Cost Variance : Variation in labor productivity, Idle time , Variation in Labor rate\nManufacturing Overheads Variance : Variation in labor / Machine time , Variation in rate",
    "cite": "Module 3, slide 21"
   },
   {
@@ -1656,8 +1656,8 @@
    "kind": "module",
    "module": 3,
    "slide": 29,
-   "heading": "Particulars (Classroom Exercise)",
-   "text": "Classroom Exercise\nParticulars\nTotal Rs.\nRs. / Unit\nDirect Materials\n4,50,000\n450\nDirect Labour\n2,00,000\n200\nFactory Staff Cost\n1,50,000\n150\nFactory Rent\n1,00,000\n100\nFactory Cost\n9,00,000\n900\nSales\n10,00,000\n1,000\nProfit\nIndustrial valve is available at a Price of Rs. 800 from outside Vendor. Will you manufacture it inside factory or buy it from outside ?\nShort Term : Cost should be below Rs. 650 to buy from outside\nLong Term : Cost should be below Rs. 900 to buy from outside",
+   "heading": "Particulars | Total Rs. | Rs. / Unit (Classroom Exercise)",
+   "text": "Classroom Exercise\nParticulars | Total Rs. | Rs. / Unit\nDirect Materials | 4,50,000 | 450\nDirect Labour | 2,00,000 | 200\nFactory Staff Cost | 1,50,000 | 150\nFactory Rent | 1,00,000 | 100\nFactory Cost | 9,00,000 | 900\nSales | 10,00,000 | 1,000\nProfit | 1,00,000 | 100\nIndustrial valve is available at a Price of Rs. 800 from outside Vendor. Will you manufacture it inside factory or buy it from outside ?\nShort Term : Cost should be below Rs. 650 to buy from outside\nLong Term : Cost should be below Rs. 900 to buy from outside",
    "cite": "Module 3, slide 29"
   },
   {
@@ -1668,7 +1668,7 @@
    "module": 3,
    "slide": 31,
    "heading": "Classification of Costs",
-   "text": "Classification of Costs\nClassification of Costs\nType of Cost\nDescription\nDirect Cost\nCost directly lined to Product or Service\nIndirect Cost\nShared / Common Cost : Not shared to single Product or Service\nVariable Cost\nCost that changes with Production levels\nFixed Cost\nCost that remains constant with time\nOperating Cost\nDaily expenses required to run the business\nNon-Operating Cost\nExpenses which are not in ordinary course of business and expenses related to Financing\nFunctional Cost\nProduction / Admin / Selling & Distribution",
+   "text": "Classification of Costs\nClassification of Costs\nType of Cost | Description\nDirect Cost | Cost directly lined to Product or Service\nIndirect Cost | Shared / Common Cost : Not shared to single Product or Service\nVariable Cost | Cost that changes with Production levels\nFixed Cost | Cost that remains constant with time\nOperating Cost | Daily expenses required to run the business\nNon-Operating Cost | Expenses which are not in ordinary course of business and expenses related to Financing\nFunctional Cost | Production / Admin / Selling & Distribution",
    "cite": "Module 3, slide 31"
   },
   {
@@ -1678,8 +1678,8 @@
    "kind": "module",
    "module": 3,
    "slide": 32,
-   "heading": "Expense Item (Classroom Exercise)",
-   "text": "Classroom Exercise\nA Footwear company makes sports shoes. The accounts team has provided a list of 6 expenses.Classify all expenses under 3 Buckets :\nExpense Item\nClassification by Element (Material / Labor / Expense )\nClassification by Function (Production / Admin / Selling & Distr.)\nClassification by behavior (Fixed / Variable)\nLeather & Canvas\nMachine Operators\nFactory Rent\nOffice Staff Salary\nDelivery Van Fuel\nCelebrity Fee",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nA Footwear company makes sports shoes. The accounts team has provided a list of 6 expenses.Classify all expenses under 3 Buckets :\nExpense Item | Classification by Element (Material / Labor / Expense ) | Classification by Function (Production / Admin / Selling & Distr.) | Classification by behavior (Fixed / Variable)\nLeather & Canvas | - | - | -\nMachine Operators | - | - | -\nFactory Rent | - | - | -\nOffice Staff Salary | - | - | -\nDelivery Van Fuel | - | - | -\nCelebrity Fee | - | - | -",
    "cite": "Module 3, slide 32"
   },
   {
@@ -1689,8 +1689,8 @@
    "kind": "module",
    "module": 3,
    "slide": 33,
-   "heading": "Expense Item",
-   "text": "Classroom Exercise….\nA Footwear company makes sports shoes. The accounts team has provided a list of 6 expenses.Classify all expenses under 3 Buckets :\nExpense Item\nClassification by Element\nClassification by Function\nClassification by behavior\nLeather & Canvas\nMaterial\nProduction\nVariable\nMachine Operators\nLabor\nFactory Rent\nExpense\nProduction.\nFixed\nOffice Staff Salary\nAdmin\nDelivery Van Fuel\nSelling & Distribution\nCelebrity Fee",
+   "heading": "Leather & Canvas | Material | Production | Variable",
+   "text": "Classroom Exercise….\nA Footwear company makes sports shoes. The accounts team has provided a list of 6 expenses.Classify all expenses under 3 Buckets :\nExpense Item | Classification by Element | Classification by Function | Classification by behavior\nLeather & Canvas | Material | Production | Variable\nMachine Operators | Labor | Production | Variable\nFactory Rent | Expense | Production. | Fixed\nOffice Staff Salary | Expense | Admin | Fixed\nDelivery Van Fuel | Expense | Selling & Distribution | Variable\nCelebrity Fee | Expense | Selling & Distribution | Fixed",
    "cite": "Module 3, slide 33"
   },
   {
@@ -1701,7 +1701,7 @@
    "module": 3,
    "slide": 36,
    "heading": "Basic Cost Sheet",
-   "text": "Cost Sheet Preparation & Cost Elements\nCost Elements of Basic Cost sheet\nPrime Cost\nFactory / Works Cost\nCost of Production\nCost of Sales\nBasic Cost Sheet\nParticulars\nTotal Rs.\nRs. / Unit\nDirect Materials\n4,50,000\n450\nDirect Labour\n2,00,000\n200\nDirect Expenses\n1,00,000\n100\nPrime Cost\n7,50,000\n750\nAdd : Factory Overheads\n1,50,000\n150\nFactory Cost / Works Cost\n9,00,000\n900\nAdd: Admin Overheads\nCost of Production\n10,00,000\n1,000\nAdd: Selling & Distribution Overheads\n75,000\n75\nCost of Sales\n10,75,000\n1,075\nAdd : Profit\n1,25,000\n125\nSales\n12,00,000\n1,200\nProduction Qty : 1,000 Units",
+   "text": "Cost Sheet Preparation & Cost Elements\nCost Elements of Basic Cost sheet\nPrime Cost\nFactory / Works Cost\nCost of Production\nCost of Sales\nBasic Cost Sheet\nParticulars | Total Rs. | Rs. / Unit\nDirect Materials | 4,50,000 | 450\nDirect Labour | 2,00,000 | 200\nDirect Expenses | 1,00,000 | 100\nPrime Cost | 7,50,000 | 750\nAdd : Factory Overheads | 1,50,000 | 150\nFactory Cost / Works Cost | 9,00,000 | 900\nAdd: Admin Overheads | 1,00,000 | 100\nCost of Production | 10,00,000 | 1,000\nAdd: Selling & Distribution Overheads | 75,000 | 75\nCost of Sales | 10,75,000 | 1,075\nAdd : Profit | 1,25,000 | 125\nSales | 12,00,000 | 1,200\nProduction Qty : 1,000 Units",
    "cite": "Module 3, slide 36"
   },
   {
@@ -1723,7 +1723,7 @@
    "module": 3,
    "slide": 38,
    "heading": "Basic Cost Sheet with Adjustments",
-   "text": "Basic Cost Sheet with Adjustments\nParticulars\nTotal Rs.\nRs. / Unit\nAdjustments\nDirect Materials\n4,50,000\n450\nOpening Stock of Direct Material + Purchases of Direct Materials– Closing Stock of Direct materials + Freight Inward\nDirect Labour\n2,00,000\n200\nDirect Expenses\n1,00,000\n100\nPrime Cost\n7,50,000\n750\nAdd : Factory Overheads\n1,50,000\n150\nFactory Cost / Works Cost\n9,00,000\n900\nFactory Cost = Prime Cost + Factory Overheads + Op. WIP – Cl. WIP – Sale of Scrap\nAdd: Admin Overheads\nCost of Production\n10,00,000\n1,000\nCOGS = Cost of Production + Op. FG – Cl. FG\nAdd: Selling & Distribution Overheads\n75,000\n75\nCost of Sales\n10,75,000\n1,075\nAdd : Profit\n1,25,000\n125\nSales\n12,00,000\n1,200\nProduction Qty : 1,000 Units",
+   "text": "Basic Cost Sheet with Adjustments\nParticulars | Total Rs. | Rs. / Unit | Adjustments\nDirect Materials | 4,50,000 | 450 | Opening Stock of Direct Material + Purchases of Direct Materials– Closing Stock of Direct materials + Freight Inward\nDirect Labour | 2,00,000 | 200 | -\nDirect Expenses | 1,00,000 | 100 | -\nPrime Cost | 7,50,000 | 750 | -\nAdd : Factory Overheads | 1,50,000 | 150 | -\nFactory Cost / Works Cost | 9,00,000 | 900 | Factory Cost = Prime Cost + Factory Overheads + Op. WIP – Cl. WIP – Sale of Scrap\nAdd: Admin Overheads | 1,00,000 | 100 | -\nCost of Production | 10,00,000 | 1,000 | COGS = Cost of Production + Op. FG – Cl. FG\nAdd: Selling & Distribution Overheads | 75,000 | 75 | -\nCost of Sales | 10,75,000 | 1,075 | -\nAdd : Profit | 1,25,000 | 125 | -\nSales | 12,00,000 | 1,200 | -\nProduction Qty : 1,000 Units",
    "cite": "Module 3, slide 38"
   },
   {
@@ -1734,7 +1734,7 @@
    "module": 3,
    "slide": 39,
    "heading": "Standard Cost Sheet",
-   "text": "Standard Cost Sheet\nParticulars\nTotal Rs.\nOpening Stock of Raw Materials\n50,000\nAdd : Purchases of Raw Materials\n5,00,000\nLess : Closing Stock of Raw Materials\n75,000\nAdd: Inward Freight\n10,000\nDirect Materials\n4,85,000\nDirect Labour\n2,00,000\nDirect Expenses\n1,00,000\nPrime Cost\n7,85,000\nAdd : Factory Overheads\n1,50,000\nAdd: Opening WIP\nLess: Closing WIP\n1,25,000\nLess: Sale of Scrap\nFactory Cost / Works Cost\n8,60,000\nAdd: Admin Overheads\nCost of Production\n9,60,000\nAdd: Opening FG\nLess: Closing FG\nCost of Goods Sold\n10,10,000\nAdd: Selling & Distribution Overheads\nCost of Sales\n10,85,000\nAdd : Profit\n150000\nSales\n12,35,000\nAdjustments are items marked in “Blue” Color",
+   "text": "Standard Cost Sheet\nParticulars | Total Rs.\nOpening Stock of Raw Materials | 50,000\nAdd : Purchases of Raw Materials | 5,00,000\nLess : Closing Stock of Raw Materials | 75,000\nAdd: Inward Freight | 10,000\nDirect Materials | 4,85,000\nDirect Labour | 2,00,000\nDirect Expenses | 1,00,000\nPrime Cost | 7,85,000\nAdd : Factory Overheads | 1,50,000\nAdd: Opening WIP | 1,00,000\nLess: Closing WIP | 1,25,000\nLess: Sale of Scrap | 50,000\nFactory Cost / Works Cost | 8,60,000\nAdd: Admin Overheads | 1,00,000\nCost of Production | 9,60,000\nAdd: Opening FG | 1,50,000\nLess: Closing FG | 1,00,000\nCost of Goods Sold | 10,10,000\nAdd: Selling & Distribution Overheads | 75,000\nCost of Sales | 10,85,000\nAdd : Profit | 150000\nSales | 12,35,000\nAdjustments are items marked in “Blue” Color",
    "cite": "Module 3, slide 39"
   },
   {
@@ -1756,7 +1756,7 @@
    "module": 3,
    "slide": 44,
    "heading": "Cost Allocation & Cost Apportionment",
-   "text": "How is Product Cost per unit is arrived ?\nCost Allocation & Cost Apportionment\nA Cloth Manufacturing Company has 3 Departments : Stitching, Finishing & Canteen\nDenim Material Cost is Rs. 400 / Unit and Direct Labor cost is Rs. 200 / Unit\nThe Stitching department uses specialized industrial sewing machines. The monthly maintenance contract for these specific sewing machines costs ₹15,000.\nThe total monthly electricity bill for the entire factory building is ₹30,000. Number of Electrical Points are 30 (Stitching Dept.: 15, Finishing Dept. : 10 & Canteen : 5)\nCanteen Dept. cost is Rs. 15,000\nParticulars\nTotal Cost\nStitching Dept.\nFinishing Dept.\nCanteen Dept.\nRemarks\nMaintenance Contract for Sewing Machines\n15,000\nCost Allocation\nElectricity Cost\n30,000\n10,000\n5,000\nCost Apportionment (based upon Electrical Points in each Dept.)\nCanteen Cost\nTotal Primary Overheads – 1st Step\n60,000\n20,000",
+   "text": "How is Product Cost per unit is arrived ?\nCost Allocation & Cost Apportionment\nA Cloth Manufacturing Company has 3 Departments : Stitching, Finishing & Canteen\nDenim Material Cost is Rs. 400 / Unit and Direct Labor cost is Rs. 200 / Unit\nThe Stitching department uses specialized industrial sewing machines. The monthly maintenance contract for these specific sewing machines costs ₹15,000.\nThe total monthly electricity bill for the entire factory building is ₹30,000. Number of Electrical Points are 30 (Stitching Dept.: 15, Finishing Dept. : 10 & Canteen : 5)\nCanteen Dept. cost is Rs. 15,000\nParticulars | Total Cost | Stitching Dept. | Finishing Dept. | Canteen Dept. | Remarks\nMaintenance Contract for Sewing Machines | 15,000 | 15,000 | - | - | Cost Allocation\nElectricity Cost | 30,000 | 15,000 | 10,000 | 5,000 | Cost Apportionment (based upon Electrical Points in each Dept.)\nCanteen Cost | 15,000 | - | - | 15,000 | Cost Allocation\nTotal Primary Overheads – 1st Step | 60,000 | 30,000 | 10,000 | 20,000 | -",
    "cite": "Module 3, slide 44"
   },
   {
@@ -1767,7 +1767,7 @@
    "module": 3,
    "slide": 45,
    "heading": "Cost Reapportionment & Cost Absorption",
-   "text": "Cost Reapportionment & Cost Absorption\nParticulars\nTotal Cost\nStitching Dept.\nFinishing Dept.\nCanteen Dept.\nTotal Primary Overheads – 1st Step\n60,000\n30,000\n10,000\n20,000\nCanteen Cost –reapportionment – 2nd Step\n0\n15,000\n5,000\n-20,000\nFinal Allocated & Apportioned Overheads – 3rd Step\n45,000\nTotal Labor Hours as given (B)\n300\n150\nOverheads Absoorption Rate (C = A / B) – 4th Step\n100\nLabour Hour / Denim as given (D)\n0.5\n0.25\nAbsorbed Overhead per Unit (E = C X D) – 5th Step\n75\n25\nNumber of Employees :Stitching Dept : 30, Finishing Dept. : 10\nNumber of Labor Hours : Stitching Dept : 300, Finishing Dept. : 150\nLabor Hours per Denim : Stitching : 0.5 , Finishing : 0.25",
+   "text": "Cost Reapportionment & Cost Absorption\nParticulars | Total Cost | Stitching Dept. | Finishing Dept. | Canteen Dept.\nTotal Primary Overheads – 1st Step | 60,000 | 30,000 | 10,000 | 20,000\nCanteen Cost –reapportionment – 2nd Step | 0 | 15,000 | 5,000 | -20,000\nFinal Allocated & Apportioned Overheads – 3rd Step | 60,000 | 45,000 | 15,000 | 0\nTotal Labor Hours as given (B) | - | 300 | 150 | -\nOverheads Absoorption Rate (C = A / B) – 4th Step | - | 150 | 100 | -\nLabour Hour / Denim as given (D) | - | 0.5 | 0.25 | -\nAbsorbed Overhead per Unit (E = C X D) – 5th Step | - | 75 | 25 | -\nNumber of Employees :Stitching Dept : 30, Finishing Dept. : 10\nNumber of Labor Hours : Stitching Dept : 300, Finishing Dept. : 150\nLabor Hours per Denim : Stitching : 0.5 , Finishing : 0.25",
    "cite": "Module 3, slide 45"
   },
   {
@@ -1778,7 +1778,7 @@
    "module": 3,
    "slide": 46,
    "heading": "Final Product Cost",
-   "text": "Final Product Cost\nParticulars\nTotal Cost Per Unit\nDirect Material Cost\n400\nDirect labor Cost\n200\nStitching Dept. Overheads\n75\nFinishing Dept. Overheads\n25\nTotal Product Cost\n700",
+   "text": "Final Product Cost\nParticulars | Total Cost Per Unit\nDirect Material Cost | 400\nDirect labor Cost | 200\nStitching Dept. Overheads | 75\nFinishing Dept. Overheads | 25\nTotal Product Cost | 700",
    "cite": "Module 3, slide 46"
   },
   {
@@ -1789,7 +1789,7 @@
    "module": 3,
    "slide": 47,
    "heading": "Classroom Exercise",
-   "text": "Classroom Exercise\nA Company has two Production Departments (A and B) and one Service Department (X). The management wants to calculate the overhead absorption rate for the production departments based on the following operating data from last month.\n1. Directly Identified Departmental Costs:\nIndirect Wages: ₹3,000 (Specifically allocated to Service Department X).\n2. Shared Factory Overheads (To be Apportioned):\nFactory Rent: ₹10,000\nElectric Power: ₹6,000\nDepreciation on Machinery: ₹4,000\n3. Departmental Available Bases:\nBasis / Criteria\nDept A\nDept B\nDept X\nTotal\nFloor Area (sq. ft.)\n400\n300\n1,000\nHorse Power (HP) of Machines\n30\n20\n10\n60\nValue of Machinery (₹)\n50,000\n30,000\n20,000\n10,00,000\nMachine Hours Worked (hrs)\n500\n—\n1,500\nThe expenses of Service Dept. X are re-apportioned to Production Dept. A and B in the ratio of 6:4.",
+   "text": "Classroom Exercise\nA Company has two Production Departments (A and B) and one Service Department (X). The management wants to calculate the overhead absorption rate for the production departments based on the following operating data from last month.\n1. Directly Identified Departmental Costs:\nIndirect Wages: ₹3,000 (Specifically allocated to Service Department X).\n2. Shared Factory Overheads (To be Apportioned):\nFactory Rent: ₹10,000\nElectric Power: ₹6,000\nDepreciation on Machinery: ₹4,000\n3. Departmental Available Bases: | - | - | - | -\nBasis / Criteria | Dept A | Dept B | Dept X | Total\nFloor Area (sq. ft.) | 400 | 300 | 300 | 1,000\nHorse Power (HP) of Machines | 30 | 20 | 10 | 60\nValue of Machinery (₹) | 50,000 | 30,000 | 20,000 | 10,00,000\nMachine Hours Worked (hrs) | 1,000 | 500 | — | 1,500\nThe expenses of Service Dept. X are re-apportioned to Production Dept. A and B in the ratio of 6:4.",
    "cite": "Module 3, slide 47"
   },
   {
@@ -1799,8 +1799,8 @@
    "kind": "module",
    "module": 3,
    "slide": 48,
-   "heading": "Particulars (Classroom Exercise)",
-   "text": "Classroom Exercise\nParticulars\nDept A\nDept B\nDept X\nTotal\nBasis of Apportionment\nIndirect Wages\n3000\n3,000\nDirect Allocation\nFactory Rent\n4000\n10,000\nFloor Area\nElectric Power\n2,000\n1,000\n6,000\nHP of Machines\nDepreciation\n1,200\n800\n4,000\nValue of Machinery\nTotal Primary Overheads – 1st Step\n9,000\n6,200\n7800\n23,000\nReapportionment of X – 2nd Step\n4,680\n3,120\n-7800\n6 : 4 Ratio\nFinal Allocated & Apportioned Overheads – 3rd Step\n13,680\n9,320\nMachine Hours\n500\nOverhead Absorption Rate – 4th Step\n13.68\n18.64",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nParticulars | Dept A | Dept B | Dept X | Total | Basis of Apportionment\nIndirect Wages | - | - | 3000 | 3,000 | Direct Allocation\nFactory Rent | 4000 | 3000 | 3000 | 10,000 | Floor Area\nElectric Power | 3,000 | 2,000 | 1,000 | 6,000 | HP of Machines\nDepreciation | 2,000 | 1,200 | 800 | 4,000 | Value of Machinery\nTotal Primary Overheads – 1st Step | 9,000 | 6,200 | 7800 | 23,000 | -\nReapportionment of X – 2nd Step | 4,680 | 3,120 | -7800 | - | 6 : 4 Ratio\nFinal Allocated & Apportioned Overheads – 3rd Step | 13,680 | 9,320 | - | - | -\nMachine Hours | 1,000 | 500 | - | - | -\nOverhead Absorption Rate – 4th Step | 13.68 | 18.64 | - | - | -",
    "cite": "Module 3, slide 48"
   },
   {
@@ -1888,7 +1888,7 @@
    "module": 4,
    "slide": 11,
    "heading": "Economic Batch Quantity (Batch Costing)",
-   "text": "Batch Costing\nEconomic Batch Quantity\nThe goal of EBQ is to find the \"sweet spot\" production size that keeps your total expenses (Set Up Costs and Carrying Costs) as low as possible.\nSetup Costs (The cost of starting): Every time you start a new batch, you lose money setting up machines, cleaning equipment, or prepping tools.\nSmaller the Batch Size, More Number of Batches and higher Set Up Cost\nHolding / Carrying Costs (The cost of storing): Once a batch is finished, you have to store the extra items in a warehouse until they sell, which costs money for space, insurance, and inventory management.\nBigger the Batch size,, you produce too much inventory at once, causing your holding costs to skyrocket.\nAnnual Demand\n10,000\nSet Up Cost / Batch\n400\nHolding Cost Per Unit Per Year\n2\nCalculate EBQ",
+   "text": "Batch Costing\nEconomic Batch Quantity\nThe goal of EBQ is to find the \"sweet spot\" production size that keeps your total expenses (Set Up Costs and Carrying Costs) as low as possible.\nSetup Costs (The cost of starting): Every time you start a new batch, you lose money setting up machines, cleaning equipment, or prepping tools.\nSmaller the Batch Size, More Number of Batches and higher Set Up Cost\nHolding / Carrying Costs (The cost of storing): Once a batch is finished, you have to store the extra items in a warehouse until they sell, which costs money for space, insurance, and inventory management.\nBigger the Batch size,, you produce too much inventory at once, causing your holding costs to skyrocket.\nAnnual Demand | 10,000\nSet Up Cost / Batch | 400\nHolding Cost Per Unit Per Year | 2\nCalculate EBQ | -",
    "cite": "Module 4, slide 11"
   },
   {
@@ -1910,7 +1910,7 @@
    "module": 4,
    "slide": 16,
    "heading": "Contract Costing : ABREL Case Study",
-   "text": "Contract Costing : Process\nContract Costing : ABREL Case Study\nParticulars\n2021-22\n2022-23\n2023-24\n2024-25\n2025-26\nSales – Rs. Crore\n4,131\n3,832\n1,101\n1,219\n407\nNet Profit– Rs. Crore\n162\n265\n60\n-157\n-115\nCurrent Share Price\n1,231\nATH Share Price\n3,140\nROCE\n-4.48%\nROE\n-2.64%\nAdvance from Customers (Liability Side ) – Rs. Crore\n607\n1,484\n2,117\n3,822\n6,657\nInventory (Asset Side) – Rs. Crore\n2,331\n3,256\n4,726\n8,943\n11,060\nWould you like to buy share of this Company ?\nWhy ABREL is not able to book sales of Apartment completed ?",
+   "text": "Contract Costing : Process\nContract Costing : ABREL Case Study\nParticulars | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26\nSales – Rs. Crore | 4,131 | 3,832 | 1,101 | 1,219 | 407\nNet Profit– Rs. Crore | 162 | 265 | 60 | -157 | -115\nCurrent Share Price | - | - | - | - | 1,231\nATH Share Price | - | - | - | - | 3,140\nROCE | - | - | - | - | -4.48%\nROE | - | - | - | - | -2.64%\nAdvance from Customers (Liability Side ) – Rs. Crore | 607 | 1,484 | 2,117 | 3,822 | 6,657\nInventory (Asset Side) – Rs. Crore | 2,331 | 3,256 | 4,726 | 8,943 | 11,060\nWould you like to buy share of this Company ?\nWhy ABREL is not able to book sales of Apartment completed ?",
    "cite": "Module 4, slide 16"
   },
   {
@@ -1987,7 +1987,7 @@
    "module": 4,
    "slide": 28,
    "heading": "Process Costing : Normal & Abnormal Loss",
-   "text": "Process Costing : Normal & Abnormal Loss\nIn process costing, a loss refers to the shrinkage, spoilage, or evaporation of raw materials that occurs during production.\nBecause production is continuous, some material loss is unavoidable, while other losses are due to unexpected inefficiencies.\nTo maintain accurate cost tracking, accounting splits these into normal loss and abnormal loss.\nFeature\nNormal Loss\nAbnormal Loss\nDefinition\nUnavoidable loss inherent to the production process under efficient operating conditions.\nAvoidable loss caused by unexpected or unusual operational inefficiencies.\nCauses\nPredictable :\nEvaporation, chemical shrinkage, natural scrap\nUnpredictable:\nMachine breakdowns, power outages, substandard raw materials, or operator errors.\nAccounting\nTreatment\nAbsorbed by the good production units as part of product cost.\nWritten off immediately to the Income Statement (P&L account) as a period expense.",
+   "text": "Process Costing : Normal & Abnormal Loss\nIn process costing, a loss refers to the shrinkage, spoilage, or evaporation of raw materials that occurs during production.\nBecause production is continuous, some material loss is unavoidable, while other losses are due to unexpected inefficiencies.\nTo maintain accurate cost tracking, accounting splits these into normal loss and abnormal loss.\nFeature | Normal Loss | Abnormal Loss\nDefinition | Unavoidable loss inherent to the production process under efficient operating conditions. | Avoidable loss caused by unexpected or unusual operational inefficiencies.\nCauses | Predictable : Evaporation, chemical shrinkage, natural scrap | Unpredictable: Machine breakdowns, power outages, substandard raw materials, or operator errors.\nAccounting Treatment | Absorbed by the good production units as part of product cost. | Written off immediately to the Income Statement (P&L account) as a period expense.",
    "cite": "Module 4, slide 28"
   },
   {
@@ -2031,7 +2031,7 @@
    "module": 4,
    "slide": 33,
    "heading": "Operation / Service Costing",
-   "text": "Operation / Service Costing\nOperation / Service Costing\nOperation or service costing (also called operating costing) is a cost accounting method used to find the total expense of delivering an intangible service rather than manufacturing a physical product.\nBusinesses track labor, equipment, and overhead costs, dividing them by the total number of service units delivered.\nIndustry\nService Type\nCost Unit Example\nTransport\nBuses / Trucks\nPassenger-kilometer or Tonne-kilometer\nHealthcare\nHospitals\nPatient-bed-day\nHospitality\nHotel\nRoom-day or Guest-night\nUtilities\nElectricity / Water\nKilowatt-hour (kWh) / 1,000 liters\nFood Service\nCanteens\nPer meal or per item",
+   "text": "Operation / Service Costing\nOperation / Service Costing\nOperation or service costing (also called operating costing) is a cost accounting method used to find the total expense of delivering an intangible service rather than manufacturing a physical product.\nBusinesses track labor, equipment, and overhead costs, dividing them by the total number of service units delivered.\nIndustry | Service Type | Cost Unit Example\nTransport | Buses / Trucks | Passenger-kilometer or Tonne-kilometer\nHealthcare | Hospitals | Patient-bed-day\nHospitality | Hotel | Room-day or Guest-night\nUtilities | Electricity / Water | Kilowatt-hour (kWh) / 1,000 liters\nFood Service | Canteens | Per meal or per item",
    "cite": "Module 4, slide 33"
   },
   {
@@ -2042,7 +2042,7 @@
    "module": 4,
    "slide": 34,
    "heading": "Total Cost of Operating Bus for a month",
-   "text": "A Travel Co. operates a commercial bus between City A and City B. Based upon following data, prepare :\nTotal Cost of Operating Bus for a month\nTotal Cost Per Kilometre\nTicket Price Per Passenger with 20% Margin on Ticket Cost\nClassroom Exercise\nOperating Details\nFigures / Metrics\nDistance of a single one-way trip\n50 kilometres\nRound trips per day completed\n2 round trips (4 one-way journeys daily)\nDays operated during the month\n25 days\nSeating capacity of the bus\n40 passengers\nAverage seating capacity utilized\n80% capacity on all journeys\nCost Details\nAmount (Rs.)\nDriver , Conductor & Managerial Salary\n50,000 Per Month\nDiesel & Lubricant Expenses\n12 per kilometre driven\nRepairs & Routine Maintenance\n3,500 per month\nAnnual Insurance of the bus\n24,000 per year\nAnnual Road Tax\n12,000 per year",
+   "text": "A Travel Co. operates a commercial bus between City A and City B. Based upon following data, prepare :\nTotal Cost of Operating Bus for a month\nTotal Cost Per Kilometre\nTicket Price Per Passenger with 20% Margin on Ticket Cost\nClassroom Exercise\nOperating Details | Figures / Metrics\nDistance of a single one-way trip | 50 kilometres\nRound trips per day completed | 2 round trips (4 one-way journeys daily)\nDays operated during the month | 25 days\nSeating capacity of the bus | 40 passengers\nAverage seating capacity utilized | 80% capacity on all journeys\nCost Details | Amount (Rs.)\nDriver , Conductor & Managerial Salary | 50,000 Per Month\nDiesel & Lubricant Expenses | 12 per kilometre driven\nRepairs & Routine Maintenance | 3,500 per month\nAnnual Insurance of the bus | 24,000 per year\nAnnual Road Tax | 12,000 per year",
    "cite": "Module 4, slide 34"
   },
   {
@@ -2053,7 +2053,7 @@
    "module": 4,
    "slide": 36,
    "heading": "Marginal Cost (Basic Terms of Cost Accounting)",
-   "text": "Marginal Costing & Break-Even Analysis\nBasic Terms of Cost Accounting\nMarginal Cost\nThe extra cost incurred to produce just one additional unit of output.\nMarginal Cost = Change in Total Cost / Change in Quantity\nQuantity\nTotal Cost\n0\n90\n-\n1\n100\n10\n2\n120\n20\n3\n150\n30\n4\n190\n40\n5\n240\n50\n6\n300\n60\n7\n450",
+   "text": "Marginal Costing & Break-Even Analysis\nBasic Terms of Cost Accounting\nMarginal Cost\nThe extra cost incurred to produce just one additional unit of output.\nMarginal Cost = Change in Total Cost / Change in Quantity\nMarginal Cost | - | -\nQuantity | Total Cost | Marginal Cost\n0 | 90 | -\n1 | 100 | 10\n2 | 120 | 20\n3 | 150 | 30\n4 | 190 | 40\n5 | 240 | 50\n6 | 300 | 60\n7 | 450 | 150",
    "cite": "Module 4, slide 36"
   },
   {
@@ -2064,7 +2064,7 @@
    "module": 4,
    "slide": 37,
    "heading": "Marginal Cost (Basic Terms of Cost Accounting)",
-   "text": "Basic Terms of Cost Accounting\nMarginal Cost\nOrganizations keeps on producing more till Marginal Revenue (MR) = Marginal Cost (MC)\nAt MR= MC , Total Profit is highest\nQuantity\nTotal Cost\n0\n90\n-\n1\n100\n10\n2\n120\n20\n3\n150\n30\n4\n190\n40\n5\n240\n50\n6\n300\n60\n7\n450\nMarginal Revenue\nTotal Revenue\n200\n250\n350\nTotal Profit\n-90\n-50\n-20\n-100\nWhy not stop producing when Quantity sold is 4 and Profit is highest ?",
+   "text": "Basic Terms of Cost Accounting\nMarginal Cost\nOrganizations keeps on producing more till Marginal Revenue (MR) = Marginal Cost (MC)\nAt MR= MC , Total Profit is highest\nMarginal Cost | - | -\nQuantity | Total Cost | Marginal Cost\n0 | 90 | -\n1 | 100 | 10\n2 | 120 | 20\n3 | 150 | 30\n4 | 190 | 40\n5 | 240 | 50\n6 | 300 | 60\n7 | 450 | 150\nMarginal Revenue | - | -\nQuantity | Total Revenue | Marginal Revenue\n0 | 0 | -\n1 | 50 | 50\n2 | 100 | 50\n3 | 150 | 50\n4 | 200 | 50\n5 | 250 | 50\n6 | 300 | 50\n7 | 350 | 50\nTotal Profit\n-90\n-50\n-20\n0\n10\n-100\nWhy not stop producing when Quantity sold is 4 and Profit is highest ?",
    "cite": "Module 4, slide 37"
   },
   {
@@ -2163,7 +2163,7 @@
    "module": 5,
    "slide": 11,
    "heading": "India Government Budget",
-   "text": "India Government Budget\nBudget Component\n2026-27 Rs. Crore\nI. Total Receipts (Non-Debt)\n3,651,547\n1. Tax Revenue (Net to Centre)\n2,866,922\n2. Non-Tax Revenue\n666,228\n3. Capital Receipts (Non-Debt)\n118,397\nII. Total Expenditure\n5,347,315\n1. Revenue Expenditure\n4,125,494\n2. Capital Expenditure (Capex)\n1,221,821\nIII. Fiscal Indicators\n1. Fiscal Deficit\n1,695,768\n2. Fiscal Deficit (% of GDP)\n4.3%\nGet funded through issue of Government Securities & Bonds as well as available fund in PPF , NSC etc.",
+   "text": "India Government Budget\nBudget Component | 2026-27 Rs. Crore\nI. Total Receipts (Non-Debt) | 3,651,547\n1. Tax Revenue (Net to Centre) | 2,866,922\n2. Non-Tax Revenue | 666,228\n3. Capital Receipts (Non-Debt) | 118,397\nII. Total Expenditure | 5,347,315\n1. Revenue Expenditure | 4,125,494\n2. Capital Expenditure (Capex) | 1,221,821\nIII. Fiscal Indicators | -\n1. Fiscal Deficit | 1,695,768\n2. Fiscal Deficit (% of GDP) | 4.3%\nGet funded through issue of Government Securities & Bonds as well as available fund in PPF , NSC etc.",
    "cite": "Module 5, slide 11"
   },
   {
@@ -2229,7 +2229,7 @@
    "module": 5,
    "slide": 20,
    "heading": "Functional Budgets : Production Budget",
-   "text": "Functional Budgets\nOperating Budget\nFinancial Budget\nFunctional Budgets : Production Budget\nCost Element\nLast Year's Actuals (2025) (INR)\nInflation Rate (%)\nInflation Value Adjustment (INR)\nTraditional Budget (2026) (INR)\nOther Adjustment\nDirect Materials\n2,000,000\n6\n120,000\n2,120,000\nDirect Labor\n1,200,000\n72,000\n1,272,000\nIncrease in number of workmen by 5%\n1,335,600\nFactory Power\n500,000\n30,000\n530,000\nReduction in Power by 15% due to newly purchased Machine\n450,500\nConsumable Stores\n150,000\n9,000\n159,000\nRepairs & Maintenance\n250,000\n15,000\n265,000\nFactory Rent & Insurance\n400,000\n24,000\n424,000\nTotal Production Budget\n4,500,000\n270,000\n4,77,0000\n4,754,100\nIncrease in Budget by 5.6%",
+   "text": "Functional Budgets\nOperating Budget\nFinancial Budget\nFunctional Budgets : Production Budget\nCost Element | Last Year's Actuals (2025) (INR) | Inflation Rate (%) | Inflation Value Adjustment (INR) | Traditional Budget (2026) (INR) | Other Adjustment | Traditional Budget (2026) (INR)\nDirect Materials | 2,000,000 | 6 | 120,000 | 2,120,000 | - | 2,120,000\nDirect Labor | 1,200,000 | 6 | 72,000 | 1,272,000 | Increase in number of workmen by 5% | 1,335,600\nFactory Power | 500,000 | 6 | 30,000 | 530,000 | Reduction in Power by 15% due to newly purchased Machine | 450,500\nConsumable Stores | 150,000 | 6 | 9,000 | 159,000 | - | 159,000\nRepairs & Maintenance | 250,000 | 6 | 15,000 | 265,000 | - | 265,000\nFactory Rent & Insurance | 400,000 | 6 | 24,000 | 424,000 | - | 424,000\nTotal Production Budget | 4,500,000 | 6 | 270,000 | 4,77,0000 | - | 4,754,100\nIncrease in Budget by 5.6%",
    "cite": "Module 5, slide 20"
   },
   {
@@ -2250,8 +2250,8 @@
    "kind": "module",
    "module": 5,
    "slide": 22,
-   "heading": "Month (Classroom Exercise)",
-   "text": "Classroom Exercise\nApex Traders is a retail business preparing its cash budget for three months: April, May, and June 2027. Using the data provided below.\nPrepare the cash budget based upon following data (Arrive at Closing Cash Balance for each month)\nMonth\nTotal Sales\nTotal Purchases\nOffice Expenses\nMarch – Actual\n1,00,000\n60,000\n10,000\nApril - Budgeted\n1,20,000\n70,000\n12,000\nMay - Budgeted\n1,50,000\n80,000\n15,000\nJune - Budgeted\n1,40,000\n75,000\n14,000\nAdjustments:\nSales Collection: All sales are on credit and are collected exactly one month later (e.g., March sales are collected in April).\nPayment for Purchases: Suppliers are paid exactly one month after the purchase (e.g., March purchases are paid in April).\nExpenses: Office expenses are paid in the same month they occur.\nOpening Cash: The cash balance on 1st April 2027 is estimated to be ₹30,000.",
+   "heading": "Classroom Exercise",
+   "text": "Classroom Exercise\nApex Traders is a retail business preparing its cash budget for three months: April, May, and June 2027. Using the data provided below.\nPrepare the cash budget based upon following data (Arrive at Closing Cash Balance for each month)\nMonth | Total Sales | Total Purchases | Office Expenses\nMarch – Actual | 1,00,000 | 60,000 | 10,000\nApril - Budgeted | 1,20,000 | 70,000 | 12,000\nMay - Budgeted | 1,50,000 | 80,000 | 15,000\nJune - Budgeted | 1,40,000 | 75,000 | 14,000\nAdjustments:\nSales Collection: All sales are on credit and are collected exactly one month later (e.g., March sales are collected in April).\nPayment for Purchases: Suppliers are paid exactly one month after the purchase (e.g., March purchases are paid in April).\nExpenses: Office expenses are paid in the same month they occur.\nOpening Cash: The cash balance on 1st April 2027 is estimated to be ₹30,000.",
    "cite": "Module 5, slide 22"
   },
   {
@@ -2261,8 +2261,8 @@
    "kind": "module",
    "module": 5,
    "slide": 23,
-   "heading": "Particulars (Classroom Exercise)",
-   "text": "Classroom Exercise\nParticulars\nApril\nMay\nJune\nOpening Cash\n30000\n58,000\n93,000\nSales Collection for the Previous Month\n100000\n120000\n150000\nTotal Cash Available\n130000\n178000\n243000\nPurchases payment for the Previous Month\n60,000\n70,000\n80,000\nOffice Expenses\n12,000\n15,000\n14000\nTotal Cash Expenses\n72,000\n85,000\n94,000\nClosing Cash Balance\n149,000",
+   "heading": "Particulars | April | May | June (Classroom Exercise)",
+   "text": "Classroom Exercise\nParticulars | April | May | June\nOpening Cash | 30000 | 58,000 | 93,000\nSales Collection for the Previous Month | 100000 | 120000 | 150000\nTotal Cash Available | 130000 | 178000 | 243000\nPurchases payment for the Previous Month | 60,000 | 70,000 | 80,000\nOffice Expenses | 12,000 | 15,000 | 14000\nTotal Cash Expenses | 72,000 | 85,000 | 94,000\nClosing Cash Balance | 58,000 | 93,000 | 149,000",
    "cite": "Module 5, slide 23"
   },
   {
@@ -2295,7 +2295,7 @@
    "module": 5,
    "slide": 26,
    "heading": "Approach B: The Zero-Based Budgeting Way (ZBB) (Zero Based Budgeting)",
-   "text": "Zero Based Budgeting\nApproach B: The Zero-Based Budgeting Way (ZBB)\nYou start with a blank spreadsheet. Your starting budget is ₹0. You cannot say, \"We spent this last year. ” Instead, you must break your department down into separate activities (called Decision Packages) and justify the cost and expected return of every single rupee from scratch.\nYou pitch your budget to the CFO item by item:\nSR No.\nDecision Packages\nJustification\nCost\nVerdict\n1\nWebsite Maintenance & SEO\nOur website brings in 60% of our customers.\nRs. 3 Lakh\nApproved\n(High priority).\n2\nAttending the Annual Industry Expo\nWe spent ₹4 Lakhs on this last year, but it only generated 2 leads. We want to do it again to keep up appearances.\nRs. 4 Lakh\nRejected or Reduced\n(Low ROI. The zero-base forces you to cut it).\n3\nNew Digital Performance Ads\nLaunching targeted social media campaigns to drive immediate sales for the new app.\nRs. 5 Lakh\n(Clear, justifiable revenue growth).",
+   "text": "Zero Based Budgeting\nApproach B: The Zero-Based Budgeting Way (ZBB)\nYou start with a blank spreadsheet. Your starting budget is ₹0. You cannot say, \"We spent this last year. ” Instead, you must break your department down into separate activities (called Decision Packages) and justify the cost and expected return of every single rupee from scratch.\nYou pitch your budget to the CFO item by item:\nSR No. | Decision Packages | Justification | Cost | Verdict\n1 | Website Maintenance & SEO | Our website brings in 60% of our customers. | Rs. 3 Lakh | Approved (High priority).\n2 | Attending the Annual Industry Expo | We spent ₹4 Lakhs on this last year, but it only generated 2 leads. We want to do it again to keep up appearances. | Rs. 4 Lakh | Rejected or Reduced (Low ROI. The zero-base forces you to cut it).\n3 | New Digital Performance Ads | Launching targeted social media campaigns to drive immediate sales for the new app. | Rs. 5 Lakh | Approved (Clear, justifiable revenue growth).",
    "cite": "Module 5, slide 26"
   },
   {
@@ -2427,7 +2427,7 @@
    "module": null,
    "slide": 3,
    "heading": "Tutorial 2.1",
-   "text": "Tutorial 2.1\n1. Current Assets generally get converted into cash within ?\n1 Year\n2 Years\nMore than 2 Years\n2. Which of the following is a Current Asset:\nA) Share Capital\nB) Accounts Payable\nC) Vehicles\nD) Inventory\n3. How Current Assets are different from Current Liabilities ?\n4. What is Depreciation expenses in Profit & Loss Account ?\n5. When is Dividend paid to Shareholders ?\n6. Why Share Capital is shown as “Liabilities” in Balance sheet ?\nSection A: (20 Marks, 2 Marks per Question)\n7. Give one example of Direct Cost ?\n8. Give one example of Operating Cost ?\n9. What is the difference between Direct Cost & Operating Cost ?\n10. What the term used for a cycle starting from purchase of raw material to receipt of money from Customer ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead\nP&L / BS\nDebit / Credit / Asset / Liability\nDebtors\nBS\nAsset\nCreditors\nLiability\nSalaries paid\nP&L\nDebit\nCommission received\nCredit\nLong Term Loans",
+   "text": "Tutorial 2.1\n1. Current Assets generally get converted into cash within ?\n1 Year\n2 Years\nMore than 2 Years\n2. Which of the following is a Current Asset:\nA) Share Capital\nB) Accounts Payable\nC) Vehicles\nD) Inventory\n3. How Current Assets are different from Current Liabilities ?\n4. What is Depreciation expenses in Profit & Loss Account ?\n5. When is Dividend paid to Shareholders ?\n6. Why Share Capital is shown as “Liabilities” in Balance sheet ?\nSection A: (20 Marks, 2 Marks per Question)\n7. Give one example of Direct Cost ?\n8. Give one example of Operating Cost ?\n9. What is the difference between Direct Cost & Operating Cost ?\n10. What the term used for a cycle starting from purchase of raw material to receipt of money from Customer ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead | P&L / BS | Debit / Credit / Asset / Liability\nDebtors | BS | Asset\nCreditors | BS | Liability\nSalaries paid | P&L | Debit\nCommission received | P&L | Credit\nLong Term Loans | BS | Liability",
    "cite": "Tutorials 1–5, slide 3"
   },
   {
@@ -2438,7 +2438,7 @@
    "module": null,
    "slide": 4,
    "heading": "Tutorial 2.2",
-   "text": "Tutorial 2.2\n1. Non Current Liability get paid within ?\n1 Year\n5 Years\nMore than 1 Year\n2. Which of the following is a Current Liability:\nA) Share Capital\nB) Accounts Payable\nC) Vehicles\nD) Inventory\n3. Profit is reported in debit side or credit side of Profit & Loss Account?\n4. What is Retained Earnings in Balance sheet ?\n5. Is it compulsory to pay the Dividend to Shareholders ?\n6. What is “Accrual” concept in Accounting ?\n7. When the Expense amount increases , do we debit the Expense Account or Credit the Expense Account ?\nSection A: (20 Marks, 2 Marks per Question)\n8. Indian Accounting Standard is based upon IFRS or US Gaap ?\n9. Business has paid Rent in cash. What will be the journal entry ?\n10. Explain concept of “Materiality” in Accounting ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead\nP&L / BS (Write anyone)\nDebit / Credit / Asset / Liability (Write anyone)\nRetained Earnings\nBS\nLiability\nShort Term Investments\nAsset\nSalaries Payable\nCommission Paid\nP&L\nDebit\nFurniture",
+   "text": "Tutorial 2.2\n1. Non Current Liability get paid within ?\n1 Year\n5 Years\nMore than 1 Year\n2. Which of the following is a Current Liability:\nA) Share Capital\nB) Accounts Payable\nC) Vehicles\nD) Inventory\n3. Profit is reported in debit side or credit side of Profit & Loss Account?\n4. What is Retained Earnings in Balance sheet ?\n5. Is it compulsory to pay the Dividend to Shareholders ?\n6. What is “Accrual” concept in Accounting ?\n7. When the Expense amount increases , do we debit the Expense Account or Credit the Expense Account ?\nSection A: (20 Marks, 2 Marks per Question)\n8. Indian Accounting Standard is based upon IFRS or US Gaap ?\n9. Business has paid Rent in cash. What will be the journal entry ?\n10. Explain concept of “Materiality” in Accounting ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead | P&L / BS (Write anyone) | Debit / Credit / Asset / Liability (Write anyone)\nRetained Earnings | BS | Liability\nShort Term Investments | BS | Asset\nSalaries Payable | BS | Liability\nCommission Paid | P&L | Debit\nFurniture | BS | Asset",
    "cite": "Tutorials 1–5, slide 4"
   },
   {
@@ -2449,7 +2449,7 @@
    "module": null,
    "slide": 5,
    "heading": "Tutorial 2.3",
-   "text": "Tutorial 2.3\n1. Current Liability get paid within ?\n1 Year\n5 Years\nMore than 1 Year\n2. Which of the following is a Non Current Liability:\nA) Share Capital\nB) Accounts Payable\nC) Term Loan\nD) Inventory\n3. Loss is reported in debit side or credit side of Profit & Loss Account?\n4. What is Retained Earnings in Balance sheet ?\n5. Is it compulsory to pay the Dividend to Shareholders ?\n6. What is “Accrual” concept in Accounting ?\n7. When the Liability amount increases , do we debit the Liability Account or Credit the Liability Account ?\nSection A: (20 Marks, 2 Marks per Question)\n8. Indian Accounting Standard is based upon IFRS or US Gaap ?\n9. Business has received Rent in cash. What will be the journal entry ?\n10. Explain concept of “Materiality” in Accounting ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead\nP&L / BS (Write anyone)\nDebit / Credit / Asset / Liability (Write anyone)\nRetained Earnings\nBS\nLiability\nLong Term Investments\nAsset\nSalaries Paid\nP&L\nDebit\nCommission Payable\nShare Capital",
+   "text": "Tutorial 2.3\n1. Current Liability get paid within ?\n1 Year\n5 Years\nMore than 1 Year\n2. Which of the following is a Non Current Liability:\nA) Share Capital\nB) Accounts Payable\nC) Term Loan\nD) Inventory\n3. Loss is reported in debit side or credit side of Profit & Loss Account?\n4. What is Retained Earnings in Balance sheet ?\n5. Is it compulsory to pay the Dividend to Shareholders ?\n6. What is “Accrual” concept in Accounting ?\n7. When the Liability amount increases , do we debit the Liability Account or Credit the Liability Account ?\nSection A: (20 Marks, 2 Marks per Question)\n8. Indian Accounting Standard is based upon IFRS or US Gaap ?\n9. Business has received Rent in cash. What will be the journal entry ?\n10. Explain concept of “Materiality” in Accounting ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead | P&L / BS (Write anyone) | Debit / Credit / Asset / Liability (Write anyone)\nRetained Earnings | BS | Liability\nLong Term Investments | BS | Asset\nSalaries Paid | P&L | Debit\nCommission Payable | BS | Liability\nShare Capital | BS | Liability",
    "cite": "Tutorials 1–5, slide 5"
   },
   {
@@ -2460,7 +2460,7 @@
    "module": null,
    "slide": 6,
    "heading": "Tutorial 2.4",
-   "text": "Tutorial 2.4\n1. Business Money gets blocked in ?\nCurrent Assets\nCurrent Liability\nNon Current Liability\n2. Which of the following is a Non Current Asset:\nA) Share Capital\nB) Accounts Payable\nC) Vehicles\nD) Inventory\n3. What will be Journal entry for Rent paid in Cash?\n4. What is Depreciation expenses in Profit & Loss Account ?\n5. What is the difference between Dividend & Interest ?\n6. Why Share Capital is shown as “Liabilities” in Balance sheet ?\nSection A: (20 Marks, 2 Marks per Question)\n7. Material Cost is a Direct Cost or Operating Cost ?\n8. What is Retained Earnings in Balance sheet ?\n9. What is the difference between Direct Cost & Operating Cost ?\n10. What the term used for a cycle starting from purchase of raw material to receipt of money from Customer ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead\nP&L / BS\nDebit / Credit / Asset / Liability\nShare Capital\nBS\nLiability\nCreditors\nSalaries Payable\nCommission received\nP&L\nCredit\nInventory\nAsset",
+   "text": "Tutorial 2.4\n1. Business Money gets blocked in ?\nCurrent Assets\nCurrent Liability\nNon Current Liability\n2. Which of the following is a Non Current Asset:\nA) Share Capital\nB) Accounts Payable\nC) Vehicles\nD) Inventory\n3. What will be Journal entry for Rent paid in Cash?\n4. What is Depreciation expenses in Profit & Loss Account ?\n5. What is the difference between Dividend & Interest ?\n6. Why Share Capital is shown as “Liabilities” in Balance sheet ?\nSection A: (20 Marks, 2 Marks per Question)\n7. Material Cost is a Direct Cost or Operating Cost ?\n8. What is Retained Earnings in Balance sheet ?\n9. What is the difference between Direct Cost & Operating Cost ?\n10. What the term used for a cycle starting from purchase of raw material to receipt of money from Customer ?\nSection B: (5 Marks)\nTabulate following items under Profit & Loss Account or Balance Sheet\nHead | P&L / BS | Debit / Credit / Asset / Liability\nShare Capital | BS | Liability\nCreditors | BS | Liability\nSalaries Payable | BS | Liability\nCommission received | P&L | Credit\nInventory | BS | Asset",
    "cite": "Tutorials 1–5, slide 6"
   },
   {
@@ -2570,7 +2570,7 @@
    "module": null,
    "slide": 2,
    "heading": "Tutorial 6",
-   "text": "Tutorial 6\nTutorial 6\nA1. Pass the necessary adjustment journal entries for the financial year ended 31st March, 2026.\nInterest on Loan from the Bank is due amounting to ₹10,000, but it has not been paid\nRent for the month of March 2026 amounting to ₹ 10,000 is accrued but have not been received yet\nInsurance Premium received by Insurance Company of Rs. 12,000 for October 2026 to September 2027.\nA2\n4. Where will Outstanding Expenses be shown in Final Accounts if it is given outside Trial Balance\nOptions : P&L Account Dr. Side / P&L Account Dr. Side & Balance sheet Liability side / P&L Account Cr. Side & Balance sheet Asset side\n5. Calculate COGS\nPurchased 10 phones (@ ₹10,000 each), Sold 8 phones (@ ₹15,000 each ), Closing Stock: 2 phones\nSection A: (15 Marks, 3 Marks per Question)\nSection B: (10 Marks)\nPrepare Manufacturing, Trading, Profit & Loss Account and Balance sheet from Trial Balance given :\nDebit Balances\nAmount (₹)\nCredit Balances\nPlant & Machinery\n1,80,000\nCapital Account\n3,75,000\nLand & Buildings\n3,00,000\nSales\n6,30,000\nOpening Stock of RM\n67,500\nSundry Creditors\n63,000\nPurchases of RM\n3,15,000\nBills Payable\n22,500\nSundry Debtors\n90,000\nBank Overdraft\n27,000\nWages (Factory)\n52,500\nProvision for Doubtful Debts\n4,500\nSalaries (Office)\n36,000\nFreight Inwards\n12,000\nFreight Outwards\n9,000\nInsurance\n6,000\nCash in Hand\n18,000\nBills Receivable\nTotal\n11,22,000",
+   "text": "Tutorial 6\nTutorial 6\nA1. Pass the necessary adjustment journal entries for the financial year ended 31st March, 2026.\nInterest on Loan from the Bank is due amounting to ₹10,000, but it has not been paid\nRent for the month of March 2026 amounting to ₹ 10,000 is accrued but have not been received yet\nInsurance Premium received by Insurance Company of Rs. 12,000 for October 2026 to September 2027.\nA2\n4. Where will Outstanding Expenses be shown in Final Accounts if it is given outside Trial Balance\nOptions : P&L Account Dr. Side / P&L Account Dr. Side & Balance sheet Liability side / P&L Account Cr. Side & Balance sheet Asset side\n5. Calculate COGS\nPurchased 10 phones (@ ₹10,000 each), Sold 8 phones (@ ₹15,000 each ), Closing Stock: 2 phones\nSection A: (15 Marks, 3 Marks per Question)\nSection B: (10 Marks)\nPrepare Manufacturing, Trading, Profit & Loss Account and Balance sheet from Trial Balance given :\nDebit Balances | Amount (₹) | - | Credit Balances | Amount (₹)\nPlant & Machinery | 1,80,000 | - | Capital Account | 3,75,000\nLand & Buildings | 3,00,000 | - | Sales | 6,30,000\nOpening Stock of RM | 67,500 | - | Sundry Creditors | 63,000\nPurchases of RM | 3,15,000 | - | Bills Payable | 22,500\nSundry Debtors | 90,000 | - | Bank Overdraft | 27,000\nWages (Factory) | 52,500 | - | Provision for Doubtful Debts | 4,500\nSalaries (Office) | 36,000 | - | - | -\nFreight Inwards | 12,000 | - | - | -\nFreight Outwards | 9,000 | - | - | -\nInsurance | 6,000 | - | - | -\nCash in Hand | 18,000 | - | - | -\nBills Receivable | 36,000 | - | - | -\nTotal | 11,22,000 | - | Total | 11,22,000",
    "cite": "Tutorial 6 (A4), slide 2"
   },
   {
@@ -2592,7 +2592,7 @@
    "module": null,
    "slide": 2,
    "heading": "Tutorial 7",
-   "text": "Tutorial 7\nTutorial 7\nFinancial Statement Analysis : Comparison of Company A’s Income for current year along with Last Year is called as “……. Analysis” ?\nFinancial Statement Analysis : Which statement gives Pie Chart view of Company’s Assets / Liabilities / Income / Expenses ?\nCompany A & Company B are in the same business. Company A’s Inventory Turnover Ratio is 12 whereas Company B’s Inventory Turnover Ratio is 6 . Which Company’s Inventory Turnover Ratio is favourable & why ?\nExplain 2 Methods along with Formula for calculating Capital Employed\nPE Ratio for Company A Stock is 15 whereas PE Ratio for Company B Stock is 30. Which Stock is more costlier and why ?\nSection A: (15 Marks, 3 Marks per Question)\nSection B : (10 Marks , 5 Marks per question)\n1A. Arrive at Current Ratio from following details.\n2A. Arrive at Debt Equity Ratio for Company A & B\nParticulars\nCompany A\nCompany B\nLong-Term Borrowings @ 10%\n10,00,000\n2,50,000\nEquity Share Capital\n8,00,000\n3,00,000\nReserves & Surplus\n2,00,000\nAmount (₹)\nOutstanding Expenses\n10,000\nSundry Creditors for Raw Material\n1,80,000\nInventory\n95,000\nPrepaid Expenses\nBills Payable\n20,000\nSundry Debtors for Finished Goods\n1,20,000\nBorrowings (To be payable in 1 Year)\n50,000\n1B. Do you think Sundry Creditors balance as shown above is comfortable (as compared to Sundry Debtors) if Raw Material Cost consists of 50% of Finished Goods Cost.\n2B. If Profit before Interest is Rs. 2 Lakh for Company A & Rs. 1 Lakh for Company B , which Company is better at managing Financial risk and why ? Financial risk to be judged based upon interest paying capacity. i.e. Profit before Interest as compared to Interest Cost",
+   "text": "Tutorial 7\nTutorial 7\nFinancial Statement Analysis : Comparison of Company A’s Income for current year along with Last Year is called as “……. Analysis” ?\nFinancial Statement Analysis : Which statement gives Pie Chart view of Company’s Assets / Liabilities / Income / Expenses ?\nCompany A & Company B are in the same business. Company A’s Inventory Turnover Ratio is 12 whereas Company B’s Inventory Turnover Ratio is 6 . Which Company’s Inventory Turnover Ratio is favourable & why ?\nExplain 2 Methods along with Formula for calculating Capital Employed\nPE Ratio for Company A Stock is 15 whereas PE Ratio for Company B Stock is 30. Which Stock is more costlier and why ?\nSection A: (15 Marks, 3 Marks per Question)\nSection B : (10 Marks , 5 Marks per question)\n1A. Arrive at Current Ratio from following details.\n2A. Arrive at Debt Equity Ratio for Company A & B\nParticulars | Company A | Company B\nLong-Term Borrowings @ 10% | 10,00,000 | 2,50,000\nEquity Share Capital | 8,00,000 | 3,00,000\nReserves & Surplus | 2,00,000 | 2,00,000\nParticulars | Amount (₹)\nOutstanding Expenses | 10,000\nSundry Creditors for Raw Material | 1,80,000\nInventory | 95,000\nPrepaid Expenses | 10,000\nBills Payable | 20,000\nSundry Debtors for Finished Goods | 1,20,000\nBorrowings (To be payable in 1 Year) | 50,000\n1B. Do you think Sundry Creditors balance as shown above is comfortable (as compared to Sundry Debtors) if Raw Material Cost consists of 50% of Finished Goods Cost.\n2B. If Profit before Interest is Rs. 2 Lakh for Company A & Rs. 1 Lakh for Company B , which Company is better at managing Financial risk and why ? Financial risk to be judged based upon interest paying capacity. i.e. Profit before Interest as compared to Interest Cost",
    "cite": "Tutorial 7 (A1, A4), slide 2"
   },
   {
@@ -2691,7 +2691,7 @@
    "module": null,
    "slide": 3,
    "heading": "Tutorial 9 Answers",
-   "text": "Tutorial 9 Answers\n1. E\n2. Material Requisition Note\n3. Batch Costing\n4. Interest Cost + Storage Costs + Insurance Charges + Obsolescence + Handling Costs\n5. Upon transfer of control / possession of the property to the buyer as per Ind AS 115\nSection A: (15 Marks, 3 Marks per Question)\n2.\nContract Account for the Period of ….\nSection B : (10 Marks , 5 Marks per question)\n1. Calculate Break Even Point for following :\nVariable Cost = Material Cost : ₹4,000 + Labor Cost : ₹2,000 = ₹ 6,000\nFixed Cost = Rent : ₹20,000 + Electricity : ₹5,000 + Insurance : ₹5,000 = ₹ 30,000\nSales Price per unit : ₹9,000\nContribution Per Unit = ₹ 9,000 - ₹ 6,000 = ₹ 3,000\nBEP = Fixed Cost / Contribution Per Unit = 30,000 / 3,000 = 10 Units\nParticulars\nAmount (₹)\nTo Materials sent to site\n10,00,000\nBy Materials at site (Closing)\n50,000\nTo Wages paid 5,00,000\nBy Work-in-Progress (WIP):\nAdd: Outstanding. 1,00,000\n6,00,000\nWork Certified (70% of 50L) 35,00,000\nTo Direct expenses\n2,00,000\nWork Uncertified 1,50,000\n36,50,000\nTo Notional Profit c/d\n19,00,000\nTotal\n37,00,000",
+   "text": "Tutorial 9 Answers\n1. E\n2. Material Requisition Note\n3. Batch Costing\n4. Interest Cost + Storage Costs + Insurance Charges + Obsolescence + Handling Costs\n5. Upon transfer of control / possession of the property to the buyer as per Ind AS 115\nSection A: (15 Marks, 3 Marks per Question)\n2.\nContract Account for the Period of ….\nSection B : (10 Marks , 5 Marks per question)\n1. Calculate Break Even Point for following :\nVariable Cost = Material Cost : ₹4,000 + Labor Cost : ₹2,000 = ₹ 6,000\nFixed Cost = Rent : ₹20,000 + Electricity : ₹5,000 + Insurance : ₹5,000 = ₹ 30,000\nSales Price per unit : ₹9,000\nContribution Per Unit = ₹ 9,000 - ₹ 6,000 = ₹ 3,000\nBEP = Fixed Cost / Contribution Per Unit = 30,000 / 3,000 = 10 Units\nParticulars | Amount (₹) | Particulars | Amount (₹)\nTo Materials sent to site | 10,00,000 | By Materials at site (Closing) | 50,000\nTo Wages paid 5,00,000 | - | By Work-in-Progress (WIP): | -\nAdd: Outstanding. 1,00,000 | 6,00,000 | Work Certified (70% of 50L) 35,00,000 | -\nTo Direct expenses | 2,00,000 | Work Uncertified 1,50,000 | 36,50,000\nTo Notional Profit c/d | 19,00,000 | - | -\nTotal | 37,00,000 | Total | 37,00,000",
    "cite": "Tutorial 9 (A1, A4), slide 3"
   },
   {
@@ -2713,7 +2713,7 @@
    "module": null,
    "slide": 3,
    "heading": "Tutorial 9 Answers",
-   "text": "Tutorial 9 Answers\n1.\n2. Job Time Card\n3. Operating Costing / Service Costing\n4. Retention Money\n5. Ind AS 115 (Revenue from Contracts with Customers)\nSection A: (15 Marks, 3 Marks per Question)\n2.\nSection B : (10 Marks , 5 Marks per question)\n1\nCost Sheet for 1,000 Brochures\nParticulars\nWorking / Basis\nAmount (₹)\nCost per Brochure (₹)\nDirect Materials Consumed\n5,000\n5\nDirect Labour\n200 Hours X 15\n3,000\n3\nDirect Expenses\n1,000\nPrime Cost\n9,000\n9\nAdd: Factory Overheads\n50% of Direct Labour\n1,500\n1.5\nWorks Cost (Factory Cost)\n10,500\n10.5\nAdd: Admin Overheads\n10% of Works Cost\n1,050\n1.05\nTotal Cost (Cost of Production / Sales)\n11,550\n11.55\nAdd: Profit Markup\n20% of Total Cost\n2,310\n2.31\nFinal Invoice Price (Selling Price)\n13,860\n13.86\n1. Normal Loss and Abnormal Loss Units\nTotal Input Introduced: 5,000 units\nNormal Loss (10% of Input): 500 Units\nExpected Good Output: 4500 Units\nActual Good Output: 4,000 units\nAbnormal Loss: 500 Units\n2. Total Net Process Cost & Cost per Equivalent Unit\nGross Process Cost: DM + DL + Ohds. = 1,00,000 + 30,000 + 25,000 = 1,55,000\nLess: Scrap Realizable Value of Normal Loss = 500 x 2 = 1000\nTotal Net Process Cost: Rs. 1,54,000\nCost per Equivalent Good Unit: Total Net Process Cost / Expected Output = 1,54,000 / 4500 = 34.22\n3. Financial Valuation of Good Units and Abnormal Loss\nValue of Completed Good Units (4,000 units): 4000 x 34.22 = 1,36,889\nValue of Abnormal Loss (500 units): 500 X 34.22 = 17,111\n4. Process Accounting T-Ledger Account\nUnits\nDr. Amount (₹)\nCr. Particulars\nCr. Amount (₹)\nTo Direct Materials\n1,00,000\nBy Normal Loss A/c\n500\nTo Direct Labour\n30,000\nBy Abnormal Loss A/c\n17,111\nTo Manufacturing Overheads\n25,000\nBy Output Transferred A/c\n4,000\n1,36,889\nTotal\n1,55,000",
+   "text": "Tutorial 9 Answers\n1.\n2. Job Time Card\n3. Operating Costing / Service Costing\n4. Retention Money\n5. Ind AS 115 (Revenue from Contracts with Customers)\nSection A: (15 Marks, 3 Marks per Question)\n2.\nSection B : (10 Marks , 5 Marks per question)\n1\nCost Sheet for 1,000 Brochures | - | - | -\nParticulars | Working / Basis | Amount (₹) | Cost per Brochure (₹)\nDirect Materials Consumed | - | 5,000 | 5\nDirect Labour | 200 Hours X 15 | 3,000 | 3\nDirect Expenses | - | 1,000 | 1\nPrime Cost | - | 9,000 | 9\nAdd: Factory Overheads | 50% of Direct Labour | 1,500 | 1.5\nWorks Cost (Factory Cost) | - | 10,500 | 10.5\nAdd: Admin Overheads | 10% of Works Cost | 1,050 | 1.05\nTotal Cost (Cost of Production / Sales) | - | 11,550 | 11.55\nAdd: Profit Markup | 20% of Total Cost | 2,310 | 2.31\nFinal Invoice Price (Selling Price) | - | 13,860 | 13.86\n1. Normal Loss and Abnormal Loss Units\nTotal Input Introduced: 5,000 units\nNormal Loss (10% of Input): 500 Units\nExpected Good Output: 4500 Units\nActual Good Output: 4,000 units\nAbnormal Loss: 500 Units\n2. Total Net Process Cost & Cost per Equivalent Unit\nGross Process Cost: DM + DL + Ohds. = 1,00,000 + 30,000 + 25,000 = 1,55,000\nLess: Scrap Realizable Value of Normal Loss = 500 x 2 = 1000\nTotal Net Process Cost: Rs. 1,54,000\nCost per Equivalent Good Unit: Total Net Process Cost / Expected Output = 1,54,000 / 4500 = 34.22\n3. Financial Valuation of Good Units and Abnormal Loss\nValue of Completed Good Units (4,000 units): 4000 x 34.22 = 1,36,889\nValue of Abnormal Loss (500 units): 500 X 34.22 = 17,111\n4. Process Accounting T-Ledger Account | - | - | - | - | -\nParticulars | Units | Dr. Amount (₹) | Cr. Particulars | Units | Cr. Amount (₹)\nTo Direct Materials | 5,000 | 1,00,000 | By Normal Loss A/c | 500 | 1,000\nTo Direct Labour | - | 30,000 | By Abnormal Loss A/c | 500 | 17,111\nTo Manufacturing Overheads | - | 25,000 | By Output Transferred A/c | 4,000 | 1,36,889\nTotal | 5,000 | 1,55,000 | Total | 5,000 | 1,55,000",
    "cite": "Tutorial 9 (A2, A3), slide 3"
   }
  ]

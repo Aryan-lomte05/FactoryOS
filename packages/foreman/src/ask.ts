@@ -132,8 +132,10 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
 
   /* 2. slides, only where they genuinely bear on the question */
   const conceptual = isConceptual(question, ctx.factory.products.map((p) => p.name));
-  const slides = relevantSlides(question, conceptual ? 3 : 1);
-  const course = renderCourse(slides);
+  const slides = relevantSlides(question, conceptual ? 2 : 1);
+  // A definition needs the slide's own example, which is rarely in its first
+  // few lines, so conceptual questions are given more of each slide.
+  const course = renderCourse(slides, conceptual ? 1100 : 480);
 
   const key = cacheKey(brief.fingerprint, question, opts.settings, history);
   const hit = opts.cache?.get(key);
@@ -151,7 +153,7 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
   };
 
   const offline = (from?: ProviderName, reason?: string): Answer => {
-    const r = composeOffline(rank(sections), slides);
+    const r = composeOffline(rank(sections), slides, followUp, conceptual);
     const g = checkGrounding(r.text, `${company}\n${course}`);
     return {
       ...base,

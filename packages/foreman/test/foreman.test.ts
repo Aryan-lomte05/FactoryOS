@@ -95,15 +95,25 @@ describe('the company brief', () => {
     expect(buildBrief({ ...ctx, factory: dearer }).fingerprint).not.toBe(brief.fingerprint);
   });
 
-  it('leads with the section a question is about, however it is phrased', () => {
-    expect(selectSections(brief, 'why did actual cost differ from standard')[0]?.id).toBe('variances');
-    expect(selectSections(brief, 'why did actual cost come in above standard?')[0]?.id).toBe('variances');
-    expect(selectSections(brief, 'what should we do about the biggest adverse variance')[0]?.id).toBe('variances');
-    expect(selectSections(brief, 'what does one teak bench cost to make')[0]?.id).toBe('product:PRD-BENCH');
-    expect(selectSections(brief, 'how many must we sell to break even')[0]?.id).toBe('plant');
-    expect(selectSections(brief, 'is the plan within capacity')[0]?.id).toBe('plant');
-    expect(selectSections(brief, 'where does the overhead absorption rate come from')[0]?.id).toBe('overheads');
-    expect(selectSections(brief, 'what is our margin of safety')[0]?.id).toBe('plant');
+  it('puts the headline figures first, then the section the question is about', () => {
+    // The glance always leads: models anchor on what they read first.
+    const lead = (q: string): string | undefined => selectSections(brief, q)[1]?.id;
+    expect(selectSections(brief, 'anything')[0]?.id).toBe('glance');
+    expect(lead('why did actual cost differ from standard')).toBe('variances');
+    expect(lead('why did actual cost come in above standard?')).toBe('variances');
+    expect(lead('what should we do about the biggest adverse variance')).toBe('variances');
+    expect(lead('what does one teak bench cost to make')).toBe('product:PRD-BENCH');
+    expect(lead('how many labour hours does a bench take')).toBe('product:PRD-BENCH');
+    expect(lead('where does the overhead absorption rate come from')).toBe('overheads');
+    expect(lead('how many must we sell to break even')).toBe('plant');
+    expect(lead('is the plan within capacity')).toBe('plant');
+    expect(lead('what profit did we actually make, compared with standard')).toBe('cost-sheet');
+  });
+
+  it('states the unit cost, standard and actual, in the headline', () => {
+    const glance = brief.sections.find((s) => s.id === 'glance')?.lines.join(' ') ?? '';
+    expect(glance).toContain('₹2,300.00');
+    expect(glance).toContain('₹2,350.00');
   });
 });
 
@@ -122,6 +132,13 @@ describe('number verification', () => {
 
   it('ignores citations and small words-as-numbers', () => {
     expect(extractNumbers('as taught [Module 3, slide 44], in 2 steps')).toEqual([]);
+  });
+
+  it('ignores slide, module and step references written in prose', () => {
+    // A model writing "as slide 44 shows" once had its whole answer rejected
+    // for stating the figure 44.
+    expect(extractNumbers('as slide 44 shows, and Module 3 explains in step 4, see M3 s47-48')).toEqual([]);
+    expect(extractNumbers('Tutorial 9 covers it; slides 19 to 21 work the example')).toEqual([]);
   });
 
   it('passes an answer that quotes the material', () => {
@@ -247,9 +264,20 @@ describe('presentation', () => {
     expect(tidy('**Total** is ₹2,300 【Module 3, slide 21】')).toBe('Total is ₹2,300 [Module 3, slide 21]');
   });
 
+  it('writes digit groups the way the app does, not with narrow spaces', () => {
+    expect(tidy('₹50 000 and ₹2 00 000 on 500 units')).toBe('₹50,000 and ₹2,00,000 on 500 units');
+  });
+
+  it('tells the model plainly that clean data is clean', () => {
+    const lines = renderSections(buildBrief(ctx).sections.filter((s) => s.id === 'validation'));
+    expect(lines).toMatch(/passes every check/);
+    expect(lines).toMatch(/nothing inconsistent/);
+  });
+
   it('composes an offline answer from the company, never a stray tutorial', () => {
     const brief = buildBrief(ctx);
-    const r = composeOffline(selectSections(brief, 'is the plan within capacity'));
+    const q = 'is the plan within capacity';
+    const r = composeOffline(selectSections(brief, q), [], q);
     expect(r.text).toMatch(/Bench Works/);
     expect(r.text).not.toMatch(/bus/i);
   });

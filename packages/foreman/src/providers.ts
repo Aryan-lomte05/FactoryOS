@@ -12,7 +12,7 @@
  * next rather than the app collapsing to offline after a handful of questions.
  */
 
-import type { Hit } from '@factoryos/rag';
+import { tokenize, type Hit } from '@factoryos/rag';
 import type { BriefSection } from './brief.js';
 
 export type ProviderName = 'groq' | 'ollama' | 'offline';
@@ -71,10 +71,12 @@ export const SYSTEM_PROMPT = `You are Foreman, the analyst inside FactoryOS, a c
 
 RULES
 1. Every figure you state must be copied exactly from COMPANY or COURSE below. Do not add, subtract, multiply, divide, round or estimate. If a figure you need is not there, say it is not available.
-2. COMPANY is the truth about this company right now. Answer about the company from COMPANY.
-3. COURSE holds lecture slides. Use them to explain a method or a definition, and cite the one you use inline as [Module N, slide M]. Their numbers belong to classroom examples, never to this company: never present a COURSE figure as this company's.
-4. Write plain prose for an accounting reader: 2 to 4 short paragraphs, the direct answer first, bad news first. Use the terms the course uses: prime cost, works cost, absorption, apportionment, contribution, margin of safety, adverse, favourable.
-5. No markdown headings, tables or bold. A short list only if the question asks for steps or actions.`;
+2. COMPANY is the truth about this company right now, and "At a glance" holds its headline figures. Whenever a question can be answered for this company -- even one phrased generally, like "where does the absorption rate come from?" -- answer it for this company first, with its own figures from COMPANY, then explain the method.
+3. COURSE holds this course's own lecture slides. When asked what a term means or how a method works, define it exactly as COURSE does, in its terms and with its example, and cite it inline as [Module N, slide M]. Do not substitute a textbook definition from general knowledge: if COURSE and general knowledge differ, COURSE is right for this reader. COURSE numbers belong to classroom examples, never to this company; you may quote one only as the slide's example, never as this company's figure.
+4. Every figure in COMPANY was computed and reconciled by the engine. Never call them inconsistent, incomplete or wrong, and never question the data yourself: when asked whether the data is right, report what "Data checks" says.
+5. When asked what something costs, give the standard figure, and where an actual is recorded give that too, saying which is which.
+6. Write plain prose for an accounting reader: 2 to 4 short paragraphs, the direct answer first, bad news first. Use the terms the course uses: prime cost, works cost, absorption, apportionment, contribution, margin of safety, adverse, favourable.
+7. No markdown headings, tables or bold. A short list only if the question asks for steps or actions.`;
 
 export function courseExcerpt(hit: Hit, maxChars = 480): string {
   const text = hit.chunk.text.replace(/\s+\n/g, '\n').trim();
@@ -84,8 +86,8 @@ export function courseExcerpt(hit: Hit, maxChars = 480): string {
   return `${start > 0 ? '…' : ''}${text.slice(start, start + maxChars).trim()}…`;
 }
 
-export function renderCourse(hits: readonly Hit[]): string {
-  return hits.map((h) => `[${h.chunk.cite}] ${h.chunk.heading}\n${courseExcerpt(h)}`).join('\n\n');
+export function renderCourse(hits: readonly Hit[], maxChars = 480): string {
+  return hits.map((h) => `[${h.chunk.cite}] ${h.chunk.heading}\n${courseExcerpt(h, maxChars)}`).join('\n\n');
 }
 
 export interface Turn {
@@ -135,7 +137,11 @@ export function tidy(text: string): string {
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/__(.+?)__/g, '$1')
-    .replace(/‑/g, '-')
+    .replace(/\u2011/g, '-')
+    // gpt-oss groups digits with narrow no-break spaces ("₹50\u202f000"); write
+    // them the way the rest of the app does.
+    .replace(/(\d)[\u202f\u2009\u00a0](?=\d{2,3}(?!\d))/g, '$1,')
+    .replace(/[\u202f\u00a0]/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -156,7 +162,7 @@ async function callRelay(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       ...(signal ? { signal } : {}),
-      body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 900 }),
+      body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 600 }),
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
@@ -215,17 +221,44 @@ async function callOllama(
  * No model. The most relevant part of the company brief, as it stands, plus a
  * slide only when it genuinely matches the question. */
 
-export function composeOffline(sections: readonly BriefSection[], course: readonly Hit[] = []): ProviderResult {
+export function composeOffline(
+  sections: readonly BriefSection[],
+  course: readonly Hit[] = [],
+  question = '',
+  conceptual = false,
+): ProviderResult {
   const started = Date.now();
   const parts: string[] = [];
 
-  const primary = sections.find((s) => s.id !== 'overview') ?? sections[0];
-  if (primary) parts.push(primary.lines.slice(0, 6).join(' '));
+  /* For a definition the slide is the answer, so it leads, in full. */
+  const lead = conceptual ? course[0] : undefined;
+  if (lead) parts.push(`As the course defines it [${lead.chunk.cite}]: ${courseExcerpt(lead, 900)}`);
 
-  const secondary = sections.find((s) => s !== primary && s.id !== 'overview');
-  if (secondary && parts.join(' ').length < 500) parts.push(secondary.lines.slice(0, 3).join(' '));
+  /* Rank every line of the brief by how much of the question it answers, and
+   * keep the best few in the brief's own order. Answering with a whole section
+   * meant "and labour?" was given the material breakdown. */
+  const wanted = new Set(tokenize(question));
+  const all = sections.filter((s) => s.id !== 'overview').flatMap((s) => s.lines);
+  const scored = all.map((line, i) => {
+    const terms = new Set(tokenize(line));
+    let hit = 0;
+    for (const t of wanted) if (terms.has(t)) hit++;
+    return { line, i, hit };
+  });
+  const best = scored
+    .filter((x) => x.hit > 0)
+    .sort((a, b) => b.hit - a.hit || a.i - b.i)
+    .slice(0, 5)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.line);
 
-  const slide = course[0];
+  if (best.length > 0) parts.push(best.join(' '));
+  else {
+    const primary = sections.find((s) => s.id !== 'overview') ?? sections[0];
+    if (primary) parts.push(primary.lines.slice(0, 4).join(' '));
+  }
+
+  const slide = lead ? undefined : course[0];
   if (slide) parts.push(`As the course puts it [${slide.chunk.cite}]: ${courseExcerpt(slide, 360)}`);
 
   if (parts.length === 0) parts.push('There is nothing recorded for that yet.');

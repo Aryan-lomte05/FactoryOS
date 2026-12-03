@@ -12,27 +12,24 @@
  */
 
 import { useMemo, type ReactElement } from 'react';
-import {
-  breakEvenSeries,
-  formatINR,
-  marginalCosting,
-  type MarginalResult,
-} from '@factoryos/engine';
+import { breakEvenSeries, diff, formatINR, marginalCosting, type MarginalResult, type Traced } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
+import { BasisToggle } from '../components/BasisToggle';
 import { Empty, NumberInput, Panel, Pill, Section, Stat, StatRow } from '../components/ui';
-import { useStore } from '../state/store';
+import { usePlannedUnits, useStore } from '../state/store';
 import { useFactory, usePlant, useStandardCost } from '../state/derive';
+import { BASIS_NAME, countOf, useBasis, type ResolvedBasis } from '../state/basis';
 
 export function BreakEven(): ReactElement {
   const factory = useFactory();
   const update = useStore((s) => s.updateFactory);
   const activeProductId = useStore((s) => s.activeProductId);
-  const plans = useStore((s) => s.plans);
-  const setPlan = useStore((s) => s.setPlan);
+  const setUnits = useStore((s) => s.setUnits);
   const sc = useStandardCost(activeProductId);
   const plant = usePlant();
+  const basis = useBasis(activeProductId);
 
-  const units = factory ? (plans[factory.id]?.find((p) => p.productId === activeProductId)?.units ?? 1) : 1;
+  const units = usePlannedUnits(activeProductId);
   const targetProfit = factory?.periodCosts?.targetProfit ?? 0;
 
   const marginal = useMemo((): MarginalResult | undefined => {
@@ -72,6 +69,19 @@ export function BreakEven(): ReactElement {
             leaves behind after its own variable cost; fixed costs are recovered out of it.
           </>
         }
+        basis={
+          basis && sc.value ? (
+            <BasisToggle
+              options={basis.options}
+              value={basis.basis}
+              caption={
+                basis.perUnit
+                  ? `${sc.value.product.name}: contribution for one unit`
+                  : `${sc.value.product.name}: the marginal statement for ${basis.suffix}`
+              }
+            />
+          ) : undefined
+        }
       />
 
       {!marginal || !sc.value ? (
@@ -79,8 +89,16 @@ export function BreakEven(): ReactElement {
       ) : (
         <>
           <StatRow>
-            <Stat label="Contribution per unit" tone="cost">
-              <Figure of={marginal.contributionPerUnit} size="lg" tone="cost" />
+            <Stat
+              label={basis && !basis.perUnit ? `Contribution, ${basis.suffix}` : 'Contribution per unit'}
+              tone="cost"
+              hint={basis && !basis.perUnit ? `${formatINR(marginal.contributionPerUnit.value)} a unit` : undefined}
+            >
+              <Figure
+                of={basis ? basis.scale(marginal.contributionPerUnit) : marginal.contributionPerUnit}
+                size="lg"
+                tone="cost"
+              />
             </Stat>
             <Stat label="P/V ratio" hint="Unaffected by volume">
               <Figure of={marginal.pvRatio} size="lg" />
@@ -158,9 +176,7 @@ export function BreakEven(): ReactElement {
                       min={0}
                       ariaLabel="Planned volume"
                       onCommit={(u) => {
-                        if (!activeProductId) return;
-                        const rest = (plans[factory.id] ?? []).filter((p) => p.productId !== activeProductId);
-                        setPlan(factory.id, [...rest, { productId: activeProductId, units: u }]);
+                        if (activeProductId) setUnits(activeProductId, u);
                       }}
                     />
                   </label>
@@ -172,12 +188,20 @@ export function BreakEven(): ReactElement {
                       suffix="&#8377;"
                       ariaLabel="Target profit"
                       onCommit={(v) =>
-                        update((f) => ({ ...f, periodCosts: { ...(f.periodCosts ?? {}), targetProfit: v } }))
+                        update((f) => ({
+                          ...f,
+                          periodCosts: {
+                            ...(f.periodCosts ?? {}),
+                            targetProfit: v,
+                          },
+                        }))
                       }
                     />
                   </label>
                 </div>
               </Panel>
+
+              {basis ? <MarginalStatement marginal={marginal} basis={basis} /> : null}
 
               <Panel
                 title="Working"
@@ -246,9 +270,7 @@ export function BreakEven(): ReactElement {
                       </td>
                       <td className="num">{p.units.toLocaleString('en-IN')}</td>
                       <td className="num be-at">
-                        {Math.ceil(plant.value?.breakEvenByProduct.get(p.productId)?.value ?? 0).toLocaleString(
-                          'en-IN',
-                        )}
+                        {countOf(plant.value?.breakEvenByProduct.get(p.productId)?.value ?? 0)}
                       </td>
                     </tr>
                   ))}
@@ -262,7 +284,7 @@ export function BreakEven(): ReactElement {
                       {plant.value.products.reduce((a, p) => a + p.units, 0).toLocaleString('en-IN')}
                     </td>
                     <td className="num">
-                      {Math.ceil(plant.value.breakEvenBaskets.value).toLocaleString('en-IN')}
+                      {countOf(plant.value.breakEvenBaskets.value)}
                     </td>
                   </tr>
                   <tr className="grand">
@@ -279,7 +301,76 @@ export function BreakEven(): ReactElement {
   );
 }
 
-function Row({ label, t, bold }: { label: string; t: Parameters<typeof Figure>[0]['of']; bold?: boolean }): ReactElement {
+/* ------------------------------------------------- the statement at a volume
+ * The marginal cost statement, stated for whatever the basis says. At
+ * break-even it closes at nil profit, and for the margin of safety its
+ * contribution is the profit -- which is the method, shown rather than told. */
+
+function MarginalStatement({ marginal, basis }: { marginal: MarginalResult; basis: ResolvedBasis }): ReactElement {
+  if (basis.perUnit) {
+    return (
+      <Panel title="Marginal statement, per unit" flush className="mt">
+        <table className="dtable">
+          <tbody>
+            <Row label="Selling price" t={marginal.sellingPrice} />
+            <Row label="Less: Marginal (variable) cost" t={marginal.variableCost} />
+            <Row label="Contribution" t={marginal.contributionPerUnit} bold />
+            <Row label="P/V ratio" t={marginal.pvRatio} />
+          </tbody>
+        </table>
+        <p className="be-statement-note">
+          Fixed costs are a total for the period and have no per-unit figure until a volume is chosen. Choose one above.
+        </p>
+      </Panel>
+    );
+  }
+
+  const sales = basis.scale(marginal.sellingPrice, `Sales, ${basis.suffix}`);
+  const variable = basis.scale(marginal.variableCost, `Marginal cost, ${basis.suffix}`);
+  const contribution = basis.scale(marginal.contributionPerUnit, `Contribution, ${basis.suffix}`);
+  const safety = basis.basis === 'safety';
+  const profit: Traced = safety
+    ? contribution
+    : diff(`Profit, ${basis.suffix}`, 'INR', contribution, marginal.fixedCosts);
+
+  return (
+    <Panel title={`Marginal statement, ${BASIS_NAME[basis.basis].toLowerCase()}: ${basis.suffix}`} flush className="mt">
+      <table className="dtable">
+        <tbody>
+          <Row label="Sales" t={sales} />
+          <Row label="Less: Marginal (variable) cost" t={variable} />
+          <Row label="Contribution" t={contribution} bold />
+          {safety ? null : <Row label="Less: Fixed costs" t={marginal.fixedCosts} />}
+          <tr className="grand">
+            <td>
+              {safety ? 'Profit (the contribution of the margin of safety)' : profit.value < 0 ? 'Loss' : 'Profit'}
+            </td>
+            <td className="num">
+              <Figure of={profit} size="sm" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="be-statement-note">
+        {basis.basis === 'breakeven'
+          ? `At ${countOf(basis.units)} units contribution exactly covers the fixed costs, so profit is nil. In whole units, it takes ${Math.ceil(basis.units - 1e-9).toLocaleString('en-IN')} to show a profit.`
+          : safety
+            ? 'The fixed costs are recovered by the break-even sales, so every unit beyond them adds its whole contribution to profit.'
+            : `${countOf(basis.units)} units at ${formatINR(marginal.sellingPrice.value)}, against fixed costs for the period.`}
+      </p>
+    </Panel>
+  );
+}
+
+function Row({
+  label,
+  t,
+  bold,
+}: {
+  label: string;
+  t: Parameters<typeof Figure>[0]['of'];
+  bold?: boolean;
+}): ReactElement {
   return (
     <tr className={bold ? 'subtotal' : undefined}>
       <td dangerouslySetInnerHTML={{ __html: label }} />
@@ -376,7 +467,7 @@ function BreakEvenChart({
         fill="var(--fav)"
         fontFamily="var(--font-mono)"
       >
-        BEP {Math.ceil(result.breakEvenUnits.value).toLocaleString('en-IN')} units
+        BEP {countOf(result.breakEvenUnits.value)} units
       </text>
 
       {/* planned volume */}

@@ -56,16 +56,15 @@ export default async function handler(request: Request): Promise<Response> {
   const requested = CHAIN.find((m) => m === body.model) ?? CHAIN[0];
   const order: Model[] = [requested, ...CHAIN.filter((m) => m !== requested)];
 
-  let last: Response | undefined;
-  for (const model of order) {
-    const upstream = await fetch(GROQ_URL, {
+  const call = (model: Model): Promise<Response> =>
+    fetch(GROQ_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model,
         messages,
         temperature: Math.min(1, Math.max(0, body.temperature ?? 0.2)),
-        max_tokens: Math.min(1200, body.max_tokens ?? 900),
+        max_tokens: Math.min(1200, body.max_tokens ?? 600),
         // gpt-oss reasons before it answers; "low" keeps the answer and cuts
         // the reasoning tokens by about three quarters, which is most of what
         // spends the rate limit.
@@ -73,14 +72,39 @@ export default async function handler(request: Request): Promise<Response> {
       }),
     });
 
-    if (upstream.ok) {
-      const data = (await upstream.json()) as Record<string, unknown>;
-      return json({ ...data, model }, 200);
+  let last: Response | undefined;
+  let waitSeconds = Infinity;
+
+  /* Two passes through the chain. If every bucket is momentarily full, the
+   * shortest Retry-After among them is usually a few seconds -- a burst of
+   * questions, not a sustained load -- and waiting it out is better than
+   * answering without the model. Kept well inside the platform's time limit. */
+  for (let pass = 0; pass < 2; pass++) {
+    for (const model of order) {
+      const upstream = await call(model);
+
+      if (upstream.ok) {
+        const data = (await upstream.json()) as Record<string, unknown>;
+        return json({ ...data, model }, 200);
+      }
+
+      last = upstream;
+      if (upstream.status === 429) {
+        const after = Number(upstream.headers.get('retry-after'));
+        if (Number.isFinite(after) && after > 0) waitSeconds = Math.min(waitSeconds, after);
+        continue;
+      }
+      if (upstream.status >= 500) continue;
+      // Anything else is our request, and retrying will not change it.
+      pass = 2;
+      break;
     }
 
-    last = upstream;
-    // Rate limited or overloaded: the next model has its own bucket.
-    if (upstream.status === 429 || upstream.status >= 500) continue;
+    if (pass === 0 && Number.isFinite(waitSeconds) && waitSeconds <= 9) {
+      await new Promise((r) => setTimeout(r, Math.ceil(waitSeconds * 1000) + 250));
+      waitSeconds = Infinity;
+      continue;
+    }
     break;
   }
 

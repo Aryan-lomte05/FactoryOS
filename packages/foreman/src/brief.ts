@@ -72,8 +72,17 @@ const verdictWord = (v: string | undefined): string =>
 
 /* --------------------------------------------------------------- sections */
 
-function productSection(sc: StandardCost, plant: PlantResult | undefined): BriefSection {
+function productSection(
+  sc: StandardCost,
+  plant: PlantResult | undefined,
+  factory: Factory,
+): BriefSection {
   const p = sc.product;
+  const materialUnit = (bomLineId: string): string => {
+    const line = p.bom.find((b) => b.id === bomLineId);
+    const m = line?.materialId ? factory.materials.find((x) => x.id === line.materialId) : undefined;
+    return m ? ` ${m.unit}` : '';
+  };
   const lines: string[] = [];
   const per = `per ${p.uom}`;
 
@@ -98,9 +107,10 @@ function productSection(sc: StandardCost, plant: PlantResult | undefined): Brief
   }
 
   for (const l of sc.materialLines) {
-    const issued = l.grossQty.value !== l.qty.value ? ` (issued ${units(l.grossQty.value)} after expected scrap)` : '';
+    const mu = materialUnit(l.bomLineId);
+    const issued = l.grossQty.value !== l.qty.value ? ` (issued ${units(l.grossQty.value)}${mu} after expected scrap)` : '';
     lines.push(
-      `Bill of materials: ${l.materialName}, ${units(l.qty.value)} ${per}${issued} at ${inr(l.rate.value)}, costing ${inr(l.cost.value)}${l.kind === 'sub-assembly' ? ' (a sub-assembly made in-house)' : ''}.`,
+      `Bill of materials: ${l.materialName}, ${units(l.qty.value)}${mu} ${per}${issued} at ${inr(l.rate.value)}${mu ? ` per${mu}` : ''}, costing ${inr(l.cost.value)} ${per}${l.kind === 'sub-assembly' ? ' (a sub-assembly made in-house)' : ''}.`,
     );
   }
 
@@ -109,7 +119,9 @@ function productSection(sc: StandardCost, plant: PlantResult | undefined): Brief
       `Routing: ${o.operationName} at ${o.workCentreName}, ${units(o.hours.value)} hours ${per}; labour at ${inr(o.labourRate.value)} an hour is ${inr(o.labourCost.value)}, overhead absorbed at ${inr(o.overheadRate.value)} an hour is ${inr(o.overheadCost.value)}.`,
     );
   }
-  lines.push(`Total standard hours are ${units(sc.totalHours.value)} ${per}.`);
+  lines.push(
+    `In all, one ${p.name} takes ${units(sc.totalHours.value)} standard labour hours, costing ${inr(sc.labourCost.value)} in labour.`,
+  );
 
   const pp = plant?.products.find((x) => x.productId === p.id);
   if (pp && pp.sellingPrice.value > 0) {
@@ -130,8 +142,9 @@ function productSection(sc: StandardCost, plant: PlantResult | undefined): Brief
     // question, and as keywords they made this section win questions about
     // variances.
     keywords: [
-      'cost to make', 'standard cost', 'one unit', 'per unit', 'unit cost', 'bill of material', 'bom',
+      'cost to make', 'standard cost', 'one unit', 'per unit', 'unit cost', 'bill of material', 'bom', 'p/v',
       'routing', 'element', 'dominate', 'made of', 'prime cost', 'conversion', 'selling price',
+      'labour hours', 'how many hours', 'how long', 'take', 'operation', 'work centre', 'material',
       p.name.toLowerCase(), ...sc.materialLines.map((l) => l.materialName.toLowerCase()),
     ],
   };
@@ -183,8 +196,9 @@ function overheadSection(factory: Factory): BriefSection {
     title: 'Overheads and absorption rates',
     lines,
     keywords: [
-      'overhead', 'absorption', 'rate', 'allocation', 'allocate', 'apportion', 'apportionment', 'department',
-      'service', 'reapportion', 'hour', 'rent', 'power', 'basis', 'come from', 'pool',
+      'overhead', 'absorption', 'absorption rate', 'overhead rate', 'allocation', 'allocate', 'apportion',
+      'apportionment', 'department', 'service', 're-apportion', 'reapportion', 'rent', 'power', 'basis',
+      'come from', 'pool',
     ],
   };
 }
@@ -209,7 +223,9 @@ function costSheetSection(ctx: BriefContext, sc: StandardCost | undefined): Brie
         r.variance && r.verdict !== 'NIL'
           ? `, variance ${inr(r.variance.value)} ${verdictWord(r.verdict)} (${inr(r.variance.value / n)} a unit)`
           : ', no variance';
-      lines.push(`${r.label}: standard ${inr(r.standard.value)}, actual ${inr(r.actual.value)}${v}.`);
+      lines.push(
+        `${r.label}: standard ${inr(r.standard.value)} (${inr(r.standard.value / n)} a unit), actual ${inr(r.actual.value)} (${inr(r.actual.value / n)} a unit)${v}.`,
+      );
     }
     lines.push(
       `Net variance across the cost lines is ${inr(cs.netVariance.value)} ${verdictWord(cs.netVerdict)}, which is ${inr(cs.netVariance.value / n)} a unit: ${inr(cs.totalAdverse.value)} adverse less ${inr(cs.totalFavourable.value)} favourable.`,
@@ -240,7 +256,8 @@ function costSheetSection(ctx: BriefContext, sc: StandardCost | undefined): Brie
     title: 'Cost sheet',
     lines,
     keywords: [
-      'cost sheet', 'prime cost', 'works cost', 'cost of production', 'cost of sales', 'profit', 'compare',
+      'cost sheet', 'prime cost', 'works cost', 'cost of production', 'cost of sales', 'actual profit',
+      'actually make', 'actually made', 'profit did', 'compared with standard', 'against actual', 'compare',
       'column', 'period', 'month', 'spent', 'reconcile', 'actually cost', 'in fact',
     ],
   };
@@ -305,12 +322,14 @@ function plantSection(plant: PlantResult): BriefSection {
   );
   for (const p of plant.products) {
     const be = plant.breakEvenByProduct.get(p.productId)?.value ?? 0;
-    lines.push(`${p.productName} breaks even at ${units(Math.ceil(be))} units against a plan of ${units(p.units)}.`);
+    lines.push(
+      `${p.productName} breaks even at ${units(be)} units (${units(Math.ceil(be - 1e-9))} whole units) against a plan of ${units(p.units)}.`,
+    );
   }
 
   for (const l of plant.loads) {
     lines.push(
-      `${l.departmentName} needs ${units(l.plannedHours.value)} hours against ${units(l.budgetedHours.value)} budgeted: ${pct(l.utilisation.value)} utilised${l.overloaded ? ', which is over capacity' : ''}.`,
+      `${l.departmentName} capacity: the plan needs ${units(l.plannedHours.value)} hours against ${units(l.budgetedHours.value)} budgeted, ${pct(l.utilisation.value)} utilised, ${l.overloaded ? 'which is over capacity' : 'so the plan fits within capacity'}.`,
     );
   }
   const b = bottleneck(plant);
@@ -336,9 +355,10 @@ function plantSection(plant: PlantResult): BriefSection {
     title: 'The plan: break-even, margin of safety and capacity',
     lines,
     keywords: [
-      'break even', 'break-even', 'breakeven', 'bep', 'margin of safety', 'safety', 'sell', 'sales', 'revenue',
-      'profit', 'fixed', 'contribution', 'capacity', 'plan', 'bottleneck', 'constraint', 'utilisation',
-      'absorbed', 'absorption', 'fit', 'within',
+      'break even', 'break-even', 'breakeven', 'bep', 'margin of safety', 'safety', 'sell', 'revenue',
+      'planned profit', 'fixed cost', 'contribution', 'p/v', 'pv ratio', 'capacity', 'plan', 'bottleneck',
+      'constraint', 'utilisation', 'under-absorbed', 'over-absorbed', 'under absorbed', 'over absorbed', 'fit',
+      'within', 'make more of',
     ],
   };
 }
@@ -349,8 +369,11 @@ function validationSection(factory: Factory): BriefSection | undefined {
     return {
       id: 'validation',
       title: 'Data checks',
-      lines: ['The factory data passes every check: no errors, warnings or notices.'],
-      keywords: ['error', 'wrong', 'invalid', 'check', 'data', 'problem', 'mistake'],
+      lines: [
+        'The factory data passes every check the engine runs, with no errors, warnings or notices: every bill-of-materials line names a known material, every operation a known department, every overhead has a basis, and the departments, rates and plan are complete.',
+        'Every figure in this brief was computed by the engine from that data, and the cost sheet reconciles: standard plus the variances equals actual, line by line and at the bottom line. There is nothing inconsistent to report.',
+      ],
+      keywords: ['error', 'wrong', 'invalid', 'check', 'data', 'problem', 'mistake', 'consistent', 'entered'],
     };
   }
   return {
@@ -380,6 +403,9 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
   ];
   const active = factory.products.find((p) => p.id === ctx.productId);
   if (active) overview.push(`The product being looked at is ${active.name}.`);
+  overview.push(
+    'All figures are for the current period. FactoryOS holds no earlier periods, budgets for other years, or market data.',
+  );
   sections.push({ id: 'overview', title: 'Company', lines: overview, keywords: ['company', 'factory', 'products', 'what'] });
 
   /* The product in view first, then the rest. */
@@ -393,7 +419,7 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
       try {
         const sc = standardCostOf(factory, p.id, oh);
         if (p.id === ctx.productId) activeCost = sc;
-        sections.push(productSection(sc, plant));
+        sections.push(productSection(sc, plant, factory));
       } catch (e) {
         sections.push({
           id: `product:${p.id}`,
@@ -434,7 +460,66 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
   const val = validationSection(factory);
   if (val) sections.push(val);
 
+  /* At a glance, placed first. Models anchor on what they read first, and
+   * even the strongest one, given the unit cost three sections down, once
+   * answered that the cost per bench "cannot be quoted". */
+  const glance = atAGlance(ctx, activeCost, plant);
+  if (glance) sections.unshift(glance);
+
   return { company: factory.name, sections, fingerprint: fingerprintOf(sections) };
+}
+
+function atAGlance(
+  ctx: BriefContext,
+  sc: StandardCost | undefined,
+  plant: PlantResult | undefined,
+): BriefSection | undefined {
+  if (!sc) return undefined;
+  const p = sc.product;
+  const per = `per ${p.uom}`;
+  const lines: string[] = [
+    `${p.name} standard cost: ${inr(sc.standardCost.value)} ${per} (material ${inr(sc.materialCost.value)}, labour ${inr(sc.labourCost.value)}, overhead ${inr(sc.overheadCost.value)}).`,
+  ];
+
+  try {
+    const cs = ctx.productId ? comparativeCostSheetFor(ctx.factory, ctx.productId) : undefined;
+    if (cs && cs.costOfSales.actual) {
+      const n = cs.output.value;
+      const row = (label: string) => cs.rows.find((r) => r.label === label);
+      const m = row('Direct materials');
+      const l = row('Direct labour');
+      const o = row('Add: Factory overheads');
+      lines.push(
+        `${p.name} actual cost this period: ${inr(cs.costOfSales.actual.value / n)} ${per}, against ${inr(cs.costOfSales.standard.value / n)} standard, over ${units(n)} units: ${inr(cs.netVariance.value / n)} ${verdictWord(cs.netVerdict)} ${per}.`,
+      );
+      if (m?.actual && l?.actual && o?.actual) {
+        lines.push(
+          `Actual ${per}: material ${inr(m.actual.value / n)} (standard ${inr(m.standard.value / n)}), labour ${inr(l.actual.value / n)} (standard ${inr(l.standard.value / n)}), overhead ${inr(o.actual.value / n)} (standard ${inr(o.standard.value / n)}).`,
+        );
+      }
+    }
+  } catch {
+    /* no actuals line */
+  }
+
+  const pp = plant?.products.find((x) => x.productId === p.id);
+  if (pp && pp.sellingPrice.value > 0) {
+    lines.push(
+      `${p.name} sells at ${inr(pp.sellingPrice.value)}, contributing ${inr(pp.contributionPerUnit.value)} ${per}: a P/V ratio of ${pct(pp.contributionPerUnit.value / pp.sellingPrice.value)}.`,
+    );
+  }
+  if (plant) {
+    lines.push(
+      `Plan: ${inr(plant.revenue.value)} revenue, ${inr(plant.profit.value)} planned profit, break-even at ${inr(plant.breakEvenRevenue.value)} of revenue.`,
+    );
+  }
+
+  return {
+    id: 'glance',
+    title: 'At a glance',
+    lines,
+    keywords: ['cost', 'unit', 'make', 'price', 'profit', 'p/v', 'overall', 'summary', 'how are we'],
+  };
 }
 
 /* -------------------------------------------------------------- selection */
@@ -447,7 +532,7 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
  * cannot use. Larger factories are ranked by keyword overlap and trimmed to a
  * budget, always keeping the overview and the product in view.
  */
-export function selectSections(brief: CompanyBrief, question: string, budgetChars = 5200): BriefSection[] {
+export function selectSections(brief: CompanyBrief, question: string, budgetChars = 5800): BriefSection[] {
   const total = brief.sections.reduce((a, s) => a + s.lines.join(' ').length, 0);
   const q = question.toLowerCase();
 
@@ -456,12 +541,17 @@ export function selectSections(brief: CompanyBrief, question: string, budgetChar
     return { s, score: hits * 10 - i * 0.1 };
   });
 
+  const pinFirst = (list: BriefSection[]): BriefSection[] => {
+    const g = list.find((s) => s.id === 'glance');
+    return g ? [g, ...list.filter((s) => s !== g)] : list;
+  };
+
   if (total <= budgetChars) {
-    // Everything fits: order by relevance so the model reads the right part first.
-    return scored.sort((a, b) => b.score - a.score).map((x) => x.s);
+    // Everything fits: the glance first, then by relevance.
+    return pinFirst(scored.sort((a, b) => b.score - a.score).map((x) => x.s));
   }
 
-  const keep = new Set(['overview']);
+  const keep = new Set(['overview', 'glance']);
   const first = brief.sections.find((s) => s.id.startsWith('product:'));
   if (first) keep.add(first.id);
 
@@ -474,7 +564,7 @@ export function selectSections(brief: CompanyBrief, question: string, budgetChar
       used += len;
     }
   }
-  return out;
+  return pinFirst(out);
 }
 
 export function renderSections(sections: readonly BriefSection[]): string {

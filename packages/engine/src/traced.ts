@@ -149,7 +149,9 @@ export function format(t: Traced): string {
     case 'hours':
       return formatQty(t.value, 'hrs');
     case 'units':
-      return formatQty(t.value, 'units', 0);
+      // Two places, trailing zeros dropped: "500 units", but "90.91 units" for
+      // a break-even, which must not be printed as a whole 91.
+      return formatQty(t.value, 'units');
     case 'kg':
       return formatQty(t.value, 'kg');
     case 'count':

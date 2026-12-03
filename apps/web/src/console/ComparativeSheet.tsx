@@ -18,28 +18,40 @@ import {
   profitReconciles,
   type ComparativeCostSheet,
   type ComparativeRow,
+  type Traced,
 } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
 import { Panel, Pill } from '../components/ui';
+import { perUnitFigure } from '../state/basis';
 
 export function ComparativeSheet({
   sheet,
   productName,
+  perUnit = false,
 }: {
   sheet: ComparativeCostSheet;
   productName: string;
+  /** Every column divided by the output: what one unit should have cost, did, and missed by. */
+  perUnit?: boolean;
 }): ReactElement {
   const sound = elementVariancesReachTheBottomLine(sheet) && profitReconciles(sheet);
   const units = sheet.output.value;
+  const show = (t: Traced): Traced => (perUnit && units > 0 ? perUnitFigure(t, units) : t);
+  const inr = (v: number): string => v.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 
   return (
     <Panel
       title={`Cost sheet: ${productName}`}
-      subtitle={`Standard against actual for ${units.toLocaleString('en-IN')} units produced. Every line can carry a variance, not only the four with textbook names.`}
+      subtitle={
+        perUnit
+          ? `Standard against actual for one unit, out of ${units.toLocaleString('en-IN')} produced. Every line can carry a variance, not only the four with textbook names.`
+          : `Standard against actual for ${units.toLocaleString('en-IN')} units produced. Every line can carry a variance, not only the four with textbook names.`
+      }
       flush
       actions={
         <Pill tone={sheet.netVerdict === 'A' ? 'adv' : sheet.netVerdict === 'F' ? 'fav' : 'neutral'}>
-          net {sheet.netVariance.value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}
+          net {inr(show(sheet.netVariance).value)}
+          {perUnit ? ' a unit' : ''}
           {sheet.netVerdict !== 'NIL' ? ` ${sheet.netVerdict}` : ''}
         </Pill>
       }
@@ -48,35 +60,34 @@ export function ComparativeSheet({
         <thead>
           <tr>
             <th>Particulars</th>
-            <th className="num">Standard</th>
-            <th className="num">Actual</th>
-            <th className="num">Variance</th>
+            <th className="num">Standard{perUnit ? ' / unit' : ''}</th>
+            <th className="num">Actual{perUnit ? ' / unit' : ''}</th>
+            <th className="num">Variance{perUnit ? ' / unit' : ''}</th>
           </tr>
         </thead>
         <tbody>
           {sheet.rows.map((row, i) => (
-            <Row key={`${row.label}-${i}`} row={row} />
+            <Row key={`${row.label}-${i}`} row={row} show={show} />
           ))}
 
           <tr className="grand cs-net">
             <td>
               Net variance
               <span className="cs-net-note">
-                {sheet.totalAdverse.value > 0
-                  ? `${sheet.totalAdverse.value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })} adverse`
-                  : 'nothing adverse'}
-                {sheet.totalFavourable.value > 0
-                  ? ` less ${sheet.totalFavourable.value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })} favourable`
-                  : ''}
+                {sheet.totalAdverse.value > 0 ? `${inr(show(sheet.totalAdverse).value)} adverse` : 'nothing adverse'}
+                {sheet.totalFavourable.value > 0 ? ` less ${inr(show(sheet.totalFavourable).value)} favourable` : ''}
+                {perUnit ? ', a unit' : ''}
               </span>
             </td>
             <td colSpan={2} className="num cell-dim">
-              {units > 0
-                ? `${(sheet.netVariance.value / units).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })} a unit`
-                : ''}
+              {perUnit
+                ? `${inr(sheet.netVariance.value)} on ${units.toLocaleString('en-IN')} units`
+                : units > 0
+                  ? `${inr(sheet.netVariance.value / units)} a unit`
+                  : ''}
             </td>
             <td className="num">
-              <Figure of={sheet.netVariance} tone="verdict" />
+              <Figure of={show(sheet.netVariance)} tone="verdict" />
             </td>
           </tr>
         </tbody>
@@ -91,7 +102,7 @@ export function ComparativeSheet({
   );
 }
 
-function Row({ row }: { row: ComparativeRow }): ReactElement {
+function Row({ row, show }: { row: ComparativeRow; show: (t: Traced) => Traced }): ReactElement {
   return (
     <tr
       className={clsx(
@@ -103,12 +114,12 @@ function Row({ row }: { row: ComparativeRow }): ReactElement {
       <td>{row.label}</td>
 
       <td className="num">
-        <Figure of={row.standard} size={row.level === 'total' ? 'md' : 'sm'} />
+        <Figure of={show(row.standard)} size={row.level === 'total' ? 'md' : 'sm'} />
       </td>
 
       <td className="num">
         {row.actual ? (
-          <Figure of={row.actual} size={row.level === 'total' ? 'md' : 'sm'} />
+          <Figure of={show(row.actual)} size={row.level === 'total' ? 'md' : 'sm'} />
         ) : (
           <span className="cs-unmeasured" title="No actual recorded for this line">
             &mdash;
@@ -119,7 +130,7 @@ function Row({ row }: { row: ComparativeRow }): ReactElement {
       <td className="num">
         {row.variance && row.verdict !== 'NIL' ? (
           <>
-            <Figure of={row.variance} size="sm" tone="verdict" />
+            <Figure of={show(row.variance)} size="sm" tone="verdict" />
             <span className={`verdict verdict-${row.verdict}`}>{row.verdict}</span>
           </>
         ) : row.actual ? (

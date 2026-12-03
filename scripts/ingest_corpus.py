@@ -130,24 +130,52 @@ class Chunk:
 
 
 def pptx_slides(path: Path) -> list[tuple[int, list[str]]]:
-    """Each slide's paragraphs, in slide order. Tables come through too."""
+    """
+    Each slide's text, in slide order, with tables kept as rows.
+
+    Sir's figures nearly all live in tables. Read paragraph by paragraph, a
+    table comes out one cell per line -- "Electricity Cost", "30,000",
+    "15,000", "10,000", "5,000" -- and a model reading that column cannot tell
+    which department got which share. It once split 30,000 as 10,000, 5,000
+    and 5,000. So a table is emitted one row per line, cells joined by " | ",
+    which keeps every figure beside the thing it belongs to.
+    """
+    P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
     z = zipfile.ZipFile(path)
     names = [n for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)]
     names.sort(key=lambda n: int(re.search(r"(\d+)", n.split("/")[-1]).group(1)))
+
+    def para_text(p) -> str:
+        txt = "".join(t.text or "" for t in p.iter(A + "t"))
+        txt = txt.replace(" ", " ").replace("", " ")
+        return re.sub(r"\s+", " ", txt).strip()
 
     out: list[tuple[int, list[str]]] = []
     for n in names:
         num = int(re.search(r"(\d+)", n.split("/")[-1]).group(1))
         root = ET.fromstring(z.read(n))
-        paras: list[str] = []
-        for p in root.iter(A + "p"):
-            txt = "".join(t.text or "" for t in p.iter(A + "t")).strip()
-            # \u00a0 and the odd \u000b turn up in pasted slide text.
-            txt = txt.replace("\u00a0", " ").replace("\u000b", " ")
-            txt = re.sub(r"\s+", " ", txt).strip()
-            if txt:
-                paras.append(txt)
-        out.append((num, paras))
+        lines: list[str] = []
+
+        tree = root.find(P + "cSld/" + P + "spTree")
+        shapes = list(tree) if tree is not None else []
+        for shape in shapes:
+            tables = list(shape.iter(A + "tbl"))
+            if tables:
+                for tbl in tables:
+                    for tr in tbl.iter(A + "tr"):
+                        cells = []
+                        for tc in tr.iter(A + "tc"):
+                            cell = " ".join(t for t in (para_text(p) for p in tc.iter(A + "p")) if t)
+                            cells.append(cell)
+                        if any(cells):
+                            lines.append(" | ".join(c if c else "-" for c in cells))
+                continue
+            for p in shape.iter(A + "p"):
+                t = para_text(p)
+                if t:
+                    lines.append(t)
+
+        out.append((num, lines))
     return out
 
 

@@ -18,7 +18,8 @@ import {
 } from '@factoryos/engine';
 import { benchFactory, clothFactory } from '@factoryos/proof';
 import { buildBrief, renderSections } from '@factoryos/foreman';
-import { reconcilePlan, useStore } from './store';
+import { fingerprint, mergeStored, reconcilePlan, useStore } from './store';
+import { teakCompany } from '@factoryos/proof';
 import { quantitiesFor, scaleFigure } from './basis';
 
 const fresh = (): void => useStore.getState().resetToSamples();
@@ -192,5 +193,43 @@ describe('the basis', () => {
   it('is one setting for the whole console, and survives a reload', () => {
     useStore.getState().setBasis('breakeven');
     expect(useStore.getState().basis).toBe('breakeven');
+  });
+});
+
+describe('a browser that used an older build', () => {
+  // The old sample: the bench as it was before the company was filled in.
+  const old: Factory = { ...benchFactory, id: teakCompany.id, name: teakCompany.name };
+  const edited: Factory = { ...old, products: old.products.map((p) => ({ ...p, sellingPrice: 3300 })) };
+  const mine: Factory = { ...benchFactory, id: 'my-own', name: 'My own works' };
+
+  it('replaces an untouched sample with this build’s', () => {
+    const w = mergeStored({ factories: { [old.id]: old }, shipped: { [old.id]: fingerprint(old) } });
+    expect(w.factories[teakCompany.id]).toEqual(teakCompany);
+    expect(Object.keys(w.factories).some((k) => k.includes('edited'))).toBe(false);
+  });
+
+  it('keeps an edited sample under its own name, and still gets the new sample', () => {
+    const w = mergeStored({
+      factories: { [old.id]: edited, [mine.id]: mine },
+      shipped: { [old.id]: fingerprint(old) },
+      plans: { [old.id]: [{ productId: 'PRD-BENCH', units: 42 }] },
+      activeFactoryId: old.id,
+    });
+    expect(w.factories[teakCompany.id]).toEqual(teakCompany);
+    const kept = w.factories[`${teakCompany.id}-edited-1`];
+    expect(kept?.name).toBe(`${teakCompany.name} (your earlier edits)`);
+    expect(kept?.products[0]?.sellingPrice).toBe(3300);
+    expect(w.plans[`${teakCompany.id}-edited-1`]).toEqual([{ productId: 'PRD-BENCH', units: 42 }]);
+    // The user's own factory is untouched, and the console opens on the new sample.
+    expect(w.factories[mine.id]).toEqual(mine);
+    expect(w.activeFactoryId).toBe(teakCompany.id);
+    expect(teakCompany.products.map((p) => p.id)).toContain(w.activeProductId);
+  });
+
+  it('leaves an edited sample alone when the sample has not changed', () => {
+    const tweaked: Factory = { ...teakCompany, name: 'Teak & Co. (renamed)' };
+    const w = mergeStored({ factories: { [teakCompany.id]: tweaked }, shipped: { [teakCompany.id]: fingerprint(teakCompany) } });
+    expect(w.factories[teakCompany.id]?.name).toBe('Teak & Co. (renamed)');
+    expect(Object.keys(w.factories).some((k) => k.includes('edited'))).toBe(false);
   });
 });

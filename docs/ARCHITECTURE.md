@@ -298,7 +298,7 @@ and a scale test — 40 departments, 8 mutually-serving service departments, a 2
 
 ```
  Test Files  5 passed (5)
-      Tests  217 passed (217)
+      Tests  220 passed (220)
 ```
 
 ### Defects the tests actually caught

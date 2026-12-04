@@ -105,7 +105,7 @@ function defaultWorkspace(): Workspace {
  * A cheap content hash, used only to tell "the user edited this sample" from
  * "this sample changed in a new build". Not a checksum against tampering.
  */
-function fingerprint(f: Factory): string {
+export function fingerprint(f: Factory): string {
   const s = JSON.stringify(f);
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -121,60 +121,89 @@ function load(): Workspace {
     if (!raw) return defaultWorkspace();
     const parsed = JSON.parse(raw) as Partial<Workspace>;
     if (!parsed.factories || typeof parsed.factories !== 'object') return defaultWorkspace();
-
-    // A stored workspace from an older build may be missing samples added
-    // since. Merge rather than discard: the user's own factories are the
-    // part that matters, and losing them to a version bump is unforgivable.
-    const merged: Record<string, Factory> = { ...parsed.factories };
-    const shipped: Record<string, string> = { ...(parsed.shipped ?? {}) };
-    const plans: Record<string, PlanLine[]> = { ...(parsed.plans ?? {}) };
-
-    /*
-     * Refresh the shipped samples the user has not touched.
-     *
-     * Without this a sample is frozen at whatever it was the first time the
-     * app was ever opened, so a correction to the bench's figures never
-     * reaches anyone who has used the app before -- and the Proof screen,
-     * which reads the fixtures directly rather than from storage, goes on
-     * reporting every check green while the console shows different numbers.
-     * Two sources of truth for the same factory is precisely what this
-     * product claims to be incapable of.
-     *
-     * An edited sample is left alone. We know which is which because the
-     * fingerprint of the sample as we last wrote it is stored beside it: if
-     * it still matches, nobody has changed it since.
-     */
-    for (const f of SAMPLE_FACTORIES) {
-      const current = merged[f.id];
-      const untouched = current === undefined || shipped[f.id] === fingerprint(current);
-      if (untouched) {
-        // A refreshed sample takes its own plan with it: the plan saved for
-        // the older version may not name the products the new one has.
-        if (current !== undefined && fingerprint(current) !== fingerprint(f)) {
-          const plan = SAMPLE_PLANS[f.id];
-          if (plan) plans[f.id] = plan;
-          else delete plans[f.id];
-        }
-        merged[f.id] = f;
-        shipped[f.id] = fingerprint(f);
-      }
-    }
-
-    const activeFactoryId =
-      parsed.activeFactoryId && merged[parsed.activeFactoryId] ? parsed.activeFactoryId : teakCompany.id;
-
-    return {
-      factories: merged,
-      activeFactoryId,
-      activeProductId: parsed.activeProductId ?? merged[activeFactoryId]?.products[0]?.id ?? null,
-      plans,
-      shipped,
-      basis: isBasis(parsed.basis) ? parsed.basis : 'unit',
-    };
+    return mergeStored(parsed);
   } catch {
     // Corrupt or unavailable storage must never stop the app from opening.
     return defaultWorkspace();
   }
+}
+
+/**
+ * A stored workspace, brought up to this build.
+ *
+ * A stored workspace from an older build may be missing samples added since.
+ * Merge rather than discard: the user's own factories are the part that
+ * matters, and losing them to a version bump is unforgivable.
+ *
+ * Shipped samples are refreshed. Without this a sample is frozen at whatever
+ * it was the first time the app was ever opened, so a correction to the
+ * bench's figures never reaches anyone who has used the app before -- and the
+ * Proof screen, which reads the fixtures directly rather than from storage,
+ * goes on reporting every check green while the console shows different
+ * numbers. Two sources of truth for the same factory is precisely what this
+ * product claims to be incapable of.
+ *
+ * We know an untouched sample from an edited one because the fingerprint of
+ * the sample as we last wrote it is stored beside it. An untouched sample is
+ * simply replaced. An edited one is kept, but only where it stands: if this
+ * build ships a different sample under the same id, the edited copy moves
+ * aside under its own name and the new sample takes the id. Leaving the edited
+ * copy in place hid every later improvement to the sample from that browser,
+ * for good.
+ */
+export function mergeStored(parsed: Partial<Workspace>): Workspace {
+  const merged: Record<string, Factory> = { ...(parsed.factories ?? {}) };
+  const shipped: Record<string, string> = { ...(parsed.shipped ?? {}) };
+  const plans: Record<string, PlanLine[]> = { ...(parsed.plans ?? {}) };
+  let activeFactoryId = parsed.activeFactoryId;
+
+  for (const f of SAMPLE_FACTORIES) {
+    const current = merged[f.id];
+    const now = fingerprint(f);
+    if (current !== undefined && fingerprint(current) === now) {
+      shipped[f.id] = now;
+      continue;
+    }
+    const untouched = current === undefined || shipped[f.id] === fingerprint(current);
+    const sampleChanged = shipped[f.id] !== now;
+
+    if (!untouched && !sampleChanged) continue; // edited, and the sample has not moved on
+
+    if (!untouched && current !== undefined) {
+      // Keep the user's edits, under their own id and name.
+      let n = 1;
+      while (merged[`${f.id}-edited-${n}`]) n++;
+      const id = `${f.id}-edited-${n}`;
+      merged[id] = { ...current, id, name: `${current.name} (your earlier edits)` };
+      if (plans[f.id]) plans[id] = plans[f.id]!;
+    }
+
+    // A refreshed sample takes its own plan with it: the plan saved for the
+    // older version may not name the products the new one has.
+    if (current !== undefined) {
+      const plan = SAMPLE_PLANS[f.id];
+      if (plan) plans[f.id] = plan;
+      else delete plans[f.id];
+    }
+    merged[f.id] = f;
+    shipped[f.id] = now;
+  }
+
+  if (!activeFactoryId || !merged[activeFactoryId]) activeFactoryId = teakCompany.id;
+  const activeProducts = merged[activeFactoryId]?.products ?? [];
+  const activeProductId =
+    parsed.activeProductId && activeProducts.some((p) => p.id === parsed.activeProductId)
+      ? parsed.activeProductId
+      : (activeProducts[0]?.id ?? null);
+
+  return {
+    factories: merged,
+    activeFactoryId,
+    activeProductId,
+    plans,
+    shipped,
+    basis: isBasis(parsed.basis) ? parsed.basis : 'unit',
+  };
 }
 
 function save(w: Workspace): void {

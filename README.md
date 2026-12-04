@@ -261,7 +261,7 @@ variance.
 
 ```
  Test Files  5 passed (5)
-      Tests  217 passed (217)
+      Tests  220 passed (220)
 ```
 
 ### Two notes on honesty

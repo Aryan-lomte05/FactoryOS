@@ -76,7 +76,9 @@ RULES
 4. Every figure in COMPANY was computed and reconciled by the engine. Never call them inconsistent, incomplete or wrong, and never question the data yourself: when asked whether the data is right, report what "Data checks" says.
 5. When asked what something costs, give the standard figure, and where an actual is recorded give that too, saying which is which.
 6. Write plain prose for an accounting reader: 2 to 4 short paragraphs, the direct answer first, bad news first. Use the terms the course uses: prime cost, works cost, absorption, apportionment, contribution, margin of safety, adverse, favourable.
-7. No markdown headings, tables or bold. A short list only if the question asks for steps or actions.`;
+7. No markdown headings, tables or bold. A short list only if the question asks for steps or actions.
+8. A section titled "What if" holds a scenario the engine ran for this question, with every figure now and in the scenario and every difference already worked out. Answer a what-if from it: state the figures as now and in the scenario, explain what moved and why in costing terms (contribution, fixed costs, break-even, margin of safety, capacity, absorption), and never work out a difference, ratio or new figure yourself. "Insights" holds sensitivities and patterns worked out the same way; use them for questions about trends, risks, priorities or what matters most.
+9. Apart from citing slides as in rule 3, never mention COMPANY, COURSE, sections, the engine's working or where a figure came from, and never repeat the figures as a list after answering: the reader sees the sources separately. Answer the question that was asked first, in one sentence, then explain.`;
 
 export function courseExcerpt(hit: Hit, maxChars = 480): string {
   const text = hit.chunk.text.replace(/\s+\n/g, '\n').trim();
@@ -141,6 +143,15 @@ export function tidy(text: string): string {
     // The prompt's section labels are not citations: "[COMPANY]" means
     // nothing to the reader.
     .replace(/\s?\[(?:COMPANY|COURSE)\]/g, '')
+    // Nor is talk about them: "(See the 'What if' data for the figures.)" or
+    // "These figures come directly from the What if section." The trail
+    // shows where every figure came from. Only sentences with no figure of
+    // their own go: one that carries a figure is kept, whatever it says.
+    .replace(/\s*\((?:see|from|source)[^()\d]*\)\s*$/i, '')
+    .replace(/(^|[.!?]\s+|\n)([^.!?\n]*(?:\bCOMPANY\b|\bCOURSE\b|[“"‘']What if[”"’']|\bWhat if section\b|^What if\s*[–—:-])[^.!?\n]*[.!?])/gm, (all, lead: string, sentence: string) =>
+      /\d/.test(sentence) ? all : lead.includes('\n') ? lead : lead.trimEnd() + ' ',
+    )
+    .replace(/([.!?]) {2,}(?=\S)/g, '$1 ')
     // gpt-oss groups digits with narrow no-break spaces ("₹50\u202f000"); write
     // them the way the rest of the app does.
     .replace(/(\d)[\u202f\u2009\u00a0](?=\d{2,3}(?!\d))/g, '$1,')

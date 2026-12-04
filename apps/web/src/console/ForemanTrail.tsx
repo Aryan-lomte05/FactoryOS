@@ -76,6 +76,13 @@ export function ForemanTrail({ trail, open }: { trail: Trail; open?: boolean }):
             ) : null}
             .
             {trail.question.followsUp ? <> It follows on from &ldquo;{trail.question.followsUp}&rdquo;.</> : null}
+            {trail.question.scenario ? (
+              <>
+                {' '}
+                It asks what if: <strong>{trail.question.scenario}</strong>. The engine ran the whole plant again on a copy of the
+                factory with that change and handed over both sets of figures; the company itself was not touched.
+              </>
+            ) : null}
           </p>
           <p className="tr-words">
             {trail.question.words.map((w) => (

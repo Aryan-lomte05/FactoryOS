@@ -17,6 +17,8 @@ import {
   isConceptual,
   relevantSlides,
   renderSections,
+  scenarioFromModel,
+  whatIfSection,
   scoreSections,
   selectSections,
   suggestionsFor,
@@ -417,6 +419,15 @@ describe('presentation', () => {
     expect(tidy('a P/V ratio of 36.0 % [COMPANY]. As taught [COURSE].')).toBe('a P/V ratio of 36.0%. As taught.');
   });
 
+  it('drops talk about where the figures came from, but never a sentence that carries one', () => {
+    expect(tidy('Margin falls to ₹20,14,081.63.\n\n(See “What if” data for the figures.)')).toBe('Margin falls to ₹20,14,081.63.');
+    expect(tidy('You need 210 benches. These figures come directly from the “What if” section.')).toBe('You need 210 benches.');
+    expect(tidy('Profit falls by ₹40,000. The figures are taken from COMPANY. Break-even rises.')).toBe('Profit falls by ₹40,000. Break-even rises.');
+    const kept = 'The “What if” analysis shows that the contribution required is ₹7,70,000.00.';
+    expect(tidy(kept)).toBe(kept);
+    expect(tidy('What if rent doubled? Profit falls.')).toBe('What if rent doubled? Profit falls.');
+  });
+
   it('tells the model plainly that clean data is clean', () => {
     const lines = renderSections(buildBrief(ctx).sections.filter((s) => s.id === 'validation'));
     expect(lines).toMatch(/passes every check/);
@@ -437,5 +448,182 @@ describe('presentation', () => {
     expect(s.some((q) => /above standard/.test(q))).toBe(true);
     const none = suggestionsFor({ ...ctx, factory: { ...benchFactory, actuals: [] } });
     expect(none.some((q) => /above standard/.test(q))).toBe(false);
+  });
+});
+
+/* ---------------------------------------------------------------- what if */
+
+describe('what if', () => {
+  const plan = [
+    { productId: 'PRD-BENCH', units: 500 },
+    { productId: 'PRD-TABLE', units: 300 },
+  ];
+  const teak = { factory: teakCompany, productId: 'PRD-BENCH', plan };
+
+  it('takes the model’s reading of a scenario only where its ids and numbers check out', () => {
+    const q = 'What would the margin of safety be if we planned 400 benches and teak rose to ₹180?';
+    const w = scenarioFromModel(
+      JSON.stringify({
+        scenario: true,
+        changes: [
+          { lever: 'units', id: 'PRD-BENCH', to: 400, by: null, percent: null },
+          { lever: 'material', id: 'MAT-001', to: 180, by: null, percent: null },
+          { lever: 'material', id: 'MAT-999', to: 180 },
+          { lever: 'price', id: 'PRD-TABLE', to: 7777 },
+        ],
+        targetProfit: null,
+      }),
+      q,
+      teak,
+    );
+    expect(w?.levers).toEqual([
+      { kind: 'units', productId: 'PRD-BENCH', to: 400 },
+      { kind: 'material', materialId: 'MAT-001', to: 180 },
+    ]);
+    expect(w?.label).toMatch(/Teak Bench planned at 400 units instead of 500/);
+  });
+
+  it('reads a percentage and a target in lakh as the question states them', () => {
+    const q = 'If fixed costs went up 10% and we wanted a profit of 5 lakh, what then?';
+    const w = scenarioFromModel('{"scenario":true,"changes":[{"lever":"fixed","percent":10}],"targetProfit":500000}', q, teak);
+    expect(w?.levers[0]?.kind).toBe('fixed');
+    expect((w?.levers[0] as { factor: number }).factor).toBeCloseTo(1.1);
+    expect(w?.targetProfit).toBe(500000);
+  });
+
+  it('reads a change the question gives as a percentage as a percentage, whatever field the model put it in', () => {
+    const q = 'What if labour rates went up by 10%?';
+    const w = scenarioFromModel('{"scenario":true,"changes":[{"lever":"labour","by":10}],"targetProfit":null}', q, teak);
+    expect(w?.levers).toEqual([{ kind: 'labour', factor: 1.1 }]);
+    const rupees = scenarioFromModel('{"scenario":true,"changes":[{"lever":"labour","by":10}],"targetProfit":null}', 'What if labour rates went up by ₹10 an hour?', teak);
+    expect(rupees?.levers).toEqual([{ kind: 'labour-delta', by: 10 }]);
+  });
+
+  it('says why break-even moved when only the mix did', () => {
+    const w = scenarioFromModel('{"scenario":true,"changes":[{"lever":"units","id":"PRD-BENCH","to":400}],"targetProfit":null}', 'If we planned 400 benches?', teak);
+    const text = whatIfSection(teak, w!)!.lines.join(' ');
+    expect(text).toMatch(/weighted P\/V ratio \(total contribution ÷ revenue\): 35\.16% now, 35\.25% in the scenario\. Fixed costs are unchanged/);
+    expect(text).toContain('break-even revenue falls only because the weighted P/V ratio rises');
+    expect(text).toContain('revenue moves towards Teak & Glass Coffee Table (P/V 36.0%) and away from Teak Bench (P/V 34.4%)');
+  });
+
+  it('reads a quantity the model filed as plant volume as that product’s units', () => {
+    const w = scenarioFromModel('{"scenario":true,"changes":[{"lever":"volume","to":400}],"targetProfit":null,"product":"PRD-BENCH"}', 'If we planned only 400 benches?', teak);
+    expect(w?.levers).toEqual([{ kind: 'units', productId: 'PRD-BENCH', to: 400 }]);
+  });
+
+  it('takes nothing from a reply that is not a scenario, or not JSON', () => {
+    expect(scenarioFromModel('{"scenario": false, "changes": []}', 'What was the variance?', teak)).toBeUndefined();
+    expect(scenarioFromModel('It is about units.', 'If we planned 400 benches?', teak)).toBeUndefined();
+  });
+
+  it('shows the model this factory’s levers, then runs the plant again on the scenario', async () => {
+    const steps: string[] = [];
+    const relay = mockRelay('{"scenario": true, "changes": [{"lever":"units","id":"PRD-BENCH","to":400}], "targetProfit": null}', 'Fewer benches lowers the margin of safety.');
+    const a = await ask('What would our margin of safety be if we planned 400 benches?', teak, {
+      settings,
+      onStep: (s) => steps.push(s.text),
+    });
+    const init = (relay.mock.calls[0] as unknown[])[1] as { body: string };
+    const shown = (JSON.parse(init.body) as { messages: { content: string }[] }).messages[1]?.content;
+    expect(shown).toContain('PRD-BENCH | Teak Bench');
+    expect(shown).toContain('MAT-004 | Toughened Glass Top');
+    expect(a.sections).toContain('What if: Teak Bench planned at 400 units instead of 500');
+    expect(a.trail?.question.scenario).toBe('Teak Bench planned at 400 units instead of 500');
+    expect(steps.some((s) => s.startsWith('The model read a what-if'))).toBe(true);
+  });
+
+  it('reads the scenario with the small model, keeping the large one for the answer', async () => {
+    const relay = mockRelay('{"scenario": true, "changes": [{"lever":"units","id":"PRD-BENCH","to":400}], "targetProfit": null}', 'Fewer benches.');
+    await ask('What if we planned 400 benches?', teak, { settings });
+    const model = (i: number) => (JSON.parse(((relay.mock.calls[i] as unknown[])[1] as { body: string }).body) as { model: string }).model;
+    expect(model(0)).toBe('openai/gpt-oss-20b');
+    expect(model(1)).toBe('openai/gpt-oss-120b');
+  });
+
+  it('answers a target for the product the question names, units first', () => {
+    const q = 'How many coffee tables for a profit of 10 lakh?';
+    const w = scenarioFromModel('{"scenario":true,"changes":[],"targetProfit":1000000,"product":"PRD-TABLE"}', q, teak);
+    expect(w?.productId).toBe('PRD-TABLE');
+    const lines = whatIfSection(teak, w!)!.lines;
+    expect(lines[0]).toMatch(/^Teak & Glass Coffee Table units needed for a planned profit of ₹10,00,000\.00/);
+  });
+
+  it('does not treat a question about what happened as a scenario when the model says so', async () => {
+    mockRelay('{"scenario": false, "changes": [], "targetProfit": null}', 'Actual cost was above standard.');
+    const a = await ask('Why was the 2024 variance adverse?', teak, { settings });
+    expect(a.trail?.question.scenario).toBeUndefined();
+  });
+
+  it('reads the scenario by rules when there is no model', async () => {
+    const a = await ask('What would profit be if we planned 400 benches?', teak, { settings: { ...settings, preferred: 'offline' as const } });
+    expect(a.trail?.question.scenario).toMatch(/400 units/);
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new TypeError('fetch failed');
+    }));
+    const down = await ask('What would profit be if we planned 400 benches?', teak, { settings });
+    expect(down.trail?.question.scenario).toMatch(/400 units/);
+  });
+
+  it('asks the model nothing extra when the question holds no number or hypothetical', async () => {
+    const relay = mockRelay('Material price drove it.');
+    await ask('Why did actual cost come in above standard?', teak, { settings });
+    expect(relay).toHaveBeenCalledTimes(1);
+  });
+
+  it('works out the patterns no single screen shows', () => {
+    const text = renderSections(buildBrief(teak).sections.filter((s) => s.id === 'insights'));
+    expect(text).toMatch(/operating leverage/i);
+    expect(text).toMatch(/break-even/i);
+    expect(text).toMatch(/10%/);
+  });
+});
+
+/* ------------------------------------------------------------------- sync */
+
+describe('staying in step with the company', () => {
+  const plan = [
+    { productId: 'PRD-BENCH', units: 500 },
+    { productId: 'PRD-TABLE', units: 300 },
+  ];
+  const offline = { ...settings, preferred: 'offline' as const };
+  const fresh = () => {
+    const store = new Map<string, Answer>();
+    return { get: (k: string) => store.get(k), set: (k: string, v: Answer) => void store.set(k, v) };
+  };
+
+  it('answers from the edited company after the smallest change, never from a remembered answer', async () => {
+    const cache = fresh();
+    const q = 'What is the material price variance on the Teak Bench?';
+    const before = await ask(q, { factory: teakCompany, productId: 'PRD-BENCH', plan }, { settings: offline, cache });
+    // One rupee on one actual rate.
+    const edited = {
+      ...teakCompany,
+      actuals: teakCompany.actuals!.map((a) =>
+        a.productId === 'PRD-BENCH'
+          ? { ...a, materials: a.materials.map((m) => (m.materialId === 'MAT-001' ? { ...m, actualRate: m.actualRate + 1 } : m)) }
+          : a,
+      ),
+    };
+    const after = await ask(q, { factory: edited, productId: 'PRD-BENCH', plan }, { settings: offline, cache });
+    expect(after.cached).toBeFalsy();
+    expect(before.text).toContain('50,000');
+    expect(after.text).toContain('55,000');
+  });
+
+  it('knows an overhead the moment its amount changes', () => {
+    const edited = { ...teakCompany, overheads: teakCompany.overheads.map((o) => (o.id === 'OH-RENT' ? { ...o, amount: 41_000 } : o)) };
+    const was = buildBrief({ factory: teakCompany, productId: 'PRD-BENCH', plan });
+    const now = buildBrief({ factory: edited, productId: 'PRD-BENCH', plan });
+    expect(now.fingerprint).not.toBe(was.fingerprint);
+    expect(renderSections(now.sections)).toContain('41,000');
+  });
+
+  it('knows a product the moment it is added', () => {
+    const bench = teakCompany.products.find((p) => p.id === 'PRD-BENCH')!;
+    const edited = { ...teakCompany, products: [...teakCompany.products, { ...bench, id: 'PRD-STOOL', name: 'Teak Stool', sellingPrice: 2_000 }] };
+    const brief = buildBrief({ factory: edited, productId: 'PRD-STOOL', plan: [...plan, { productId: 'PRD-STOOL', units: 100 }] });
+    expect(renderSections(brief.sections)).toContain('Teak Stool');
+    expect(brief.sections.some((s) => s.id === 'product:PRD-STOOL')).toBe(true);
   });
 });

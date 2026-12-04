@@ -12,3 +12,8 @@ coverage/
 *.tsbuildinfo
 
 .vercel
+
+# Local only: build and tool caches, videos and working files. Never committed.
+dev-cache/
+local/
+scratch/

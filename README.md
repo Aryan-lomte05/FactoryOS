@@ -417,7 +417,7 @@ On Windows the signing step fails with `Cannot create symbolic link` unless Deve
 the application is already fully built by that point and only the signature is missing, which an
 in-person demo does not need.
 
-All build caches stay beside the repository in `dev-cache/`, not under the user profile. Electron and
+All build caches stay inside the repository in `dev-cache/` (ignored by git), not under the user profile. Electron and
 electron-builder default to `AppData` / `~/Library`, which is the system drive — usually the one
 with least room — and they run to several hundred megabytes with nothing in the project hinting at
 it. Override with `FACTORYOS_CACHE_DIR` if your project drive is the small one.

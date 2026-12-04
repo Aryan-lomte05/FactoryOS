@@ -72,6 +72,8 @@ export interface Trail {
     readonly kind: 'about the company' | 'about the subject';
     readonly product?: string;
     readonly followsUp?: string;
+    /** A what-if the question asked, run by the engine on a copy of the factory. */
+    readonly scenario?: string;
   };
   /** 2. the company, as the engine sees it now */
   readonly company: {

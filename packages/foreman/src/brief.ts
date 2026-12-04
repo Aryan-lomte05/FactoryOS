@@ -38,6 +38,7 @@ import {
   type PlantResult,
   type StandardCost,
 } from '@factoryos/engine';
+import { insightSection } from './whatif.js';
 
 export interface BriefSection {
   /** Stable id, e.g. `product:PRD-BENCH` or `variances`. */
@@ -505,6 +506,11 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
 
   if (plant) sections.push(plantSection(plant));
 
+  /* Patterns no single screen shows, each worked out by running the engine
+   * again on a copy: sensitivity, break-even movement, variance patterns. */
+  const insights = insightSection(ctx);
+  if (insights) sections.push(insights);
+
   const val = validationSection(factory);
   if (val) sections.push(val);
 
@@ -629,7 +635,8 @@ export function selectSections(brief: CompanyBrief, question: string, budgetChar
     const hits = s.keywords.filter((k) => q.includes(k) && !(named && s.productId && nameWordSet.has(k))).length;
     // A question that names one product is about that product: its sections
     // rise, and another product's sections only go if there is room.
-    const aim = !named || !s.productId ? 0 : s.productId === named ? 25 : -40;
+    // A scenario computed for this very question goes straight after the glance.
+    const aim = s.id === 'whatif' ? 1000 : !named || !s.productId ? 0 : s.productId === named ? 25 : -40;
     return { s, score: hits * 10 + aim - i * 0.1 };
   });
 
@@ -643,7 +650,7 @@ export function selectSections(brief: CompanyBrief, question: string, budgetChar
     return pinFirst(scored.sort((a, b) => b.score - a.score).map((x) => x.s));
   }
 
-  const keep = new Set(['overview', 'glance']);
+  const keep = new Set(['overview', 'glance', 'whatif']);
   const first = named
     ? brief.sections.find((s) => s.id === `product:${named}`)
     : brief.sections.find((s) => s.id.startsWith('product:'));

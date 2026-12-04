@@ -15,6 +15,7 @@
 import { syllabus, tokenize, type Hit } from '@factoryos/rag';
 import type { Factory, PlanLine } from '@factoryos/engine';
 import { buildBrief, productNamed, renderSections, selectSections, type BriefSection } from './brief.js';
+import { mightBeWhatIf, readWhatIf, scenarioFromModel, scenarioPrompt, whatIfSection, type WhatIf } from './whatif.js';
 import {
   buildMessages,
   composeOffline,
@@ -142,6 +143,39 @@ function cacheKey(fingerprint: string, question: string, settings: ProviderSetti
   return `${fingerprint}::${settings.preferred}:${settings.groqModel ?? ''}::${h}::${q}`;
 }
 
+/* --------------------------------------------------------------- what-if */
+
+const SCENARIO_MODEL = 'openai/gpt-oss-20b';
+
+/**
+ * Which change, if any, the question asks about. The model reads it, shown
+ * this factory's levers by id; its reply is checked against the factory and
+ * the question before the engine runs anything. Offline, or if the model
+ * cannot be reached or replies with something unusable, the rules read it.
+ */
+async function readScenario(
+  question: string,
+  ctx: Context,
+  opts: AskOptions,
+): Promise<{ scenario: WhatIf | undefined; by: 'model' | 'rules' }> {
+  const rules = (): { scenario: WhatIf | undefined; by: 'rules' } => ({ scenario: readWhatIf(question, ctx), by: 'rules' });
+  if (opts.settings.preferred === 'offline' || !mightBeWhatIf(question)) return rules();
+  try {
+    // Reading levers is a small job. On Groq it goes to the small model, whose
+    // rate limit is its own, so the large model's budget is kept for answers.
+    const reader = opts.settings.preferred === 'groq' ? { ...opts, settings: { ...opts.settings, groqModel: SCENARIO_MODEL } } : opts;
+    const reply = await generateOnce(scenarioPrompt(question, ctx), reader);
+    const json = reply.text.slice(reply.text.indexOf('{'), reply.text.lastIndexOf('}') + 1);
+    const said = JSON.parse(json) as { scenario?: unknown };
+    if (said.scenario !== true) return { scenario: undefined, by: 'model' };
+    const scenario = scenarioFromModel(reply.text, question, ctx);
+    return scenario ? { scenario, by: 'model' } : rules();
+  } catch (e) {
+    if (opts.signal?.aborted) throw e;
+    return rules();
+  }
+}
+
 /* -------------------------------------------------------------------- ask */
 
 export async function ask(question: string, ctx: Context, opts: AskOptions): Promise<Answer> {
@@ -152,7 +186,30 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
 
   /* 1. the company, as the engine sees it now */
   step('read', `Reading the question: ${questionWords(question).slice(0, 8).join(', ') || 'no content words'}.`);
-  const brief = buildBrief(ctx);
+  const plainBrief = buildBrief(ctx);
+  /* A what-if: the model reads which of this factory's levers the question
+   * moves, the plant is run again on a copy, and the comparison goes straight
+   * after the glance. The model never works out a scenario figure; it is
+   * handed every one. */
+  const { scenario, by } = await readScenario(question, ctx, opts);
+  const scenarioSection = scenario ? whatIfSection(ctx, scenario) : undefined;
+  const brief =
+    scenario && scenarioSection
+      ? {
+          ...plainBrief,
+          sections: [...plainBrief.sections.slice(0, 1), scenarioSection, ...plainBrief.sections.slice(1)],
+          fingerprint: `${plainBrief.fingerprint}:${scenario.label}`,
+        }
+      : plainBrief;
+  if (scenario) {
+    const reader = by === 'model' ? 'The model read' : 'Read';
+    step(
+      'company',
+      scenario.levers.length > 0
+        ? `${reader} a what-if: ${scenario.label}. Ran the whole plant again on a copy of the factory and compared it with the plan.`
+        : `${reader} a target: ${scenario.label}. Worked out the volume and price that would reach it.`,
+    );
+  }
   const followUp = history.length > 0 ? `${history[history.length - 1]?.question ?? ''} ${question}` : question;
   const sections = selectSections(brief, followUp);
   const company = renderSections(sections);
@@ -166,7 +223,7 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
 
   /* 2. slides, only where they genuinely bear on the question */
   const productNames = ctx.factory.products.map((p) => p.name);
-  const conceptual = isConceptual(question, productNames);
+  const conceptual = !scenario && isConceptual(question, productNames);
   const search = searchSlides(question, conceptual ? 2 : 1);
   const slides = search.used;
   step(
@@ -207,6 +264,7 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
       kind: conceptual ? 'about the subject' : 'about the company',
       ...(named ? { product: named } : {}),
       ...(lastQuestion ? { followsUp: lastQuestion } : {}),
+      ...(scenario ? { scenario: scenario.label } : {}),
     },
     company: {
       fingerprint: brief.fingerprint,
@@ -343,6 +401,15 @@ function rank(sections: readonly BriefSection[]): BriefSection[] {
 export function suggestionsFor(ctx: Context): string[] {
   const product = ctx.factory.products.find((p) => p.id === ctx.productId)?.name ?? 'one unit';
   const hasActuals = (ctx.factory.actuals ?? []).some((a) => a.productId === ctx.productId);
+  // What-ifs drawn from this factory: a fifth fewer of the product in view,
+  // and its costliest material dearer. Each is run by the engine when asked.
+  const planned = ctx.plan.find((l) => l.productId === ctx.productId)?.units ?? 0;
+  const fewer = Math.round(planned * 0.8);
+  const bom = ctx.factory.products.find((p) => p.id === ctx.productId)?.bom ?? [];
+  const costliest = bom
+    .map((b) => ({ m: ctx.factory.materials.find((x) => x.id === b.materialId), spend: b.standardQty }))
+    .filter((x): x is { m: NonNullable<typeof x.m>; spend: number } => !!x.m)
+    .sort((a, b) => b.spend * b.m.standardRate - a.spend * a.m.standardRate)[0]?.m;
   return [
     `What does one ${product} cost to make, and which element dominates?`,
     ...(hasActuals
@@ -350,6 +417,11 @@ export function suggestionsFor(ctx: Context): string[] {
       : []),
     'Where does the overhead absorption rate come from?',
     `How many must we sell to break even, and what is our margin of safety?`,
+    ...(planned > 1 && fewer > 0 && fewer !== planned
+      ? [`If we planned only ${fewer.toLocaleString('en-IN')} units of ${product} instead of ${planned.toLocaleString('en-IN')}, how do break-even and margin of safety shift?`]
+      : []),
+    ...(costliest ? [`What if ${costliest.name} cost 10% more?`] : []),
+    'Which cost is profit most sensitive to, and what pattern do the variances show?',
     'Is the plan within the plant’s capacity?',
     'What is the difference between allocation and apportionment?',
   ];

@@ -8,7 +8,7 @@
 absorption, cost sheet, break-even and variance forensics out — and every figure on screen opens to
 show the formula and the inputs that produced it.
 
-[![tests](https://img.shields.io/badge/tests-158%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![tests](https://img.shields.io/badge/tests-237%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![proof](https://img.shields.io/badge/textbook%20problems-15%20reproduced-d9c08a?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![rag](https://img.shields.io/badge/RAG-260%20passages%20indexed-a98ad6?style=flat-square&labelColor=0e1014)](#the-syllabus-rag-over-what-was-actually-taught)
 [![engine](https://img.shields.io/badge/engine-zero%20dependencies-e2763c?style=flat-square&labelColor=0e1014)](#architecture)
@@ -164,6 +164,36 @@ the model describing itself — each step is something the code did and can show
 
 While Foreman is working, the same steps arrive live, one at a time.
 
+**It answers questions the screens do not.** *"What would our margin of safety be if we planned 400
+benches?"*, *"If teak went up 20%, how far does break-even shift?"*, *"How many benches for a profit
+of ₹5 lakh?"*, *"What if rent doubled?"* None of these figures exists anywhere in the company, and
+the model still does no arithmetic:
+
+1. **The model reads the scenario.** It is shown this factory's own levers by id: products with
+   price and planned units, materials with rates, overheads with amounts, labour, fixed costs. It
+   replies only with which of them the question moves, and to what.
+2. **The code checks the reading.** Every id must exist in this factory and every number must be
+   one the question actually states. A percentage stays a percentage, so "up 10%" cannot become
+   "up ₹10". A reading that fails is dropped.
+3. **The engine runs the whole plant again** on a copy, with the change, and writes both sets of
+   figures side by side: contribution, P/V, profit, break-even in revenue and units, margin of
+   safety, capacity and absorption. It also says *why* break-even moved, for example that the mix
+   moved towards the product with the higher P/V ratio.
+4. **The model explains** from those lines, and the figure check holds it to them like any other.
+
+With no model, a set of rules reads the scenario instead, and the engine does the rest the same way.
+
+Alongside each brief go **insights** that no single screen shows, each worked out by re-running the
+engine. They cover which lever profit is most sensitive to (a 10% adverse move in each, ranked), how
+far break-even moves when prices, fixed costs or variable costs do, operating leverage, and what
+the variances have in common across products.
+
+**It is never out of date.** Every question rebuilds the company from the engine at that moment. Change one
+actual rate by a rupee, add a product or edit an overhead on any screen, then ask Foreman, and the
+answer is about the company as it now stands. A remembered answer is keyed to a fingerprint of the
+whole brief, so after any edit it can never be served again. Tests make exactly these edits and
+check.
+
 ---
 
 ## The syllabus: RAG over what was actually taught
@@ -261,7 +291,7 @@ variance.
 
 ```
  Test Files  5 passed (5)
-      Tests  220 passed (220)
+      Tests  237 passed (237)
 ```
 
 ### Two notes on honesty

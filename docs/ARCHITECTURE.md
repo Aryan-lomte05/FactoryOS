@@ -224,6 +224,27 @@ This is not stylistic caution. A language model asked to divide 13,680 by 1,000 
 occasionally wrong. Separating *which calculation* from *the calculation* means the arithmetic is as
 reliable as the test suite, and only the wording is generated.
 
+### What-ifs: the model reads the change, the engine runs it
+
+```
+readScenario(q)     the model, shown this factory's levers by id, names which move and to what
+scenarioFromModel   every id must exist; every number must be one the question states
+applyWhatIf         the change, applied to a copy of the factory and plan
+runPlant × 2        the plan as it stands, and the scenario
+whatIfSection       both, side by side, every difference and the reason break-even moved
+```
+
+A scenario figure ("margin of safety at 400 benches") is not in the company, so it would be the one
+place a model would be tempted to calculate. Instead the model only *reads*: it replies with JSON
+naming levers by id. The code refuses an unknown id or a number the question never stated, keeps a
+percentage a percentage, and only then runs the engine. On Groq the reading goes to the small model,
+whose rate limit is separate, so the large model's budget stays free for answers. Offline, or when
+the reply is unusable, a rule-based reader takes its place.
+
+`insightSection` adds what no screen shows, all by re-running the engine: profit's sensitivity to a
+10% adverse move in each lever, how break-even moves with prices and costs, operating leverage, and
+the variance patterns shared across products.
+
 ### Falling back rather than failing
 
 ```
@@ -288,7 +309,7 @@ it is the single most persuasive thing in a live demo. Off entirely under `prefe
 packages/proof/test/proof.test.ts       every textbook problem — generated from runProofs()
 packages/engine/test/general.test.ts    what no slide exercise covers
 packages/rag/test/retrieval.test.ts     retrieval quality
-packages/foreman/test/foreman.test.ts   routing, prompt contents, the offline floor, the trail
+packages/foreman/test/foreman.test.ts   routing, prompt contents, the offline floor, the trail, what-ifs, staying in sync
 apps/web/src/state/state.test.ts        one company, one set of figures, across every screen
 ```
 
@@ -298,7 +319,7 @@ and a scale test — 40 departments, 8 mutually-serving service departments, a 2
 
 ```
  Test Files  5 passed (5)
-      Tests  220 passed (220)
+      Tests  237 passed (237)
 ```
 
 ### Defects the tests actually caught

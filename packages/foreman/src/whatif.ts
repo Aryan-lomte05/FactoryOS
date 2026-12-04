@@ -333,7 +333,7 @@ Reply with one JSON object and nothing else:
 
 Rules:
 - "scenario" is false unless the question asks what would happen under a change, or what it takes to reach a profit. A question about what did happen is not a scenario.
-- Use only ids from the lists. "units" and "price" take a product id, "material" a material id, "overhead" an overhead id. "units" sets one product's planned quantity ("if we planned 400 benches" is units for the bench, to 400). "volume" is only for every product's planned units changing together by a percentage ("if sales fell 10%").
+- Use only ids from the lists. "units" and "price" take a product id, "material" a material id, "overhead" an overhead id. "units" sets one product's planned quantity ("if we planned 400 of them" is units for that product, to 400). "volume" is only for every product's planned units changing together by a percentage ("if sales fell 10%").
 - Copy numbers from the question exactly. "to" is a new value, "by" an amount added (negative if it falls), "percent" a percentage change (negative if it falls). Set exactly one of them. 10 lakh is 1000000; 1 crore is 10000000. Doubling is percent 100; halving is percent -50.
 - If the question gives a planned quantity without naming a product, use the product in view.
 - "targetProfit" is a profit the question wants to reach, else null.`,

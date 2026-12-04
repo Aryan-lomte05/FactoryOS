@@ -254,17 +254,24 @@ export function composeOffline(
    * meant "and labour?" was given the material breakdown. */
   const wanted = new Set(tokenize(question));
   const all = sections.filter((s) => s.id !== 'overview').flatMap((s) => s.lines);
+  const termsOf = all.map((line) => new Set(tokenize(line)));
+  // A word on every other line ("cost") says little about which line answers;
+  // a rare one ("sensitive", "pattern") says a lot. Weigh each by its rarity.
+  const weight = new Map<string, number>();
+  for (const t of wanted) {
+    const df = termsOf.filter((terms) => terms.has(t)).length;
+    weight.set(t, df === 0 ? 0 : Math.log(1 + all.length / df));
+  }
   const scored = all.map((line, i) => {
-    const terms = new Set(tokenize(line));
     let hit = 0;
-    for (const t of wanted) if (terms.has(t)) hit++;
+    for (const t of wanted) if (termsOf[i]!.has(t)) hit += weight.get(t) ?? 0;
     return { line, i, hit };
   });
+  // The best match leads: the line that answers the question comes first.
   const best = scored
     .filter((x) => x.hit > 0)
     .sort((a, b) => b.hit - a.hit || a.i - b.i)
     .slice(0, 5)
-    .sort((a, b) => a.i - b.i)
     .map((x) => x.line);
 
   if (best.length > 0) parts.push(best.join(' '));

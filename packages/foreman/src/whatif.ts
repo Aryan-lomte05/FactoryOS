@@ -811,12 +811,13 @@ export function insightSection(ctx: BriefContext): BriefSection | undefined {
     .filter((h) => h.loss > 0.004)
     .sort((a, b) => b.loss - a.loss);
   if (hits.length > 0) {
+    // One line, most sensitive first, so whoever reads it -- the model, the
+    // engine's own answer, the trail -- gets the whole ranking or none of it.
+    const share = (loss: number): string => (base.profit.value > 0 ? ` (${pct(loss / base.profit.value)})` : '');
+    const top = hits[0]!;
     lines.push(
-      `Sensitivity, computed by the engine: a 10% adverse move in one lever at a time (prices and volume down, costs up), everything else as planned, reduces planned profit of ${inr(base.profit.value)} by:`,
+      `Planned profit of ${inr(base.profit.value)} is most sensitive to ${top.what}: a 10% adverse move in it alone takes ${inr(top.loss)}${share(top.loss)} off profit. The engine moved one lever at a time by 10% against the company (prices and volume down, costs up), everything else as planned; profit falls by ${hits.map((h) => `${inr(h.loss)}${share(h.loss)} for ${h.what}`).join(', ')}. The least sensitive is ${hits[hits.length - 1]!.what}.`,
     );
-    for (const h of hits)
-      lines.push(`- ${h.what}: ${inr(h.loss)}${base.profit.value > 0 ? ` (${pct(h.loss / base.profit.value)} of planned profit)` : ''}.`);
-    lines.push(`Planned profit is most sensitive to ${hits[0]!.what} and least to ${hits[hits.length - 1]!.what}.`);
   }
 
   /* 2. How far break-even travels. */
@@ -867,16 +868,16 @@ export function insightSection(ctx: BriefContext): BriefSection | undefined {
     if (total > 0 && kinds.length > 0) {
       const name = (k: string): string => k.replace('-', ' ') + ' variances';
       lines.push(
-        `Across ${reports.length === 1 ? 'the product' : `all ${reports.length} products`}, adverse variances total ${inr(total)}: ${kinds.map(([k, v]) => `${name(k)} ${inr(v)} (${pct(v / total)})`).join(', ')}.`,
+        `The variance pattern across ${reports.length === 1 ? 'the product' : `all ${reports.length} products`}: adverse variances total ${inr(total)}, of which ${kinds.map(([k, v]) => `${name(k)} ${inr(v)} (${pct(v / total)})`).join(', ')}.`,
       );
     }
     const worst = reports.map((r) => ({ product: r.productName, v: r.ranked.find((x) => x.verdict === 'A') })).filter((x) => x.v);
     if (worst.length > 1 && worst.every((x) => x.v!.label === worst[0]!.v!.label)) {
       lines.push(
-        `The largest adverse cause is the same in every product: ${worst[0]!.v!.label.toLowerCase()} (${worst.map((x) => `${x.product} ${inr(x.v!.figure.value)}`).join(', ')}). A cause shared across products points to purchasing or rates set for the whole plant, not to one shop floor.`,
+        `The same pattern in every product, a shared trend: the largest adverse cause everywhere is ${worst[0]!.v!.label.toLowerCase()} (${worst.map((x) => `${x.product} ${inr(x.v!.figure.value)}`).join(', ')}). A cause shared across products points to purchasing or rates set for the whole plant, not to one shop floor.`,
       );
     } else if (worst.length > 0) {
-      lines.push(`Largest adverse cause by product: ${worst.map((x) => `${x.product}, ${x.v!.label.toLowerCase()} ${inr(x.v!.figure.value)}`).join('; ')}.`);
+      lines.push(`The variance pattern differs by product; largest adverse cause: ${worst.map((x) => `${x.product}, ${x.v!.label.toLowerCase()} ${inr(x.v!.figure.value)}`).join('; ')}.`);
     }
   }
 

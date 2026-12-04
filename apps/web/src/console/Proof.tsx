@@ -20,8 +20,10 @@ import { plain } from '../components/text';
 
 function renderValue(v: number, unit: ProofCheck['unit']): string {
   switch (unit) {
+    case 'holds':
+      return v === 1 ? 'holds' : 'fails';
     case 'units':
-      return `${Number.isInteger(v) ? v : v.toFixed(2)} units`;
+      return `${Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toFixed(2)} units`;
     case 'hours':
       return `${v} hrs`;
     case 'INR/hour':

@@ -850,3 +850,144 @@
   color: var(--faint);
   white-space: nowrap;
 }
+
+/* ---- Foreman's trail: the working, printed under the answer ---------------- */
+
+.tr {
+  margin: 12px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.tr-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  cursor: pointer;
+  list-style: none;
+  background: var(--raised);
+}
+.tr[open] > .tr-summary { border-bottom: 1px solid var(--line); }
+.tr-summary::-webkit-details-marker { display: none; }
+.tr-summary:hover { background: var(--raised-2); }
+
+.tr-summary-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+.tr-summary-title::before { content: '+ '; color: var(--accent); }
+.tr[open] .tr-summary-title::before { content: '− '; }
+
+.tr-summary-meta { font-size: 11px; color: var(--faint); }
+
+.tr-steps { margin: 0; padding: 0; list-style: none; }
+
+.tr-step {
+  display: grid;
+  gap: 6px;
+  padding: 11px 13px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.tr-step:last-child { border-bottom: 0; }
+
+.tr-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.tr-n {
+  flex: none;
+  min-width: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tr-body { padding-left: 32px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.tr-body p { margin: 0 0 6px; }
+.tr-body p:last-child { margin-bottom: 0; }
+.tr-body strong { color: var(--text-strong); font-weight: 600; }
+
+.tr-words { display: flex; flex-wrap: wrap; gap: 5px; }
+.tr-word {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+.tr-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.tr-table td {
+  padding: 5px 10px 5px 0;
+  vertical-align: top;
+  border-top: 1px solid var(--line-soft);
+}
+.tr-table tr:first-child td { border-top: 0; }
+
+.tr-take {
+  width: 1%;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.tr-what { width: 32%; color: var(--text); }
+.tr-why { color: var(--muted); }
+.tr-dim { color: var(--faint); }
+
+.tr-skipped .tr-take,
+.tr-skipped .tr-what { color: var(--ghost); }
+
+.tr-rejected .tr-take,
+.tr-rejected .tr-fig { color: var(--adv); }
+
+.tr-fig {
+  width: 1%;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.tr-figures .tr-what { width: 24%; }
+.tr-line { font-size: 12px; }
+
+/* While working: the same steps, arriving. */
+.fm-msg-working { padding-bottom: 10px; }
+
+.tr-live { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.tr-live-step {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--faint);
+  animation: tr-arrive 260ms var(--ease-out) both;
+}
+.tr-live-now { color: var(--text-strong); }
+.tr-live-retry { color: var(--adv); }
+
+@keyframes tr-arrive {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-live-step { animation: none; }
+}

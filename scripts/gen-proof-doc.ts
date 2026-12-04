@@ -19,6 +19,8 @@ function render(c: ProofCheck, which: 'expected' | 'actual'): string {
   const tail = verdict && verdict !== 'NIL' ? ` (${verdict})` : '';
 
   switch (c.unit) {
+    case 'holds':
+      return v === 1 ? 'holds' : 'fails';
     case 'units':
       return `${Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toFixed(2)} units${tail}`;
     case 'hours':

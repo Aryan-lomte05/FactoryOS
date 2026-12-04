@@ -145,10 +145,10 @@ ASSURE    Foreman · Syllabus · Proof
 A plant manager does not think in modules.
 
 **The status bar states what the machine is**, unasked: `Engine local · offline ready` and
-`79/79 checks green`. That figure is *counted at render*, not written down — a hand-typed number on
+`108/108 checks green`. That figure is *counted at render*, not written down — a hand-typed number on
 the one product claiming to be exact would drift the moment a case was added. It already had, once.
 
-**A rubber stamp for a verdict.** `PASS` on the Proof screen and `79/79 CHECKS PASS` on the landing
+**A rubber stamp for a verdict.** `PASS` on the Proof screen and `108/108 CHECKS PASS` on the landing
 voucher are stamped, slightly askew, in stamp green. Both read their numbers from the live proof
 suite.
 

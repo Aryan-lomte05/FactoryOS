@@ -333,3 +333,192 @@ export const reciprocalFactory: Factory = {
     },
   ],
 };
+
+/* ======================================================= Teak & Co., in full
+ * The company the console opens on.
+ *
+ * The bench of slides 19 to 21 is one product of a real plant here: two
+ * production departments and a maintenance department, overheads that have
+ * to be apportioned before they can be absorbed, a second product with a
+ * scrap allowance, and a month with stocks on both sides of it.
+ *
+ * Unlike the fixtures above, the plant around the bench is ours, not Sir's.
+ * It is built so that the bench survives the journey exactly: after primary
+ * distribution and the maintenance department's re-apportionment, Bench
+ * Works holds Rs 1,00,000 against 2,000 hours, which is slide 21's Rs 50 an
+ * hour, now arrived at the long way. The Proof screen checks that it does.
+ *
+ *   Primary distribution          Bench     Table    Maint.
+ *     Rent 40,000 on floor area   24,000    12,000    4,000   (1200 : 600 : 200)
+ *     Supervision 40,000 on staff 20,000    15,000    5,000   (20 : 15 : 5)
+ *     Power 30,000 on points      15,000    10,000    5,000   (30 : 20 : 10)
+ *     Depreciation, allocated     25,000    19,000        -
+ *     Maintenance stores                -         -    6,000
+ *                                 84,000    56,000   20,000   = 1,60,000
+ *   Maintenance, 80 : 20          16,000     4,000  (20,000)
+ *                               1,00,000    60,000
+ *   Budgeted labour hours          2,000     1,500
+ *   Absorption rate               Rs 50     Rs 40 an hour
+ */
+export const teakCompany: Factory = {
+  id: 'bench-co',
+  name: 'Teak & Co. Furniture Works',
+
+  materials: [
+    { id: 'MAT-001', name: 'Premium Teak Wood', unit: 'kg', standardRate: 150 },
+    { id: 'MAT-002', name: 'Wood Glue & Screws', unit: 'pack', standardRate: 50 },
+    { id: 'MAT-003', name: 'Wood Polish', unit: 'litre', standardRate: 300 },
+    { id: 'MAT-004', name: 'Toughened Glass Top', unit: 'piece', standardRate: 900 },
+  ],
+
+  departments: [
+    {
+      id: 'DEP-BENCH',
+      name: 'Bench Works',
+      kind: 'production',
+      bases: { floorArea: 1200, employees: 20, electricalPoints: 30 },
+      labourHours: 2000, // 500 benches x 4 standard hours
+      absorbOn: 'labour-hour',
+    },
+    {
+      id: 'DEP-TABLE',
+      name: 'Table Works',
+      kind: 'production',
+      bases: { floorArea: 600, employees: 15, electricalPoints: 20 },
+      labourHours: 1500, // 300 tables x 5 standard hours
+      absorbOn: 'labour-hour',
+    },
+    {
+      id: 'DEP-MAINT',
+      name: 'Maintenance',
+      kind: 'service',
+      bases: { floorArea: 200, employees: 5, electricalPoints: 10 },
+    },
+  ],
+
+  workCentres: [
+    { id: 'WC-CUT', name: 'Cutting Shop', departmentId: 'DEP-BENCH', labourRate: 100 },
+    { id: 'WC-ASM', name: 'Assembly Bench', departmentId: 'DEP-BENCH', labourRate: 100 },
+    { id: 'WC-SND', name: 'Sanding & Polishing', departmentId: 'DEP-BENCH', labourRate: 100 },
+    { id: 'WC-TCUT', name: 'Table Cutting', departmentId: 'DEP-TABLE', labourRate: 120 },
+    { id: 'WC-TJOIN', name: 'Joinery', departmentId: 'DEP-TABLE', labourRate: 120 },
+    { id: 'WC-TFIN', name: 'Glass Fitting & Finish', departmentId: 'DEP-TABLE', labourRate: 120 },
+  ],
+
+  overheads: [
+    { id: 'OH-RENT', name: 'Factory rent', amount: 40_000, distribution: { kind: 'apportion', basis: 'floorArea' } },
+    { id: 'OH-SUP', name: 'Supervision', amount: 40_000, distribution: { kind: 'apportion', basis: 'employees' } },
+    { id: 'OH-POW', name: 'Power and lighting', amount: 30_000, distribution: { kind: 'apportion', basis: 'electricalPoints' } },
+    { id: 'OH-DEPB', name: 'Depreciation — bench machinery', amount: 25_000, distribution: { kind: 'allocate', departmentId: 'DEP-BENCH' } },
+    { id: 'OH-DEPT', name: 'Depreciation — table machinery', amount: 19_000, distribution: { kind: 'allocate', departmentId: 'DEP-TABLE' } },
+    { id: 'OH-MNT', name: 'Maintenance stores', amount: 6_000, distribution: { kind: 'allocate', departmentId: 'DEP-MAINT' } },
+  ],
+
+  serviceApportionments: [{ serviceDepartmentId: 'DEP-MAINT', shares: { 'DEP-BENCH': 80, 'DEP-TABLE': 20 } }],
+
+  products: [
+    {
+      id: 'PRD-BENCH',
+      name: 'Teak Bench',
+      uom: 'piece',
+      sellingPrice: 3200,
+      bom: [
+        { id: 'BOM-1', materialId: 'MAT-001', standardQty: 10 },
+        { id: 'BOM-2', materialId: 'MAT-002', standardQty: 1 },
+        { id: 'BOM-3', materialId: 'MAT-003', standardQty: 0.5 },
+      ],
+      routing: [
+        { id: 'OP-1', workCentreId: 'WC-CUT', name: 'Cutting raw teak logs', standardHours: 1 },
+        { id: 'OP-2', workCentreId: 'WC-ASM', name: 'Gluing, joining and screwing', standardHours: 1.5 },
+        { id: 'OP-3', workCentreId: 'WC-SND', name: 'Sanding and applying varnish', standardHours: 1.5 },
+      ],
+      // The month either side of the 500 benches. Raw-material purchases are
+      // not entered: they are whatever brings consumption to the standard.
+      stocks: {
+        openingRawMaterial: 40_000,
+        closingRawMaterial: 55_000,
+        openingWip: 30_000,
+        closingWip: 45_000,
+        saleOfScrap: 4_000, // teak offcuts and sawdust
+        openingFinishedGoods: 67_500, // 30 benches at last month's 2,250
+        closingFinishedGoods: 69_000, // 30 benches at this month's 2,300
+      },
+      periodCosts: { officeOverhead: 25_000, sellingOverhead: 20_000, distributionOverhead: 10_000 },
+    },
+    {
+      id: 'PRD-TABLE',
+      name: 'Teak & Glass Coffee Table',
+      uom: 'piece',
+      sellingPrice: 5000,
+      bom: [
+        // 9.5 kg goes into the table; 5% of what is issued is lost in cutting,
+        // so 10 kg is issued.
+        { id: 'BOM-T1', materialId: 'MAT-001', standardQty: 9.5, scrapRate: 0.05 },
+        { id: 'BOM-T2', materialId: 'MAT-004', standardQty: 1 },
+        { id: 'BOM-T3', materialId: 'MAT-002', standardQty: 1 },
+        { id: 'BOM-T4', materialId: 'MAT-003', standardQty: 0.5 },
+      ],
+      routing: [
+        { id: 'OP-T1', workCentreId: 'WC-TCUT', name: 'Cutting the frame and legs', standardHours: 1.5 },
+        { id: 'OP-T2', workCentreId: 'WC-TJOIN', name: 'Mortise and tenon joinery', standardHours: 2 },
+        { id: 'OP-T3', workCentreId: 'WC-TFIN', name: 'Fitting the glass and finishing', standardHours: 1.5 },
+      ],
+      stocks: {
+        openingRawMaterial: 60_000,
+        closingRawMaterial: 45_000,
+        openingWip: 20_000,
+        closingWip: 12_000,
+        saleOfScrap: 3_000, // the 5% loss: 150 kg of teak offcuts at Rs 20
+        openingFinishedGoods: 33_000, // 10 tables at last month's 3,300
+        closingFinishedGoods: 34_000, // 10 tables at this month's 3,400
+      },
+      periodCosts: { officeOverhead: 15_000, sellingOverhead: 25_000, distributionOverhead: 15_000 },
+    },
+  ],
+
+  actuals: [
+    {
+      // Slide 21's month, unchanged: 1,800 of material and 350 of labour a
+      // bench against 1,700 and 400.
+      productId: 'PRD-BENCH',
+      actualOutput: 500,
+      materials: [
+        { materialId: 'MAT-001', actualQty: 5_000, actualRate: 160 },
+        { materialId: 'MAT-002', actualQty: 500, actualRate: 50 },
+        { materialId: 'MAT-003', actualQty: 250, actualRate: 300 },
+      ],
+      labour: [
+        { workCentreId: 'WC-CUT', actualHours: 500, actualRate: 100 },
+        { workCentreId: 'WC-ASM', actualHours: 500, actualRate: 100 },
+        { workCentreId: 'WC-SND', actualHours: 750, actualRate: 100 },
+      ],
+      actualFactoryOverhead: 1_00_000,
+      actualAdminOverhead: 27_000,
+      actualSellingOverhead: 18_000,
+      actualDistributionOverhead: 10_000,
+    },
+    {
+      // A harder month for the table: teak dearer and more of it wasted, a
+      // cheaper glass supplier who broke a few, joinery paid a premium but
+      // finished early, and a small discount to move stock.
+      productId: 'PRD-TABLE',
+      actualOutput: 300,
+      materials: [
+        { materialId: 'MAT-001', actualQty: 3_100, actualRate: 155 },
+        { materialId: 'MAT-004', actualQty: 305, actualRate: 880 },
+        { materialId: 'MAT-002', actualQty: 300, actualRate: 50 },
+        { materialId: 'MAT-003', actualQty: 150, actualRate: 300 },
+      ],
+      labour: [
+        { workCentreId: 'WC-TCUT', actualHours: 480, actualRate: 120 },
+        { workCentreId: 'WC-TJOIN', actualHours: 580, actualRate: 125 },
+        { workCentreId: 'WC-TFIN', actualHours: 450, actualRate: 120 },
+      ],
+      actualFactoryOverhead: 62_000,
+      actualAdminOverhead: 15_000,
+      actualSellingOverhead: 26_500,
+      actualDistributionOverhead: 14_000,
+      actualSales: 14_85_000, // 300 at 4,950
+    },
+  ],
+};

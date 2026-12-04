@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { Factory, PlanLine } from '@factoryos/engine';
 import { validateFactory } from '@factoryos/engine';
-import { benchFactory, clothFactory, abxFactory, reciprocalFactory } from '@factoryos/proof';
+import { teakCompany, clothFactory, abxFactory, reciprocalFactory } from '@factoryos/proof';
 import { emptyFactory } from './templates';
 
 const STORAGE_KEY = 'factoryos.workspace.v1';
@@ -66,14 +66,25 @@ export type Store = Workspace & Actions;
 
 /* ------------------------------------------------------------- the samples */
 
-/** The factories the app ships with: Sir's problems, plus a blank one. */
+/**
+ * The factories the app ships with: Teak & Co. in full (slide 21's bench
+ * inside a two-product plant), Sir's other problems, and a blank one.
+ */
 export const SAMPLE_FACTORIES: readonly Factory[] = [
-  benchFactory,
+  teakCompany,
   clothFactory,
   abxFactory,
   reciprocalFactory,
   emptyFactory(),
 ];
+
+/** Each sample's own plan: the volumes its budget and capacity are set for. */
+const SAMPLE_PLANS: Readonly<Record<string, PlanLine[]>> = {
+  [teakCompany.id]: [
+    { productId: 'PRD-BENCH', units: 500 },
+    { productId: 'PRD-TABLE', units: 300 },
+  ],
+};
 
 function defaultWorkspace(): Workspace {
   const factories: Record<string, Factory> = {};
@@ -81,11 +92,9 @@ function defaultWorkspace(): Workspace {
   return {
     factories,
     shipped: Object.fromEntries(SAMPLE_FACTORIES.map((f) => [f.id, fingerprint(f)])),
-    activeFactoryId: benchFactory.id,
-    activeProductId: benchFactory.products[0]?.id ?? null,
-    plans: {
-      [benchFactory.id]: [{ productId: 'PRD-BENCH', units: 500 }],
-    },
+    activeFactoryId: teakCompany.id,
+    activeProductId: teakCompany.products[0]?.id ?? null,
+    plans: { ...SAMPLE_PLANS },
     basis: 'unit',
   };
 }
@@ -118,6 +127,7 @@ function load(): Workspace {
     // part that matters, and losing them to a version bump is unforgivable.
     const merged: Record<string, Factory> = { ...parsed.factories };
     const shipped: Record<string, string> = { ...(parsed.shipped ?? {}) };
+    const plans: Record<string, PlanLine[]> = { ...(parsed.plans ?? {}) };
 
     /*
      * Refresh the shipped samples the user has not touched.
@@ -138,19 +148,26 @@ function load(): Workspace {
       const current = merged[f.id];
       const untouched = current === undefined || shipped[f.id] === fingerprint(current);
       if (untouched) {
+        // A refreshed sample takes its own plan with it: the plan saved for
+        // the older version may not name the products the new one has.
+        if (current !== undefined && fingerprint(current) !== fingerprint(f)) {
+          const plan = SAMPLE_PLANS[f.id];
+          if (plan) plans[f.id] = plan;
+          else delete plans[f.id];
+        }
         merged[f.id] = f;
         shipped[f.id] = fingerprint(f);
       }
     }
 
     const activeFactoryId =
-      parsed.activeFactoryId && merged[parsed.activeFactoryId] ? parsed.activeFactoryId : benchFactory.id;
+      parsed.activeFactoryId && merged[parsed.activeFactoryId] ? parsed.activeFactoryId : teakCompany.id;
 
     return {
       factories: merged,
       activeFactoryId,
       activeProductId: parsed.activeProductId ?? merged[activeFactoryId]?.products[0]?.id ?? null,
-      plans: parsed.plans ?? {},
+      plans,
       shipped,
       basis: isBasis(parsed.basis) ? parsed.basis : 'unit',
     };

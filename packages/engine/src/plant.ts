@@ -23,7 +23,7 @@
  */
 
 import type { Factory } from './model.js';
-import { productionDepartments } from './model.js';
+import { plantPeriodCosts, productionDepartments } from './model.js';
 import type { OverheadResult } from './overhead/index.js';
 import { runOverheads } from './overhead/index.js';
 import type { StandardCost } from './standard-cost/index.js';
@@ -204,14 +204,14 @@ export function runPlant(factory: Factory, plan: readonly PlanLine[]): PlantResu
   const revenue = sum('Planned revenue', 'INR', products.map((p) => p.revenue));
   const totalContribution = sum('Total contribution', 'INR', products.map((p) => p.totalContribution));
 
-  const period = factory.periodCosts ?? {};
+  const period = plantPeriodCosts(factory);
   const absorbedOverhead = products.reduce((a, p) => a + p.standard.overheadCost.value * p.units, 0);
 
   const fixedParts: Traced[] = [
     leaf('Factory overhead pool', overheads.primary.grandTotal.value, 'INR'),
-    leaf('Administration overhead', period.officeOverhead ?? 0, 'INR'),
-    leaf('Selling overhead', period.sellingOverhead ?? 0, 'INR'),
-    leaf('Distribution overhead', period.distributionOverhead ?? 0, 'INR'),
+    leaf('Administration overhead', period.officeOverhead, 'INR'),
+    leaf('Selling overhead', period.sellingOverhead, 'INR'),
+    leaf('Distribution overhead', period.distributionOverhead, 'INR'),
   ];
   const fixedCosts = sum('Fixed costs', 'INR', fixedParts, {
     note: 'The overhead pool as incurred, plus the period costs. Not the amount absorbed.',

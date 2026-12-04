@@ -14,7 +14,7 @@
  */
 
 import type { Factory } from './model.js';
-import { productById } from './model.js';
+import { periodCostsOf, productById, stocksOf } from './model.js';
 import type { OverheadResult, ReapportionMethod } from './overhead/index.js';
 import { runOverheads } from './overhead/index.js';
 import type { StandardCost } from './standard-cost/index.js';
@@ -60,37 +60,12 @@ export function runChain(factory: Factory, options: ChainOptions): ChainResult {
   /* 5. The standard cost, which picks up those rates through its routing. */
   const standard = standardCostOf(factory, productId, overheads);
 
-  /* 6. The period cost sheet, scaled from the standard cost. Stock movements
-   *    and period costs come from the factory; the manufacturing elements come
-   *    from the standard, so the sheet cannot contradict the standard. */
-  const stocks = factory.stocks ?? {};
-  const period = factory.periodCosts ?? {};
-
-  const costSheet = buildCostSheet({
-    productionQty: periodUnits,
-    ...(stocks.rawMaterialPurchases !== undefined ||
-    stocks.openingRawMaterial !== undefined ||
-    stocks.closingRawMaterial !== undefined
-      ? {
-          openingRawMaterial: stocks.openingRawMaterial ?? 0,
-          rawMaterialPurchases: stocks.rawMaterialPurchases ?? standard.materialCost.value * periodUnits,
-          closingRawMaterial: stocks.closingRawMaterial ?? 0,
-          inwardFreight: stocks.carriageInward ?? 0,
-        }
-      : { directMaterials: standard.materialCost.value * periodUnits }),
-    directLabour: standard.labourCost.value * periodUnits,
-    factoryOverheads: standard.overheadCost.value * periodUnits,
-    ...(stocks.openingWip === undefined ? {} : { openingWip: stocks.openingWip }),
-    ...(stocks.closingWip === undefined ? {} : { closingWip: stocks.closingWip }),
-    ...(stocks.saleOfScrap === undefined ? {} : { saleOfScrap: stocks.saleOfScrap }),
-    ...(period.officeOverhead === undefined ? {} : { adminOverheads: period.officeOverhead }),
-    ...(stocks.openingFinishedGoods === undefined ? {} : { openingFinishedGoods: stocks.openingFinishedGoods }),
-    ...(stocks.closingFinishedGoods === undefined ? {} : { closingFinishedGoods: stocks.closingFinishedGoods }),
-    sellingAndDistributionOverheads: (period.sellingOverhead ?? 0) + (period.distributionOverhead ?? 0),
-    ...(options.sellingPrice ?? product.sellingPrice
-      ? { sales: (options.sellingPrice ?? product.sellingPrice ?? 0) * periodUnits }
-      : { profit: 0 }),
-  });
+  /* 6. The period cost sheet, scaled from the standard cost, with the
+   *    product's own stocks and period costs. */
+  const period = periodCostsOf(factory, productId);
+  const costSheet = buildCostSheet(
+    costSheetInputFor(factory, productId, periodUnits, standard, options.sellingPrice),
+  );
 
   /* 7. Marginal costing. Variable cost per unit is the standard cost less the
    *    overhead that does not vary with this product's volume; we treat the
@@ -98,9 +73,9 @@ export function runChain(factory: Factory, options: ChainOptions): ChainResult {
    *    distinction Module 4 rests on. */
   const fixedFromPeriod =
     standard.overheadCost.value * periodUnits +
-    (period.officeOverhead ?? 0) +
-    (period.sellingOverhead ?? 0) +
-    (period.distributionOverhead ?? 0);
+    period.officeOverhead +
+    period.sellingOverhead +
+    period.distributionOverhead;
 
   const marginal = marginalCosting({
     sellingPricePerUnit: options.sellingPrice ?? product.sellingPrice ?? 0,
@@ -231,25 +206,27 @@ export function comparativeCostSheetFor(
   const period = (factory.actuals ?? []).find((a) => a.productId === productId);
   if (!period) return undefined;
 
-  const overheads = runOverheads(factory);
-  const sc = standardCostOf(factory, productId, overheads);
+  const sc = standardCostOf(factory, productId, runOverheads(factory));
   const units = period.actualOutput;
-  const p = factory.periodCosts ?? {};
-
-  const standard: CostSheetInput = {
-    productionQty: units,
-    directMaterials: sc.materialCost.value * units,
-    directLabour: sc.labourCost.value * units,
-    factoryOverheads: sc.overheadCost.value * units,
-    ...(p.officeOverhead === undefined ? {} : { adminOverheads: p.officeOverhead }),
-    sellingAndDistributionOverheads: (p.sellingOverhead ?? 0) + (p.distributionOverhead ?? 0),
-    ...(sc.product.sellingPrice ? { sales: sc.product.sellingPrice * units } : { profit: 0 }),
-  };
+  const p = periodCostsOf(factory, productId);
+  const standard = costSheetInputFor(factory, productId, units, sc);
 
   /* Only the lines actually recorded are written over the standard. A line
-   * left unmeasured keeps its standard and shows no variance. */
+   * left unmeasured keeps its standard and shows no variance. Stock positions
+   * are facts of the period, the same in both columns. */
+  const consumed = period.materials.reduce((a, m) => a + m.actualQty * m.actualRate, 0);
   const actual: Partial<CostSheetInput> = {
-    directMaterials: period.materials.reduce((a, m) => a + m.actualQty * m.actualRate, 0),
+    // With raw-material stocks on the sheet, what was consumed is reached
+    // through purchases, so the purchases line carries the material gap.
+    ...(standard.rawMaterialPurchases !== undefined
+      ? {
+          rawMaterialPurchases:
+            consumed -
+            (standard.openingRawMaterial ?? 0) +
+            (standard.closingRawMaterial ?? 0) -
+            (standard.inwardFreight ?? 0),
+        }
+      : { directMaterials: consumed }),
     directLabour: period.labour.reduce((a, l) => a + l.actualHours * l.actualRate, 0),
     ...(period.actualFactoryOverhead === undefined ? {} : { factoryOverheads: period.actualFactoryOverhead }),
     ...(period.actualDirectExpenses === undefined ? {} : { directExpenses: period.actualDirectExpenses }),
@@ -257,12 +234,72 @@ export function comparativeCostSheetFor(
     ...(period.actualSellingOverhead !== undefined || period.actualDistributionOverhead !== undefined
       ? {
           sellingAndDistributionOverheads:
-            (period.actualSellingOverhead ?? p.sellingOverhead ?? 0) +
-            (period.actualDistributionOverhead ?? p.distributionOverhead ?? 0),
+            (period.actualSellingOverhead ?? p.sellingOverhead) +
+            (period.actualDistributionOverhead ?? p.distributionOverhead),
         }
       : {}),
     ...(period.actualSales === undefined ? {} : { sales: period.actualSales }),
   };
 
   return buildComparativeCostSheet({ standard, actual, output: units });
+}
+
+/* ------------------------------------------------- one product's cost sheet */
+
+/**
+ * The cost sheet's inputs for one product at a volume: the manufacturing
+ * elements from the standard cost, the stocks and period costs the product
+ * carries, and sales at its price.
+ *
+ * Every cost sheet in the product is built from this -- the chain's, the
+ * Cost sheet screen's and the standard column of the comparative sheet -- so
+ * they cannot disagree about what goes on one.
+ *
+ * Raw-material purchases, when not entered, are whatever makes consumption
+ * equal the standard: opening + purchases − closing + freight = standard
+ * material. That keeps the sheet's direct materials on the product master's
+ * figure while still printing the stock movement.
+ */
+export function costSheetInputFor(
+  factory: Factory,
+  productId: string,
+  units: number,
+  standard?: StandardCost,
+  sellingPrice?: number,
+): CostSheetInput {
+  const sc = standard ?? standardCostOf(factory, productId, runOverheads(factory));
+  const stocks = stocksOf(factory, productId);
+  const period = periodCostsOf(factory, productId);
+  const material = sc.materialCost.value * units;
+  const price = sellingPrice ?? sc.product.sellingPrice ?? 0;
+
+  const rawForm =
+    stocks.rawMaterialPurchases !== undefined ||
+    stocks.openingRawMaterial !== undefined ||
+    stocks.closingRawMaterial !== undefined ||
+    stocks.carriageInward !== undefined;
+
+  return {
+    productionQty: units,
+    ...(rawForm
+      ? {
+          openingRawMaterial: stocks.openingRawMaterial ?? 0,
+          rawMaterialPurchases:
+            stocks.rawMaterialPurchases ??
+            material - (stocks.openingRawMaterial ?? 0) + (stocks.closingRawMaterial ?? 0) - (stocks.carriageInward ?? 0),
+          closingRawMaterial: stocks.closingRawMaterial ?? 0,
+          ...(stocks.carriageInward === undefined ? {} : { inwardFreight: stocks.carriageInward }),
+        }
+      : { directMaterials: material }),
+    directLabour: sc.labourCost.value * units,
+    factoryOverheads: sc.overheadCost.value * units,
+    ...(stocks.openingWip === undefined ? {} : { openingWip: stocks.openingWip }),
+    ...(stocks.closingWip === undefined ? {} : { closingWip: stocks.closingWip }),
+    ...(stocks.saleOfScrap === undefined ? {} : { saleOfScrap: stocks.saleOfScrap }),
+    adminOverheads: period.officeOverhead,
+    ...(stocks.openingFinishedGoods === undefined ? {} : { openingFinishedGoods: stocks.openingFinishedGoods }),
+    ...(stocks.closingFinishedGoods === undefined ? {} : { closingFinishedGoods: stocks.closingFinishedGoods }),
+    sellingAndDistributionOverheads: period.sellingOverhead + period.distributionOverhead,
+    ...(price > 0 ? { sales: price * units } : { profit: 0 }),
+  };
 }

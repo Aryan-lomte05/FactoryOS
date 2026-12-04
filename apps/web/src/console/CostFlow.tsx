@@ -46,6 +46,12 @@ export function CostFlow(): ReactElement {
 
   const p = plant.value;
   const constraint = bottleneck(p);
+  // Only the products that actually pass through the constraint compete for
+  // it. One that never visits it earns nothing per hour of it, and listing it
+  // at ₹0.00 an hour reads as a recommendation against it.
+  const competing = constraint
+    ? rankByConstraint(p, constraint.departmentId).filter((r) => r.hoursOnConstraint > 0)
+    : [];
 
   const totals = p.products.reduce(
     (a, x) => ({
@@ -313,7 +319,11 @@ export function CostFlow(): ReactElement {
           {constraint ? (
             <Panel
               title={`Best use of ${constraint.departmentName}`}
-              subtitle="When a department is the constraint, the product to make more of is the one earning most per hour of it, not per unit."
+              subtitle={
+                competing.length > 1
+                  ? 'When a department is the constraint, the product to make more of is the one earning most per hour of it, not per unit.'
+                  : `Only ${competing[0]?.productName ?? 'one product'} passes through ${constraint.departmentName}, so there is no choice of product to make here: making more needs more of its hours.`
+              }
               flush
               className="mt"
             >
@@ -327,15 +337,15 @@ export function CostFlow(): ReactElement {
                   </tr>
                 </thead>
                 <tbody>
-                  {rankByConstraint(p, constraint.departmentId).map((r, i) => (
-                    <tr key={r.productId} className={i === 0 ? 'subtotal' : undefined}>
+                  {competing.map((r, i) => (
+                    <tr key={r.productId} className={i === 0 && competing.length > 1 ? 'subtotal' : undefined}>
                       <td>
                         {r.productName}
-                        {i === 0 ? <Pill tone="fav">make more</Pill> : null}
+                        {i === 0 && competing.length > 1 ? <Pill tone="fav">make more</Pill> : null}
                       </td>
                       <td className="num">{formatINR(r.contributionPerUnit)}</td>
                       <td className="num">{r.hoursOnConstraint}</td>
-                      <td className={i === 0 ? 'num flow-best' : 'num'}>
+                      <td className={i === 0 && competing.length > 1 ? 'num flow-best' : 'num'}>
                         {formatINR(r.contributionPerConstraintHour)}
                       </td>
                     </tr>

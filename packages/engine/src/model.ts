@@ -95,6 +95,22 @@ export interface Product {
   readonly routing: readonly RoutingOp[];
   /** Standard selling price per unit, for marginal costing. */
   readonly sellingPrice?: number;
+  /**
+   * This product's stock positions for the period: raw material, WIP and
+   * finished goods, and what its scrap sold for. Held on the product because
+   * a cost sheet is one product's statement; held on the factory, the same
+   * closing WIP would be deducted on every product's sheet.
+   */
+  readonly stocks?: StockAdjustments;
+  /** The administration, selling and distribution overheads this product bears. */
+  readonly periodCosts?: PeriodCosts;
+}
+
+/** Overheads below works cost, which a cost sheet adds and the plant treats as fixed. */
+export interface PeriodCosts {
+  readonly officeOverhead?: number;
+  readonly sellingOverhead?: number;
+  readonly distributionOverhead?: number;
 }
 
 /* ------------------------------------------------------------------ overheads */
@@ -196,14 +212,18 @@ export interface Factory {
   readonly products: readonly Product[];
   readonly overheads: readonly OverheadItem[];
   readonly serviceApportionments: readonly ServiceApportionment[];
-  /** Administration, selling and distribution overheads for the cost sheet. */
-  readonly periodCosts?: {
-    readonly officeOverhead?: number;
-    readonly sellingOverhead?: number;
-    readonly distributionOverhead?: number;
+  /**
+   * Plant-level period costs, and the target profit.
+   *
+   * The overheads here go on a product's cost sheet only when the factory
+   * makes a single product; they always count in the plant's fixed costs. A
+   * product's own share is `Product.periodCosts`.
+   */
+  readonly periodCosts?: PeriodCosts & {
     /** The profit the period is aiming at, for the target-volume calculation. */
     readonly targetProfit?: number;
   };
+  /** Stock positions for a single-product factory. See `Product.stocks`. */
   readonly stocks?: StockAdjustments;
   readonly actuals?: readonly ActualPeriod[];
 }
@@ -239,3 +259,42 @@ export const productionDepartments = (f: Factory): Department[] =>
 
 export const serviceDepartments = (f: Factory): Department[] =>
   f.departments.filter((d) => d.kind === 'service');
+
+/* ------------------------------------------------------ one product's period
+ * Where a product's stocks and period costs are read from, in one place, so
+ * the cost sheet, the comparative sheet, the plant and Foreman cannot each
+ * decide differently. A single-product factory may hold them on the factory
+ * (the older shape); with more than one product only the product's own
+ * figures go on its sheet. */
+
+export function stocksOf(f: Factory, productId: string): StockAdjustments {
+  const own = f.products.find((p) => p.id === productId)?.stocks;
+  const shared = f.products.length === 1 ? f.stocks : undefined;
+  return { ...(shared ?? {}), ...(own ?? {}) };
+}
+
+export interface ResolvedPeriodCosts {
+  readonly officeOverhead: number;
+  readonly sellingOverhead: number;
+  readonly distributionOverhead: number;
+}
+
+export function periodCostsOf(f: Factory, productId: string): ResolvedPeriodCosts {
+  const own = f.products.find((p) => p.id === productId)?.periodCosts ?? {};
+  const shared = f.products.length === 1 ? (f.periodCosts ?? {}) : {};
+  return {
+    officeOverhead: (shared.officeOverhead ?? 0) + (own.officeOverhead ?? 0),
+    sellingOverhead: (shared.sellingOverhead ?? 0) + (own.sellingOverhead ?? 0),
+    distributionOverhead: (shared.distributionOverhead ?? 0) + (own.distributionOverhead ?? 0),
+  };
+}
+
+/** Every period cost in the plant: the factory's own plus each product's. */
+export function plantPeriodCosts(f: Factory): ResolvedPeriodCosts {
+  const all: PeriodCosts[] = [f.periodCosts ?? {}, ...f.products.map((p) => p.periodCosts ?? {})];
+  return {
+    officeOverhead: all.reduce((a, c) => a + (c.officeOverhead ?? 0), 0),
+    sellingOverhead: all.reduce((a, c) => a + (c.sellingOverhead ?? 0), 0),
+    distributionOverhead: all.reduce((a, c) => a + (c.distributionOverhead ?? 0), 0),
+  };
+}

@@ -22,7 +22,7 @@ import {
   tidy,
   type Answer,
 } from '../src/index.js';
-import { benchFactory } from '@factoryos/proof';
+import { benchFactory, teakCompany } from '@factoryos/proof';
 
 const ctx = {
   factory: benchFactory,
@@ -99,15 +99,15 @@ describe('the company brief', () => {
     // The glance always leads: models anchor on what they read first.
     const lead = (q: string): string | undefined => selectSections(brief, q)[1]?.id;
     expect(selectSections(brief, 'anything')[0]?.id).toBe('glance');
-    expect(lead('why did actual cost differ from standard')).toBe('variances');
-    expect(lead('why did actual cost come in above standard?')).toBe('variances');
-    expect(lead('what should we do about the biggest adverse variance')).toBe('variances');
+    expect(lead('why did actual cost differ from standard')).toBe('variances:PRD-BENCH');
+    expect(lead('why did actual cost come in above standard?')).toBe('variances:PRD-BENCH');
+    expect(lead('what should we do about the biggest adverse variance')).toBe('variances:PRD-BENCH');
     expect(lead('what does one teak bench cost to make')).toBe('product:PRD-BENCH');
     expect(lead('how many labour hours does a bench take')).toBe('product:PRD-BENCH');
     expect(lead('where does the overhead absorption rate come from')).toBe('overheads');
     expect(lead('how many must we sell to break even')).toBe('plant');
     expect(lead('is the plan within capacity')).toBe('plant');
-    expect(lead('what profit did we actually make, compared with standard')).toBe('cost-sheet');
+    expect(lead('what profit did we actually make, compared with standard')).toBe('cost-sheet:PRD-BENCH');
   });
 
   it('states the unit cost, standard and actual, in the headline', () => {
@@ -254,6 +254,115 @@ describe('asking', () => {
     };
     await ask('What does one unit cost?', { ...ctx, factory: dearer }, { settings, cache });
     expect(relay).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* ------------------------------------------------------------------ trail */
+
+describe('a company of several products', () => {
+  const plan = [
+    { productId: 'PRD-BENCH', units: 500 },
+    { productId: 'PRD-TABLE', units: 300 },
+  ];
+  const brief = buildBrief({ factory: teakCompany, productId: 'PRD-BENCH', plan });
+
+  it('keeps a cost sheet and a variance account for every product', () => {
+    const ids = brief.sections.map((s) => s.id);
+    for (const p of ['PRD-BENCH', 'PRD-TABLE']) {
+      expect(ids).toContain(`product:${p}`);
+      expect(ids).toContain(`cost-sheet:${p}`);
+      expect(ids).toContain(`variances:${p}`);
+    }
+  });
+
+  it('answers a question about the table from the table, even with the bench in view', () => {
+    const lead = (q: string) => selectSections(brief, q)[1]?.id;
+    expect(lead('What does the coffee table cost to make?')).toBe('product:PRD-TABLE');
+    expect(lead('Why did the table come in above standard?')).toBe('variances:PRD-TABLE');
+    expect(lead('Why did the bench come in above standard?')).toBe('variances:PRD-BENCH');
+  });
+
+  it('carries the full sheet: WIP, scrap, stocks and the table’s scrap-driven usage variance', () => {
+    const text = renderSections(brief.sections);
+    expect(text).toContain('Less: Closing WIP');
+    expect(text).toContain('Less: Sale of scrap');
+    expect(text).toContain('Add: Opening finished goods');
+    expect(text).toMatch(/Material usage variance — Premium Teak Wood: ₹15,000\.00 adverse/);
+  });
+});
+
+describe('the trail', () => {
+  it('traces every figure in the answer to the engine line it was copied from', async () => {
+    mockRelay('One Teak Bench has a standard cost of ₹2,300.00, of which direct material is ₹1,700.00.');
+    const a = await ask('What does one Teak Bench cost to make?', ctx, { settings });
+    expect(a.trail.question.kind).toBe('about the company');
+    expect(a.trail.question.product).toBe('Teak Bench');
+    expect(a.trail.figures.map((f) => f.figure)).toEqual(['₹2,300.00', '₹1,700.00']);
+    for (const f of a.trail.figures) {
+      expect(f.from).toBe('company');
+      // The line really holds the figure: it is a line of the brief, not a summary.
+      expect(f.line).toContain(f.figure);
+    }
+    expect(a.trail.attempts).toHaveLength(1);
+    expect(a.trail.attempts[0]?.outcome).toBe('accepted');
+  });
+
+  it('traces a figure to the product the question names, not the first product that has it', async () => {
+    // ₹200.00 is the overhead in a bench and in a table alike.
+    mockRelay('The coffee table absorbs ₹200.00 of overhead a piece at standard.');
+    const plan = [
+      { productId: 'PRD-BENCH', units: 500 },
+      { productId: 'PRD-TABLE', units: 300 },
+    ];
+    const a = await ask('What overhead does a coffee table absorb?', { factory: teakCompany, productId: 'PRD-BENCH', plan }, { settings });
+    expect(a.trail.question.product).toBe('Teak & Glass Coffee Table');
+    const f = a.trail.figures.find((x) => x.figure === '₹200.00');
+    expect(f?.from).toBe('company');
+    expect(f?.line).toContain('Coffee Table');
+    expect(f?.line).not.toMatch(/^Teak Bench/);
+  });
+
+  it('counts the figures it checked the same way the trail lists them', async () => {
+    // ₹2,300.00 twice is one figure: the badge and the trail must agree.
+    mockRelay('A bench costs ₹2,300.00. Yes, ₹2,300.00, of which material is ₹1,700.00.');
+    const a = await ask('What does one Teak Bench cost to make?', ctx, { settings });
+    expect(a.checkedFigures).toBe(2);
+    expect(a.trail.figures).toHaveLength(a.checkedFigures);
+  });
+
+  it('records the rejected draft and the figure that sank it', async () => {
+    mockRelay('One bench costs Rs. 875 per unit.', 'One bench costs ₹2,300.00 at standard.');
+    const a = await ask('What does one unit cost?', ctx, { settings });
+    expect(a.trail.attempts.map((x) => x.outcome)).toEqual(['rejected', 'accepted']);
+    expect(a.trail.attempts[0]?.rejected).toEqual(['875']);
+    expect(a.trail.outcome).toMatch(/second draft/);
+  });
+
+  it('shows the parts of the company it used and why', async () => {
+    mockRelay('The net variance is ₹25,000.00 adverse.');
+    const a = await ask('Why did actual cost come in above standard?', ctx, { settings });
+    const variances = a.trail.company.sections.find((s) => s.id === 'variances:PRD-BENCH');
+    expect(variances?.used).toBe(true);
+    expect(variances?.matched).toContain('above standard');
+    expect(a.trail.company.sections[0]?.id).toBe('glance');
+  });
+
+  it('keeps the slides it turned away, with the reason', async () => {
+    mockRelay('Allocation charges a cost wholly to one department [Module 3, slide 44].');
+    const a = await ask('What is the difference between allocation and apportionment?', ctx, { settings });
+    expect(a.trail.question.kind).toBe('about the subject');
+    expect(a.trail.course.slides.some((s) => s.used)).toBe(true);
+    for (const s of a.trail.course.slides.filter((x) => !x.used)) expect(s.why).toMatch(/%|better slide/);
+  });
+
+  it('says plainly when no model was reached', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new TypeError('fetch failed');
+    }));
+    const a = await ask('Is the plan within capacity?', ctx, { settings });
+    expect(a.trail.attempts[0]?.outcome).toBe('failed');
+    expect(a.trail.outcome).toMatch(/engine/);
+    expect(a.trail.figures.every((f) => f.from === 'company')).toBe(true);
   });
 });
 

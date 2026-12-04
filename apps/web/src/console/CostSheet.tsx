@@ -13,9 +13,11 @@ import { Download } from 'lucide-react';
 import {
   buildCostSheet,
   comparativeCostSheetFor,
+  costSheetInputFor,
   formatINR,
+  periodCostsOf,
+  stocksOf,
   type ComparativeCostSheet,
-  type CostSheetInput,
   type StockAdjustments,
 } from '@factoryos/engine';
 import { Figure } from '../components/Figure';
@@ -61,35 +63,13 @@ export function CostSheet(): ReactElement {
    * Break-even, Cost flow and Foreman use -- and read per unit or in total. */
   const units = usePlannedUnits(activeProductId);
 
+  /* Built by the engine's own builder -- the same one the comparative sheet
+   * and Foreman use -- from the standard cost, this product's stocks and its
+   * share of period costs. */
   const sheet = useMemo(() => {
-    if (!factory || !sc.value) return undefined;
-    const stocks: StockAdjustments = factory.stocks ?? {};
-    const period = factory.periodCosts ?? {};
-    const price = sc.value.product.sellingPrice ?? 0;
-
-    const input: CostSheetInput = {
-      productionQty: units,
-      ...(hasStockMovement(stocks)
-        ? {
-            openingRawMaterial: stocks.openingRawMaterial ?? 0,
-            rawMaterialPurchases: stocks.rawMaterialPurchases ?? sc.value.materialCost.value * units,
-            closingRawMaterial: stocks.closingRawMaterial ?? 0,
-            inwardFreight: stocks.carriageInward ?? 0,
-          }
-        : { directMaterials: sc.value.materialCost.value * units }),
-      directLabour: sc.value.labourCost.value * units,
-      factoryOverheads: sc.value.overheadCost.value * units,
-      openingWip: stocks.openingWip ?? 0,
-      closingWip: stocks.closingWip ?? 0,
-      saleOfScrap: stocks.saleOfScrap ?? 0,
-      adminOverheads: period.officeOverhead ?? 0,
-      openingFinishedGoods: stocks.openingFinishedGoods ?? 0,
-      closingFinishedGoods: stocks.closingFinishedGoods ?? 0,
-      sellingAndDistributionOverheads: (period.sellingOverhead ?? 0) + (period.distributionOverhead ?? 0),
-      ...(price > 0 ? { sales: price * units } : { profit: 0 }),
-    };
-    return buildCostSheet(input);
-  }, [factory, sc.value, units]);
+    if (!factory || !sc.value || !activeProductId) return undefined;
+    return buildCostSheet(costSheetInputFor(factory, activeProductId, units, sc.value));
+  }, [factory, sc.value, units, activeProductId]);
 
   /* When the product has recorded actuals the sheet becomes comparative, and
    * its volume follows the actual output: a cost sheet is a statement for a
@@ -116,14 +96,43 @@ export function CostSheet(): ReactElement {
     perUnit && compare && compare.output.value > 0 ? perUnitFigure(t, compare.output.value) : t;
   const each = perUnit ? ' per unit' : '';
 
+  /* Stocks and period costs belong to the product whose sheet this is. A
+   * single-product factory that still holds them on the factory (the older
+   * shape) is edited where the figure lives, so what is typed is what shows. */
+  const stocks = activeProductId ? stocksOf(factory, activeProductId) : {};
+  const period = activeProductId
+    ? periodCostsOf(factory, activeProductId)
+    : { officeOverhead: 0, sellingOverhead: 0, distributionOverhead: 0 };
+  const derivedPurchases =
+    sheet?.rows.find((r) => r.label === 'Add: Purchases of raw materials')?.figure.value ?? undefined;
+
   const setStock = (key: keyof StockAdjustments, value: number): void =>
-    update((f) => ({ ...f, stocks: { ...(f.stocks ?? {}), [key]: value } }));
+    update((f) => {
+      if (f.products.length === 1 && f.stocks?.[key] !== undefined) {
+        return { ...f, stocks: { ...f.stocks, [key]: value } };
+      }
+      return {
+        ...f,
+        products: f.products.map((p) =>
+          p.id === activeProductId ? { ...p, stocks: { ...(p.stocks ?? {}), [key]: value } } : p,
+        ),
+      };
+    });
 
   const setPeriod = (key: 'officeOverhead' | 'sellingOverhead' | 'distributionOverhead', value: number): void =>
-    update((f) => ({
-      ...f,
-      periodCosts: { ...(f.periodCosts ?? {}), [key]: value },
-    }));
+    update((f) => {
+      if (f.products.length === 1 && f.periodCosts?.[key] !== undefined) {
+        return { ...f, periodCosts: { ...f.periodCosts, [key]: value } };
+      }
+      return {
+        ...f,
+        products: f.products.map((p) =>
+          p.id === activeProductId ? { ...p, periodCosts: { ...(p.periodCosts ?? {}), [key]: value } } : p,
+        ),
+      };
+    });
+
+  const productName = sc.value?.product.name ?? 'this product';
 
   return (
     <div className="screen">
@@ -331,19 +340,17 @@ export function CostSheet(): ReactElement {
               </Panel>
 
               <Panel
-                title="Stock adjustments"
-                subtitle="Leave these at zero and the sheet collapses to the plain slide-36 form."
+                title={`Stock adjustments: ${productName}`}
+                subtitle="This product's own stocks for the period. Leave them empty and the sheet collapses to the plain slide-36 form."
                 className="mt"
                 collapsible
-                defaultOpen={false}
                 persistKey="cs-stocks"
-                summary={`${Object.values(factory.stocks ?? {}).filter((v) => v !== 0).length} set`}
+                summary={`${Object.values(stocks).filter((v) => v !== 0).length} set`}
               >
                 <div className="grid-3">
                   {(
                     [
                       ['openingRawMaterial', 'Opening raw material'],
-                      ['rawMaterialPurchases', 'Purchases of raw material'],
                       ['closingRawMaterial', 'Closing raw material'],
                       ['carriageInward', 'Inward freight'],
                       ['openingWip', 'Opening WIP'],
@@ -356,7 +363,7 @@ export function CostSheet(): ReactElement {
                     <label key={key} className="pm-field">
                       <span className="label">{label}</span>
                       <NumberInput
-                        value={factory.stocks?.[key] ?? 0}
+                        value={stocks[key] ?? 0}
                         suffix="&#8377;"
                         ariaLabel={label}
                         onCommit={(v) => setStock(key, v)}
@@ -364,18 +371,23 @@ export function CostSheet(): ReactElement {
                     </label>
                   ))}
                 </div>
+                {derivedPurchases !== undefined ? (
+                  <p className="cs-volume-note">
+                    Purchases of raw material, {formatINR(derivedPurchases)}, are not typed in: they are what
+                    brings consumption to the standard cost, opening + purchases &minus; closing + freight =
+                    material at standard. So the sheet&rsquo;s direct materials always agree with the
+                    product master.
+                  </p>
+                ) : null}
               </Panel>
 
               <Panel
-                title="Period overheads"
+                title={`Period overheads: ${productName}`}
+                subtitle="The administration, selling and distribution overheads this product bears. The plant's fixed costs on Break-even and Cost flow are the sum across products."
                 className="mt"
                 collapsible
                 persistKey="cs-period"
-                summary={formatINR(
-                  (factory.periodCosts?.officeOverhead ?? 0) +
-                    (factory.periodCosts?.sellingOverhead ?? 0) +
-                    (factory.periodCosts?.distributionOverhead ?? 0),
-                )}
+                summary={formatINR(period.officeOverhead + period.sellingOverhead + period.distributionOverhead)}
               >
                 <div className="grid-3">
                   {(
@@ -388,7 +400,7 @@ export function CostSheet(): ReactElement {
                     <label key={key} className="pm-field">
                       <span className="label">{label}</span>
                       <NumberInput
-                        value={factory.periodCosts?.[key] ?? 0}
+                        value={period[key]}
                         suffix="&#8377;"
                         ariaLabel={label}
                         onCommit={(v) => setPeriod(key, v)}
@@ -402,14 +414,5 @@ export function CostSheet(): ReactElement {
         </>
       )}
     </div>
-  );
-}
-
-function hasStockMovement(s: StockAdjustments): boolean {
-  return (
-    (s.openingRawMaterial ?? 0) > 0 ||
-    (s.rawMaterialPurchases ?? 0) > 0 ||
-    (s.closingRawMaterial ?? 0) > 0 ||
-    (s.carriageInward ?? 0) > 0
   );
 }

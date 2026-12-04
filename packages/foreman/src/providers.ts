@@ -138,10 +138,14 @@ export function tidy(text: string): string {
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/__(.+?)__/g, '$1')
     .replace(/\u2011/g, '-')
+    // The prompt's section labels are not citations: "[COMPANY]" means
+    // nothing to the reader.
+    .replace(/\s?\[(?:COMPANY|COURSE)\]/g, '')
     // gpt-oss groups digits with narrow no-break spaces ("₹50\u202f000"); write
     // them the way the rest of the app does.
     .replace(/(\d)[\u202f\u2009\u00a0](?=\d{2,3}(?!\d))/g, '$1,')
     .replace(/[\u202f\u00a0]/g, ' ')
+    .replace(/(\d) %/g, '$1%')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

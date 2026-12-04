@@ -28,6 +28,7 @@ import {
   rankByConstraint,
   runOverheads,
   runPlant,
+  productionDepartments,
   serviceDepartments,
   standardCostOf,
   validateFactory,
@@ -182,7 +183,19 @@ function overheadSection(factory: Factory): BriefSection {
     );
     for (const [id, t] of oh.reapportionment.servicePassedOn) {
       const name = factory.departments.find((d) => d.id === id)?.name ?? id;
-      lines.push(`${name} passes on ${inr(t.value)} to the departments it serves.`);
+      // Where it went, department by department: the split is what a
+      // question about re-apportionment is really asking for.
+      const split = productionDepartments(factory)
+        .map((d) => {
+          const part = oh.reapportionment.totals.get(d.id)?.inputs.find((x) => x.label === `from ${name}`);
+          return part && part.value > 0 ? `${d.name} ${inr(part.value)} (${pct(part.value / t.value)})` : null;
+        })
+        .filter((x): x is string => x !== null);
+      lines.push(
+        split.length > 0
+          ? `${name} passes on ${inr(t.value)} to the departments it serves: ${split.join(', ')}.`
+          : `${name} passes on ${inr(t.value)} to the departments it serves.`,
+      );
     }
   }
 
@@ -201,7 +214,7 @@ function overheadSection(factory: Factory): BriefSection {
     keywords: [
       'overhead', 'absorption', 'absorption rate', 'overhead rate', 'allocation', 'allocate', 'apportion',
       'apportionment', 'department', 'service', 're-apportion', 'reapportion', 'rent', 'power', 'basis',
-      'come from', 'pool',
+      'come from', 'pool', 'absorbed', 'absorb', 'an hour', 'per hour', 'hourly', 'machine hour', 'labour hour',
     ],
   };
 }
@@ -290,6 +303,22 @@ function varianceSection(ctx: BriefContext, productId: string, name: string): Br
   lines.push(
     `Against ${units(n)} units of ${r.productName}, the material and labour variances net to ${inr(r.netVariance.value)} ${verdictWord(r.netVariance.verdict)}: ${inr(r.totalAdverse.value)} adverse less ${inr(r.totalFavourable.value)} favourable.`,
   );
+
+  // The rest of the gap on cost of sales, each piece by its own name, so the
+  // whole variance is accounted for here and no overhead figure is left for
+  // the reader (or the model) to guess the meaning of.
+  const cs = comparativeCostSheetFor(ctx.factory, productId);
+  const cos = cs?.costOfSales;
+  if (cs && cos?.variance && cos.verdict) {
+    const others = cs.rows
+      .filter((row) => /overhead/i.test(row.label) && row.variance && row.verdict && row.verdict !== 'NIL')
+      .map((row) => `${row.label.replace(/^(Add|Less):\s*/, '').toLowerCase()} ${inr(row.variance!.value)} ${verdictWord(row.verdict!)}`);
+    if (others.length > 0) {
+      lines.push(
+        `On the cost sheet, cost of sales is ${inr(cos.variance.value)} ${verdictWord(cos.verdict)} in all: the material and labour variances above, plus ${others.join(' and ')}.`,
+      );
+    }
+  }
 
   for (const v of r.ranked) {
     if (v.verdict === 'NIL') continue;
@@ -588,8 +617,16 @@ export function selectSections(brief: CompanyBrief, question: string, budgetChar
   const q = question.toLowerCase();
   const named = productNamed(brief, question);
 
+  // A product's name says which product, not what about it: once the
+  // product is named, its name words are counted by `aim` below, not again
+  // as topic. Otherwise "why is overhead absorbed for the coffee table" sends
+  // the table's variances ahead of the overheads it asks about.
+  const nameWordSet = new Set(
+    brief.sections.filter((s) => s.id.startsWith('product:')).flatMap((s) => nameWords(s.title.replace(/: standard cost$/, ''))),
+  );
+
   const scored = brief.sections.map((s, i) => {
-    const hits = s.keywords.filter((k) => q.includes(k)).length;
+    const hits = s.keywords.filter((k) => q.includes(k) && !(named && s.productId && nameWordSet.has(k))).length;
     // A question that names one product is about that product: its sections
     // rise, and another product's sections only go if there is room.
     const aim = !named || !s.productId ? 0 : s.productId === named ? 25 : -40;

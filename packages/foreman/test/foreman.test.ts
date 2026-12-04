@@ -17,6 +17,7 @@ import {
   isConceptual,
   relevantSlides,
   renderSections,
+  scoreSections,
   selectSections,
   suggestionsFor,
   tidy,
@@ -266,6 +267,41 @@ describe('a company of several products', () => {
   ];
   const brief = buildBrief({ factory: teakCompany, productId: 'PRD-BENCH', plan });
 
+  it('sends the part a question is about, even when it names a product with sections of its own', () => {
+    const q = 'What does a Teak & Glass Coffee Table cost to make, and why is overhead absorbed at ₹40 an hour?';
+    const sent = selectSections(brief, q).map((s) => s.id);
+    expect(sent).toContain('overheads');
+    expect(sent).toContain('product:PRD-TABLE');
+    expect(sent).not.toContain('cost-sheet:PRD-BENCH');
+  });
+
+  it('says a matched part was left out for room, not that nothing pointed to it', () => {
+    const q = 'Why is overhead absorbed at ₹40 an hour for the coffee table?';
+    const tight = selectSections(brief, q, 3000);
+    const scores = scoreSections(brief.sections, tight, q);
+    // Overheads is what the question is about, so it outranks the table's
+    // other sections even though they share the table's name.
+    expect(scores.find((s) => s.id === 'overheads')?.used).toBe(true);
+    const sheet = scores.find((s) => s.id === 'cost-sheet:PRD-TABLE');
+    expect(sheet?.used).toBe(false);
+    expect(sheet?.why).toMatch(/closer matches filled/);
+    for (const s of scores.filter((x) => !x.used && x.matched.length === 0)) {
+      expect(s.why).toMatch(/nothing in the question pointed here/);
+    }
+  });
+
+  it('accounts for the whole variance on cost of sales, naming every overhead in it', () => {
+    const lines = brief.sections.find((s) => s.id === 'variances:PRD-TABLE')!.lines;
+    expect(lines).toContain(
+      'On the cost sheet, cost of sales is ₹35,500.00 adverse in all: the material and labour variances above, plus factory overheads ₹2,000.00 adverse and selling & distribution overheads ₹500.00 adverse.',
+    );
+  });
+
+  it("says where a service department's cost went, department by department", () => {
+    const lines = brief.sections.find((s) => s.id === 'overheads')!.lines.join('\n');
+    expect(lines).toContain('Maintenance passes on ₹20,000.00 to the departments it serves: Bench Works ₹16,000.00 (80.0%), Table Works ₹4,000.00 (20.0%).');
+  });
+
   it('keeps a cost sheet and a variance account for every product', () => {
     const ids = brief.sections.map((s) => s.id);
     for (const p of ['PRD-BENCH', 'PRD-TABLE']) {
@@ -375,6 +411,10 @@ describe('presentation', () => {
 
   it('writes digit groups the way the app does, not with narrow spaces', () => {
     expect(tidy('₹50 000 and ₹2 00 000 on 500 units')).toBe('₹50,000 and ₹2,00,000 on 500 units');
+  });
+
+  it("drops the prompt's section labels and closes up a spaced percent", () => {
+    expect(tidy('a P/V ratio of 36.0 % [COMPANY]. As taught [COURSE].')).toBe('a P/V ratio of 36.0%. As taught.');
   });
 
   it('tells the model plainly that clean data is clean', () => {

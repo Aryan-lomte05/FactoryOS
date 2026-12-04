@@ -106,14 +106,16 @@ export function scoreSections(
     const matched = s.keywords.filter((k) => q.includes(k));
     const isUsed = used.has(s.id);
     const why = !isUsed
-      ? 'Left out to keep the brief within the model’s budget; nothing in the question pointed here.'
+      ? matched.length > 0
+        ? `The question mentions ${matched.slice(0, 4).map((m) => `“${m}”`).join(', ')}, but closer matches filled the model’s budget first.`
+        : 'Left out to keep the brief within the model’s budget; nothing in the question pointed here.'
       : s.id === 'glance'
         ? 'Always sent first: the headline figures every answer may need.'
         : s.id === 'overview'
           ? 'Always sent: who the company is and what it makes.'
           : matched.length > 0
             ? `The question mentions ${matched.slice(0, 4).map((m) => `“${m}”`).join(', ')}.`
-            : 'Sent as background; the whole brief fits.';
+            : 'Nothing in the question pointed here; sent as background because there was room.';
     return { id: s.id, title: s.title, matched, lines: s.lines.length, used: isUsed, why };
   });
 }

@@ -428,6 +428,12 @@ Set `GROQ_API_KEY` in the project's environment and the hosted build routes Fore
 read. Without it the site still works; it falls back to a local model, and then to the engine and
 the retriever on their own.
 
+More keys can be added as `GROQ_API_KEY_2` … `GROQ_API_KEY_9` (or several, comma-separated, in
+`GROQ_API_KEYS`). Groq's rate limits belong to the account a key was made in, so keys from different
+accounts are separate buckets: the relay tries the best model on every key before it drops to a
+smaller model, skips a key that has been revoked, and starts each request from a different key so
+the load is spread.
+
 **Running Foreman against a local model.** Ollama refuses cross-origin requests by default, so start
 it with this page's origin allowed, or the browser's `fetch` fails with nothing useful to show:
 

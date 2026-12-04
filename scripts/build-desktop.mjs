@@ -8,8 +8,8 @@
  *    user profile by default — on Windows, C:\Users\<name>\AppData\Local,
  *    which is usually the system drive and usually the one with least room.
  *    They run to several hundred megabytes and nothing in the project hints
- *    that building it filled up C:. They are pointed at `dev-cache/` beside
- *    the repo instead.
+ *    that building it filled up C:. They are pointed at `dev-cache/` inside
+ *    the repo instead, which git ignores.
  *
  * 2. STAGING. electron-builder runs an "install production dependencies" step
  *    inside the app directory. In an npm workspace that reifies the *root*
@@ -38,17 +38,21 @@
 
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
 
-/** Caches live beside the repository, never under the user profile. */
-const cacheRoot = process.env['FACTORYOS_CACHE_DIR'] ?? resolve(root, '..', 'dev-cache');
+/** Caches live inside the repository (git ignores them), never under the user profile. */
+const cacheRoot = process.env['FACTORYOS_CACHE_DIR'] ?? resolve(root, 'dev-cache');
 const electronCache = join(cacheRoot, 'electron');
 const builderCache = join(cacheRoot, 'electron-builder');
-const stage = join(cacheRoot, 'desktop-stage');
+/* The stage must sit outside the workspace (see STAGING above), so it goes
+ * to the system temp folder, and is removed when the build ends: a few
+ * megabytes, there only while electron-builder runs. */
+const stage = join(tmpdir(), 'factoryos-desktop-stage');
 
 const webDist = join(root, 'apps', 'web', 'dist');
 const desktopDir = join(root, 'apps', 'desktop');
@@ -125,4 +129,7 @@ const child = spawn(process.execPath, [builder, ...process.argv.slice(2)], {
   shell: false,
 });
 
-child.on('exit', (code) => process.exit(code ?? 1));
+child.on('exit', (code) => {
+  rmSync(stage, { recursive: true, force: true });
+  process.exit(code ?? 1);
+});

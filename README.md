@@ -8,7 +8,7 @@
 absorption, cost sheet, break-even and variance forensics out — and every figure on screen opens to
 show the formula and the inputs that produced it.
 
-[![tests](https://img.shields.io/badge/tests-237%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
+[![tests](https://img.shields.io/badge/tests-238%20passing-3fb863?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![proof](https://img.shields.io/badge/textbook%20problems-15%20reproduced-d9c08a?style=flat-square&labelColor=0e1014)](#proof-it-reproduces-the-textbook)
 [![rag](https://img.shields.io/badge/RAG-260%20passages%20indexed-a98ad6?style=flat-square&labelColor=0e1014)](#the-syllabus-rag-over-what-was-actually-taught)
 [![engine](https://img.shields.io/badge/engine-zero%20dependencies-e2763c?style=flat-square&labelColor=0e1014)](#architecture)
@@ -291,7 +291,7 @@ variance.
 
 ```
  Test Files  5 passed (5)
-      Tests  237 passed (237)
+      Tests  238 passed (238)
 ```
 
 ### Two notes on honesty

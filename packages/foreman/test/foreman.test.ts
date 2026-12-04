@@ -571,6 +571,14 @@ describe('what if', () => {
     expect(relay).toHaveBeenCalledTimes(1);
   });
 
+  it('answers a sensitivity question from the engine alone with the whole ranking first, then the pattern', async () => {
+    const a = await ask('Which cost is profit most sensitive to, and what pattern do the variances show?', teak, { settings: { ...settings, preferred: 'offline' as const } });
+    expect(a.text.startsWith('Planned profit of ₹8,20,000.00 is most sensitive to Teak Bench selling price')).toBe(true);
+    expect(a.text).toContain('₹4,000.00 (0.5%) for Wood Glue & Screws rate');
+    expect(a.text).toContain('The variance pattern across all 2 products');
+    expect(a.verified).toBe(true);
+  });
+
   it('works out the patterns no single screen shows', () => {
     const text = renderSections(buildBrief(teak).sections.filter((s) => s.id === 'insights'));
     expect(text).toMatch(/operating leverage/i);

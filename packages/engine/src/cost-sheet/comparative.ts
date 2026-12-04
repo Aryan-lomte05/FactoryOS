@@ -85,8 +85,18 @@ const REVENUE_LINES = new Set(['Sales', 'Add: Profit']);
  */
 function countsTowardTotal(row: CostSheetRow, polarity: Polarity): boolean {
   if (polarity !== 'cost') return false;
+  // The raw-material lines are the working of Direct materials, whose own
+  // variance already carries their gap. Counting both would count it twice.
+  if (RAW_MATERIAL_LINES.has(row.label)) return false;
   return row.level === 'element' || row.level === 'adjustment';
 }
+
+const RAW_MATERIAL_LINES = new Set([
+  'Opening stock of raw materials',
+  'Add: Purchases of raw materials',
+  'Less: Closing stock of raw materials',
+  'Add: Inward freight',
+]);
 
 export interface ComparativeInput {
   /** The standard cost sheet's inputs, already flexed to actual output. */

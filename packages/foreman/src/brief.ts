@@ -46,6 +46,8 @@ export interface BriefSection {
   readonly lines: readonly string[];
   /** Words that say what this section is for, used to rank it. */
   readonly keywords: readonly string[];
+  /** Set on a section about one product, so a question naming another can pass it over. */
+  readonly productId?: string;
 }
 
 export interface CompanyBrief {
@@ -137,6 +139,7 @@ function productSection(
   return {
     id: `product:${p.id}`,
     title: `${p.name}: standard cost`,
+    productId: p.id,
     lines,
     // Phrases, not bare words: "cost" and "standard" appear in nearly every
     // question, and as keywords they made this section win questions about
@@ -145,7 +148,7 @@ function productSection(
       'cost to make', 'standard cost', 'one unit', 'per unit', 'unit cost', 'bill of material', 'bom', 'p/v',
       'routing', 'element', 'dominate', 'made of', 'prime cost', 'conversion', 'selling price',
       'labour hours', 'how many hours', 'how long', 'take', 'operation', 'work centre', 'material',
-      p.name.toLowerCase(), ...sc.materialLines.map((l) => l.materialName.toLowerCase()),
+      ...nameWords(p.name), ...sc.materialLines.map((l) => l.materialName.toLowerCase()),
     ],
   };
 }
@@ -204,8 +207,9 @@ function overheadSection(factory: Factory): BriefSection {
 }
 
 function costSheetSection(ctx: BriefContext, sc: StandardCost | undefined): BriefSection | undefined {
-  if (!ctx.productId || !sc) return undefined;
-  const cs = comparativeCostSheetFor(ctx.factory, ctx.productId);
+  if (!sc) return undefined;
+  const productId = sc.product.id;
+  const cs = comparativeCostSheetFor(ctx.factory, productId);
   const lines: string[] = [];
 
   if (cs) {
@@ -241,7 +245,7 @@ function costSheetSection(ctx: BriefContext, sc: StandardCost | undefined): Brie
       );
     }
   } else {
-    const plan = ctx.plan.find((l) => l.productId === ctx.productId);
+    const plan = ctx.plan.find((l) => l.productId === productId);
     const q = plan?.units ?? 1;
     lines.push(
       `No actual results are recorded for ${sc.product.name}, so the cost sheet is at standard for ${units(q)} planned units.`,
@@ -252,10 +256,14 @@ function costSheetSection(ctx: BriefContext, sc: StandardCost | undefined): Brie
   }
 
   return {
-    id: 'cost-sheet',
-    title: 'Cost sheet',
+    id: `cost-sheet:${productId}`,
+    title: `Cost sheet: ${sc.product.name}`,
+    productId,
     lines,
     keywords: [
+      ...nameWords(sc.product.name),
+      'wip', 'work in progress', 'scrap', 'stock', 'finished goods', 'raw material', 'purchases',
+      'administration', 'selling', 'distribution',
       'cost sheet', 'prime cost', 'works cost', 'cost of production', 'cost of sales', 'actual profit',
       'actually make', 'actually made', 'profit did', 'compared with standard', 'against actual', 'compare',
       'column', 'period', 'month', 'spent', 'reconcile', 'actually cost', 'in fact',
@@ -263,13 +271,14 @@ function costSheetSection(ctx: BriefContext, sc: StandardCost | undefined): Brie
   };
 }
 
-function varianceSection(ctx: BriefContext): BriefSection | undefined {
-  const period = (ctx.factory.actuals ?? []).find((a) => a.productId === ctx.productId);
+function varianceSection(ctx: BriefContext, productId: string, name: string): BriefSection | undefined {
+  const period = (ctx.factory.actuals ?? []).find((a) => a.productId === productId);
   if (!period) {
     return {
-      id: 'variances',
-      title: 'Variances',
-      lines: ['No actual results have been recorded for this product, so there are no variances yet.'],
+      id: `variances:${productId}`,
+      title: `Variances: ${name}`,
+      productId,
+      lines: [`No actual results have been recorded for ${name}, so it has no variances yet.`],
       keywords: ['variance', 'adverse', 'favourable', 'actual', 'differ', 'why', 'above standard', 'more than'],
     };
   }
@@ -299,10 +308,12 @@ function varianceSection(ctx: BriefContext): BriefSection | undefined {
   if (zero > 0) lines.push(`${zero} other variances are nil: those quantities and rates matched standard.`);
 
   return {
-    id: 'variances',
-    title: 'Variances',
+    id: `variances:${productId}`,
+    title: `Variances: ${name}`,
+    productId,
     lines,
     keywords: [
+      ...nameWords(name),
       'variance', 'adverse', 'favourable', 'favorable', 'actual cost', 'actual', 'differ', 'why', 'above standard',
       'below standard', 'over standard', 'came in', 'more than', 'higher than', 'exceed', 'overspend',
       'over budget', 'usage', 'efficiency', 'corrective', 'action', 'what should we do', 'fix', 'cause',
@@ -335,11 +346,15 @@ function plantSection(plant: PlantResult): BriefSection {
   const b = bottleneck(plant);
   if (b) {
     lines.push(`The constraint is ${b.departmentName}.`);
-    const ranked = rankByConstraint(plant, b.departmentId);
+    const ranked = rankByConstraint(plant, b.departmentId).filter((r) => r.hoursOnConstraint > 0);
     const first = ranked[0];
-    if (first && first.hoursOnConstraint > 0) {
+    if (first && ranked.length > 1) {
       lines.push(
-        `Per hour of ${b.departmentName}, ${first.productName} earns the most contribution: ${inr(first.contributionPerConstraintHour)} an hour.`,
+        `Per hour of ${b.departmentName}, ${first.productName} earns the most contribution: ${inr(first.contributionPerConstraintHour)} an hour, so it is the product to make more of.`,
+      );
+    } else if (first) {
+      lines.push(
+        `Only ${first.productName} passes through ${b.departmentName}, earning ${inr(first.contributionPerConstraintHour)} of contribution an hour there, so there is no choice of product to make: more of it needs more ${b.departmentName} hours.`,
       );
     }
   }
@@ -413,11 +428,13 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
     a.id === ctx.productId ? -1 : b.id === ctx.productId ? 1 : 0,
   );
   let activeCost: StandardCost | undefined;
+  const costs: StandardCost[] = [];
   try {
     const oh = runOverheads(factory);
     for (const p of ordered) {
       try {
         const sc = standardCostOf(factory, p.id, oh);
+        costs.push(sc);
         if (p.id === ctx.productId) activeCost = sc;
         sections.push(productSection(sc, plant, factory));
       } catch (e) {
@@ -439,20 +456,22 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
     /* reported by validation */
   }
 
-  const cs = (() => {
+  /* A cost sheet and a variance account for every product, the one in view
+   * first. Only the product in view used to be covered, so a question about
+   * the coffee table was answered from the bench's variances. */
+  for (const sc of costs) {
     try {
-      return costSheetSection(ctx, activeCost);
+      const cs = costSheetSection(ctx, sc);
+      if (cs) sections.push(cs);
     } catch {
-      return undefined;
+      /* reported by validation */
     }
-  })();
-  if (cs) sections.push(cs);
-
-  try {
-    const v = varianceSection(ctx);
-    if (v) sections.push(v);
-  } catch {
-    /* reported by validation */
+    try {
+      const v = varianceSection(ctx, sc.product.id, sc.product.name);
+      if (v) sections.push(v);
+    } catch {
+      /* reported by validation */
+    }
   }
 
   if (plant) sections.push(plantSection(plant));
@@ -463,7 +482,8 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
   /* At a glance, placed first. Models anchor on what they read first, and
    * even the strongest one, given the unit cost three sections down, once
    * answered that the cost per bench "cannot be quoted". */
-  const glance = atAGlance(ctx, activeCost, plant);
+  const glance = atAGlance(ctx, costs, plant);
+  void activeCost;
   if (glance) sections.unshift(glance);
 
   return { company: factory.name, sections, fingerprint: fingerprintOf(sections) };
@@ -471,43 +491,48 @@ export function buildBrief(ctx: BriefContext): CompanyBrief {
 
 function atAGlance(
   ctx: BriefContext,
-  sc: StandardCost | undefined,
+  costs: readonly StandardCost[],
   plant: PlantResult | undefined,
 ): BriefSection | undefined {
-  if (!sc) return undefined;
-  const p = sc.product;
-  const per = `per ${p.uom}`;
-  const lines: string[] = [
-    `${p.name} standard cost: ${inr(sc.standardCost.value)} ${per} (material ${inr(sc.materialCost.value)}, labour ${inr(sc.labourCost.value)}, overhead ${inr(sc.overheadCost.value)}).`,
-  ];
+  if (costs.length === 0) return undefined;
+  const lines: string[] = [];
 
-  try {
-    const cs = ctx.productId ? comparativeCostSheetFor(ctx.factory, ctx.productId) : undefined;
-    if (cs && cs.costOfSales.actual) {
-      const n = cs.output.value;
-      const row = (label: string) => cs.rows.find((r) => r.label === label);
-      const m = row('Direct materials');
-      const l = row('Direct labour');
-      const o = row('Add: Factory overheads');
-      lines.push(
-        `${p.name} actual cost this period: ${inr(cs.costOfSales.actual.value / n)} ${per}, against ${inr(cs.costOfSales.standard.value / n)} standard, over ${units(n)} units: ${inr(cs.netVariance.value / n)} ${verdictWord(cs.netVerdict)} ${per}.`,
-      );
-      if (m?.actual && l?.actual && o?.actual) {
+  for (const sc of costs) {
+    const p = sc.product;
+    const per = `per ${p.uom}`;
+    lines.push(
+      `${p.name} standard cost to make: ${inr(sc.standardCost.value)} ${per} (material ${inr(sc.materialCost.value)}, labour ${inr(sc.labourCost.value)}, overhead ${inr(sc.overheadCost.value)}).`,
+    );
+
+    try {
+      const cs = comparativeCostSheetFor(ctx.factory, p.id);
+      if (cs && cs.costOfSales.actual) {
+        const n = cs.output.value;
+        const row = (label: string) => cs.rows.find((r) => r.label === label);
+        const m = row('Direct materials');
+        const l = row('Direct labour');
+        const o = row('Add: Factory overheads');
+        if (m?.actual && l?.actual && o?.actual) {
+          lines.push(
+            `${p.name} actual cost to make this period, ${per}: material ${inr(m.actual.value / n)} (standard ${inr(m.standard.value / n)}), labour ${inr(l.actual.value / n)} (standard ${inr(l.standard.value / n)}), overhead ${inr(o.actual.value / n)} (standard ${inr(o.standard.value / n)}).`,
+          );
+        }
         lines.push(
-          `Actual ${per}: material ${inr(m.actual.value / n)} (standard ${inr(m.standard.value / n)}), labour ${inr(l.actual.value / n)} (standard ${inr(l.standard.value / n)}), overhead ${inr(o.actual.value / n)} (standard ${inr(o.standard.value / n)}).`,
+          `${p.name} cost of sales this period, which adds stock movements and administration, selling and distribution overheads to the cost to make: ${inr(cs.costOfSales.actual.value / n)} ${per} actual against ${inr(cs.costOfSales.standard.value / n)} at standard, over ${units(n)} units, ${inr(cs.netVariance.value / n)} ${verdictWord(cs.netVerdict)} ${per}.`,
         );
       }
+    } catch {
+      /* no actuals line */
     }
-  } catch {
-    /* no actuals line */
+
+    const pp = plant?.products.find((x) => x.productId === p.id);
+    if (pp && pp.sellingPrice.value > 0) {
+      lines.push(
+        `${p.name} sells at ${inr(pp.sellingPrice.value)}, contributing ${inr(pp.contributionPerUnit.value)} ${per}: a P/V ratio of ${pct(pp.contributionPerUnit.value / pp.sellingPrice.value)}.`,
+      );
+    }
   }
 
-  const pp = plant?.products.find((x) => x.productId === p.id);
-  if (pp && pp.sellingPrice.value > 0) {
-    lines.push(
-      `${p.name} sells at ${inr(pp.sellingPrice.value)}, contributing ${inr(pp.contributionPerUnit.value)} ${per}: a P/V ratio of ${pct(pp.contributionPerUnit.value / pp.sellingPrice.value)}.`,
-    );
-  }
   if (plant) {
     lines.push(
       `Plan: ${inr(plant.revenue.value)} revenue, ${inr(plant.profit.value)} planned profit, break-even at ${inr(plant.breakEvenRevenue.value)} of revenue.`,
@@ -522,6 +547,32 @@ function atAGlance(
   };
 }
 
+/**
+ * The words that pick out a product in a question: those of its name that no
+ * other product shares, so "teak" (in both names) points at neither and
+ * "table" points at the coffee table.
+ */
+function nameWords(name: string): string[] {
+  return [name.toLowerCase(), ...name.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3)];
+}
+
+/** Which product, if any, a question names. */
+export function productNamed(brief: CompanyBrief, question: string): string | undefined {
+  const q = question.toLowerCase();
+  const byProduct = new Map<string, string[]>();
+  for (const s of brief.sections) {
+    if (s.id.startsWith('product:') && s.productId) byProduct.set(s.productId, nameWords(s.title.replace(/: standard cost$/, '')));
+  }
+  const all = [...byProduct.values()].flat();
+  let best: { id: string; hits: number } | undefined;
+  for (const [id, words] of byProduct) {
+    const own = words.filter((w) => all.filter((x) => x === w).length === 1);
+    const hits = own.filter((w) => q.includes(w)).length;
+    if (hits > 0 && (!best || hits > best.hits)) best = { id, hits };
+  }
+  return best?.id;
+}
+
 /* -------------------------------------------------------------- selection */
 
 /**
@@ -532,13 +583,17 @@ function atAGlance(
  * cannot use. Larger factories are ranked by keyword overlap and trimmed to a
  * budget, always keeping the overview and the product in view.
  */
-export function selectSections(brief: CompanyBrief, question: string, budgetChars = 5800): BriefSection[] {
+export function selectSections(brief: CompanyBrief, question: string, budgetChars = 7000): BriefSection[] {
   const total = brief.sections.reduce((a, s) => a + s.lines.join(' ').length, 0);
   const q = question.toLowerCase();
+  const named = productNamed(brief, question);
 
   const scored = brief.sections.map((s, i) => {
     const hits = s.keywords.filter((k) => q.includes(k)).length;
-    return { s, score: hits * 10 - i * 0.1 };
+    // A question that names one product is about that product: its sections
+    // rise, and another product's sections only go if there is room.
+    const aim = !named || !s.productId ? 0 : s.productId === named ? 25 : -40;
+    return { s, score: hits * 10 + aim - i * 0.1 };
   });
 
   const pinFirst = (list: BriefSection[]): BriefSection[] => {
@@ -552,7 +607,9 @@ export function selectSections(brief: CompanyBrief, question: string, budgetChar
   }
 
   const keep = new Set(['overview', 'glance']);
-  const first = brief.sections.find((s) => s.id.startsWith('product:'));
+  const first = named
+    ? brief.sections.find((s) => s.id === `product:${named}`)
+    : brief.sections.find((s) => s.id.startsWith('product:'));
   if (first) keep.add(first.id);
 
   const out: BriefSection[] = [];

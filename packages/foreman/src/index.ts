@@ -17,3 +17,4 @@ export * from './brief.js';
 export * from './verify.js';
 export * from './providers.js';
 export * from './ask.js';
+export * from './trail.js';

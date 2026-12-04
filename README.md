@@ -139,7 +139,7 @@ Three providers, tried in the order that keeps a demo alive:
 
 | | | |
 |---|---|---|
-| **Groq** | fast, good prose | needs a key and a network |
+| **Groq** | fast, good prose | needs a network; the key lives on the server |
 | **Ollama** | a model on this laptop | needs neither |
 | **no model** | the engine's own observations, written out | **cannot fail** |
 
@@ -147,6 +147,22 @@ The last one is the floor, not a degraded mode. Because every number already com
 an answer composed without any model is still correct and still cites its figures — merely less
 fluent. The demo happens in a room with no Wi-Fi, and a feature that fails there is worse than one
 that was never promised.
+
+**Every answer shows how it got there.** Under each reply is a six-step trail, and none of it is
+the model describing itself — each step is something the code did and can show:
+
+1. **The question** — the words it was read as, whether it is about this company or the subject,
+   and which product it names.
+2. **The company** — every part of the engine's brief, which were sent and which were left out, and
+   the phrase in the question that decided it.
+3. **The course** — the slides the retriever offered, and the ones turned away for covering too
+   little of the question.
+4. **The drafts** — each model tried, how long it took, and the figure that got a draft rejected.
+5. **The figures** — every number in the answer, opened to the exact engine line it was copied
+   from, preferring the product the question names.
+6. **The settlement** — shown as written, rewritten, or replaced by the engine's own answer.
+
+While Foreman is working, the same steps arrive live, one at a time.
 
 ---
 
@@ -206,7 +222,7 @@ the question and a lecture answers it.
 
 The hardest question anyone can ask a costing tool is *"how do I know it's right?"*
 
-<img src="docs/images/proof.png" alt="The Proof screen: 14 problems, 79 checks, all passing" width="100%">
+<img src="docs/images/proof.png" alt="The Proof screen: 16 problems, 108 checks, all passing" width="100%">
 
 Every problem worked through in class, executed against this engine **in the browser while you
 watch** and checked against the published answer. Not a screenshot of a test run — the test run.
@@ -217,22 +233,23 @@ The same array drives Vitest and this screen, so a case cannot pass in one and f
 |---|---|---|---|
 | 01 | Teak bench — standard cost per unit | M3 s19–21 | material ₹1,700 · labour ₹400 · overhead ₹200 · **total ₹2,300** |
 | 02 | Teak bench — the cost sheet in three columns | M3 s21 | per bench: standard ₹2,300 · actual ₹2,350 · **₹50 (A)** · profit ₹900 → ₹850 |
-| 03 | Cloth company — all five overhead steps | M3 s44–46 | OH/denim ₹75 and ₹25 · **product cost ₹700** |
-| 04 | Depts A, B and X — absorption rates | M3 s47–48 | **₹13.68** and **₹18.64** per machine hour |
-| 05 | Basic cost sheet, 1,000 units | M3 s36–38 | cost of sales ₹10,75,000 · per unit ₹1,075 |
-| 06 | Cost sheet with adjustments | M3 s39 | **cost of sales ₹10,85,000** · sales ₹12,35,000 |
-| 07 | Carbon fibre drone frame — classify and build | M3 s37 | prime ₹22,00,000 · cost of sales ₹28,50,000 |
-| 08 | Break-even — classroom exercise | M4 s40 | contribution ₹3,000 · **BEP 10 units** |
-| 09 | Steel water bottle — full marginal costing | M4 s41 | **BEP 1,500 units / ₹7,50,000** · MoS 100 · target 1,800 |
-| 10 | School bags — material variances | M5 s31 | usage **₹10,000 (A)** · price **₹21,000 (A)** |
-| 11 | Study tables — labour variances | M5 s33 | efficiency **₹4,000 (A)** · rate **₹5,250 (A)** |
-| 12 | Notebooks — sales variances | M5 s35 | quantity ₹10,000 (F) · price ₹6,000 (F) |
-| 13 | Reciprocal services — *beyond the slides* | extension | canteen ₹10,816.33 · maintenance ₹8,163.27 |
-| 14 | The chain holds — *integration* | extension | pool +₹20,000 → rate ₹50→₹60 → cost ₹2,300→₹2,340 |
-| 15 | Conservation — *invariant* | extension | absorbed = incurred, across all three fixtures |
+| 03 | Teak & Co. in full — two products, WIP, scrap, stocks | M3 s21, s36–39 | rates ₹50 and ₹40/hr · table ₹3,400 with 5% scrap · bench works cost ₹11,31,000 · **cost of sales ₹12,09,500** |
+| 04 | Cloth company — all five overhead steps | M3 s44–46 | OH/denim ₹75 and ₹25 · **product cost ₹700** |
+| 05 | Depts A, B and X — absorption rates | M3 s47–48 | **₹13.68** and **₹18.64** per machine hour |
+| 06 | Basic cost sheet, 1,000 units | M3 s36–38 | cost of sales ₹10,75,000 · per unit ₹1,075 |
+| 07 | Cost sheet with adjustments | M3 s39 | **cost of sales ₹10,85,000** · sales ₹12,35,000 |
+| 08 | Carbon fibre drone frame — classify and build | M3 s37 | prime ₹22,00,000 · cost of sales ₹28,50,000 |
+| 09 | Break-even — classroom exercise | M4 s40 | contribution ₹3,000 · **BEP 10 units** |
+| 10 | Steel water bottle — full marginal costing | M4 s41 | **BEP 1,500 units / ₹7,50,000** · MoS 100 · target 1,800 |
+| 11 | School bags — material variances | M5 s31 | usage **₹10,000 (A)** · price **₹21,000 (A)** |
+| 12 | Study tables — labour variances | M5 s33 | efficiency **₹4,000 (A)** · rate **₹5,250 (A)** |
+| 13 | Notebooks — sales variances | M5 s35 | quantity ₹10,000 (F) · price ₹6,000 (F) |
+| 14 | Reciprocal services — *beyond the slides* | extension | canteen ₹10,816.33 · maintenance ₹8,163.27 |
+| 15 | The chain holds — *integration* | extension | pool +₹20,000 → rate ₹50→₹60 → cost ₹2,300→₹2,340 |
+| 16 | Conservation — *invariant* | extension | absorbed = incurred, across all three fixtures |
 
-The last three are not on any slide. Case 13 is hand-solved from
-`C = 10,000 + 0.10M` and `M = 6,000 + 0.20C` and asserted against the engine. Case 15 is the property
+The last three are not on any slide. Case 14 is hand-solved from
+`C = 10,000 + 0.10M` and `M = 6,000 + 0.20C` and asserted against the engine. Case 16 is the property
 that must hold however the system is resolved: **production departments absorb exactly the overhead
 incurred, with nothing stranded in a service department.**
 
@@ -243,8 +260,8 @@ a real defect — profit was being totalled as if it were a cost element, which 
 variance.
 
 ```
- Test Files  4 passed (4)
-      Tests  158 passed (158)
+ Test Files  5 passed (5)
+      Tests  212 passed (212)
 ```
 
 ### Two notes on honesty
@@ -434,6 +451,8 @@ re-rendered as a different glyph.
 
 Built on the Financial & Cost Accounting syllabus — Modules 3, 4 and 5 — taught by **Prof. Ranjan
 Gunjal**, whose worked examples are the specification this engine is tested against.
+
+Designed and built by [**@Aryan-lomte05**](https://github.com/Aryan-lomte05).
 
 ---
 

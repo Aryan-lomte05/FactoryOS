@@ -14,7 +14,7 @@
 
 import { syllabus, tokenize, type Hit } from '@factoryos/rag';
 import type { Factory, PlanLine } from '@factoryos/engine';
-import { buildBrief, renderSections, selectSections, type BriefSection } from './brief.js';
+import { buildBrief, productNamed, renderSections, selectSections, type BriefSection } from './brief.js';
 import {
   buildMessages,
   composeOffline,
@@ -26,6 +26,14 @@ import {
   type Turn,
 } from './providers.js';
 import { checkGrounding } from './verify.js';
+import {
+  considerSlides,
+  questionWords,
+  scoreSections,
+  traceFigures,
+  type Attempt,
+  type Trail,
+} from './trail.js';
 
 export interface Context {
   readonly factory: Factory;
@@ -49,6 +57,8 @@ export interface Answer {
   /** Set when the model's answer could not be shown and the brief was used. */
   readonly fellBack?: { readonly from: ProviderName; readonly reason: string };
   readonly cached?: boolean;
+  /** Step by step, how this answer was reached. See trail.ts. */
+  readonly trail: Trail;
 }
 
 export interface AnswerCache {
@@ -61,6 +71,14 @@ export interface AskOptions {
   readonly signal?: AbortSignal;
   readonly history?: readonly Turn[];
   readonly cache?: AnswerCache;
+  /** Told what Foreman is doing as it does it, for a live view. */
+  readonly onStep?: (step: LiveStep) => void;
+}
+
+/** One stage of the work, reported while it happens. */
+export interface LiveStep {
+  readonly stage: 'read' | 'company' | 'course' | 'model' | 'check' | 'retry' | 'settle';
+  readonly text: string;
 }
 
 /* ---------------------------------------------------------- course gating */
@@ -91,23 +109,29 @@ export function isConceptual(question: string, productNames: readonly string[] =
  * it does not explain anything.
  */
 export function relevantSlides(question: string, max: number): Hit[] {
-  if (max <= 0) return [];
+  return searchSlides(question, max).used;
+}
+
+/** What the search offered, and which of it passed the gate. */
+export function searchSlides(question: string, max: number): { offered: Hit[]; used: Hit[] } {
+  if (max <= 0) return { offered: [], used: [] };
   const terms = new Set(tokenize(question));
-  if (terms.size === 0) return [];
+  if (terms.size === 0) return { offered: [], used: [] };
 
   let hits: Hit[] = [];
   try {
     hits = syllabus().search(question, { limit: 8, kind: 'module' });
   } catch {
-    return [];
+    return { offered: [], used: [] };
   }
 
-  return hits
+  const used = hits
     .filter((h) => {
       const covered = h.matched.filter((t) => terms.has(t)).length;
       return covered / terms.size >= 0.5 && covered >= 2;
     })
     .slice(0, max);
+  return { offered: hits.slice(0, 5), used };
 }
 
 /* ---------------------------------------------------------------- the key */
@@ -124,15 +148,35 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
   const started = Date.now();
   const history = opts.history ?? [];
 
+  const step = (stage: LiveStep['stage'], text: string): void => opts.onStep?.({ stage, text });
+
   /* 1. the company, as the engine sees it now */
+  step('read', `Reading the question: ${questionWords(question).slice(0, 8).join(', ') || 'no content words'}.`);
   const brief = buildBrief(ctx);
   const followUp = history.length > 0 ? `${history[history.length - 1]?.question ?? ''} ${question}` : question;
   const sections = selectSections(brief, followUp);
   const company = renderSections(sections);
+  step(
+    'company',
+    `Rebuilt ${ctx.factory.name} from the engine and took ${sections.length} part${sections.length === 1 ? '' : 's'}: ${sections
+      .slice(0, 4)
+      .map((s) => s.title)
+      .join(', ')}${sections.length > 4 ? ', …' : ''}.`,
+  );
 
   /* 2. slides, only where they genuinely bear on the question */
-  const conceptual = isConceptual(question, ctx.factory.products.map((p) => p.name));
-  const slides = relevantSlides(question, conceptual ? 2 : 1);
+  const productNames = ctx.factory.products.map((p) => p.name);
+  const conceptual = isConceptual(question, productNames);
+  const search = searchSlides(question, conceptual ? 2 : 1);
+  const slides = search.used;
+  step(
+    'course',
+    slides.length > 0
+      ? `Found ${slides.map((h) => h.chunk.cite).join(' and ')} in the course material.`
+      : search.offered.length > 0
+        ? `Searched the course: ${search.offered.length} slide${search.offered.length === 1 ? '' : 's'} came up, none close enough to cite.`
+        : 'Searched the course: nothing relevant.',
+  );
   // A definition needs the slide's own example, which is rarely in its first
   // few lines, so conceptual questions are given more of each slide.
   const course = renderCourse(slides, conceptual ? 1100 : 480);
@@ -152,6 +196,32 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
     return a;
   };
 
+  /* The trail, steps 1 to 3: settled before any model is called. */
+  const namedId = productNamed(brief, question) ?? productNamed(brief, followUp);
+  const named = ctx.factory.products.find((p) => p.id === namedId)?.name;
+  const lastQuestion = history[history.length - 1]?.question;
+  const attempts: Attempt[] = [];
+  const trailFor = (text: string, outcome: string): Trail => ({
+    question: {
+      words: questionWords(question),
+      kind: conceptual ? 'about the subject' : 'about the company',
+      ...(named ? { product: named } : {}),
+      ...(lastQuestion ? { followsUp: lastQuestion } : {}),
+    },
+    company: {
+      fingerprint: brief.fingerprint,
+      sections: scoreSections(brief.sections, sections, followUp),
+      chars: company.length,
+    },
+    course: { searched: true, slides: considerSlides(question, search.offered, slides) },
+    attempts: [...attempts],
+    figures: traceFigures(text, sections, slides, {
+      ...(namedId ? { named: namedId } : {}),
+      all: ctx.factory.products.map((p) => ({ id: p.id, name: p.name })),
+    }),
+    outcome,
+  });
+
   const offline = (from?: ProviderName, reason?: string): Answer => {
     const r = composeOffline(rank(sections), slides, followUp, conceptual);
     const g = checkGrounding(r.text, `${company}\n${course}`);
@@ -163,6 +233,12 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
       checkedFigures: g.checked,
       verified: g.grounded,
       ...(from && reason ? { fellBack: { from, reason } } : {}),
+      trail: trailFor(
+        r.text,
+        from && reason
+          ? `No model answer was shown: ${reason}. Instead the engine's own lines that best match the question were written out, so every figure is the engine's.`
+          : 'Answered by the engine alone, with no model: the lines of the brief that best match the question, in the brief’s order.',
+      ),
     };
   };
 
@@ -173,11 +249,23 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
   let messages: Message[] = buildMessages(question, company, course, history);
 
   try {
+    step('model', `Asking ${opts.settings.preferred === 'ollama' ? 'the local model' : (opts.settings.groqModel ?? 'the model')} to write from those, and only those.`);
     let result = await generateOnce(messages, opts);
     let grounding = checkGrounding(result.text, material);
+    step('check', `Checking the ${grounding.checked} figure${grounding.checked === 1 ? '' : 's'} in its draft against the engine.`);
+    attempts.push({
+      n: 1,
+      provider: result.provider,
+      ...(result.model ? { model: result.model } : {}),
+      ms: result.ms,
+      figures: grounding.checked,
+      rejected: grounding.ungrounded,
+      outcome: grounding.grounded ? 'accepted' : 'rejected',
+    });
 
     /* 4-5. verify, and give it one chance to correct itself */
     if (!grounding.grounded) {
+      step('retry', `${grounding.ungrounded.join(', ')} is not an engine figure. Sending the draft back to be rewritten.`);
       messages = [
         ...messages,
         { role: 'assistant', content: result.text },
@@ -188,6 +276,16 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
       ];
       result = await generateOnce(messages, opts);
       grounding = checkGrounding(result.text, material);
+      attempts.push({
+        n: 2,
+        provider: result.provider,
+        ...(result.model ? { model: result.model } : {}),
+        ms: result.ms,
+        figures: grounding.checked,
+        rejected: grounding.ungrounded,
+        outcome: grounding.grounded ? 'accepted' : 'rejected',
+        note: 'Told which figures could not be found and asked to rewrite using only figures in COMPANY or COURSE.',
+      });
     }
 
     /* 6. still unsupported: show the engine's own words instead */
@@ -208,10 +306,27 @@ export async function ask(question: string, ctx: Context, opts: AskOptions): Pro
       ms: Date.now() - started,
       checkedFigures: grounding.checked,
       verified: true,
+      trail: trailFor(
+        result.text,
+        attempts.length > 1
+          ? 'The second draft stated only figures the engine produced, so it was shown.'
+          : grounding.checked > 0
+            ? 'Every figure in the draft was found in the material it was given, so it was shown as written.'
+            : 'The draft stated no figures to check, so it was shown as written.',
+      ),
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     const reason = e instanceof Error ? e.message : String(e);
+    attempts.push({
+      n: attempts.length + 1,
+      provider: opts.settings.preferred,
+      ms: Date.now() - started,
+      figures: 0,
+      rejected: [],
+      outcome: 'failed',
+      note: reason,
+    });
     // A network failure is not cached: the next attempt may well succeed.
     return offline(opts.settings.preferred, reason);
   }

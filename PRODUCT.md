@@ -27,7 +27,7 @@ No number is a dead end. Every figure the engine returns is a `Traced` value car
 
 ## Capabilities and Constraints
 
-- Screens that must all keep working: Cost flow, Product master, Overheads, Cost sheet, Break-even, Variances, Scenarios, Foreman (AI explainer over Groq / Ollama / offline), Syllabus (BM25 search over the course corpus), Proof (14 problems, 79 checks).
+- Screens that must all keep working: Cost flow, Product master, Overheads, Cost sheet, Break-even, Variances, Scenarios, Foreman (AI explainer over Groq / Ollama / offline), Syllabus (BM25 search over the course corpus), Proof (16 problems, 108 checks).
 - Workspace actions: multiple factories, new / duplicate / import / export / delete / restore samples, product switching, command palette.
 - Backend packages (engine, proof, rag, foreman) are not to be changed by UI work. Only apps/web is redesigned.
 - Every figure stays clickable to its trace.

@@ -33,27 +33,32 @@ export function BreakEven(): ReactElement {
   const targetProfit = factory?.periodCosts?.targetProfit ?? 0;
 
   const marginal = useMemo((): MarginalResult | undefined => {
-    if (!factory || !sc.value) return undefined;
-    const period = factory.periodCosts ?? {};
-    // Fixed cost is the overhead pool as incurred plus the period costs; the
-    // variable cost of one more unit is its prime cost.
-    const fixed =
-      factory.overheads.reduce((a, o) => a + o.amount, 0) +
-      (period.officeOverhead ?? 0) +
-      (period.sellingOverhead ?? 0) +
-      (period.distributionOverhead ?? 0);
-
+    if (!factory || !sc.value || !plant.value) return undefined;
+    // Fixed costs are the plant's own figure -- the overhead pool as incurred
+    // plus every period cost, the factory's and each product's -- so this
+    // screen, Cost flow and Foreman print one number. The variable cost of one
+    // more unit is its prime cost.
+    //
+    // With several products, one product's break-even depends on the mix. Its
+    // share of the fixed costs is the share of the plan's contribution it
+    // earns, which puts its break-even exactly where the plant's mix
+    // break-even does (and where the basis strip's count says).
+    const own = plant.value.products.find((p) => p.productId === sc.value?.product.id);
+    const share =
+      plant.value.products.length > 1 && own && plant.value.totalContribution.value > 0
+        ? own.totalContribution.value / plant.value.totalContribution.value
+        : 1;
     return marginalCosting({
       sellingPricePerUnit: sc.value.product.sellingPrice ?? 0,
       variableComponents: {
         'Direct material': sc.value.materialCost.value,
         'Direct labour': sc.value.labourCost.value,
       },
-      fixedCosts: fixed,
+      fixedCosts: plant.value.fixedCosts.value * share,
       plannedUnits: units,
       ...(targetProfit > 0 ? { targetProfit } : {}),
     });
-  }, [factory, sc.value, units, targetProfit]);
+  }, [factory, sc.value, plant.value, units, targetProfit]);
 
   if (!factory) return <Empty>No factory selected.</Empty>;
 
@@ -103,7 +108,15 @@ export function BreakEven(): ReactElement {
             <Stat label="P/V ratio" hint="Unaffected by volume">
               <Figure of={marginal.pvRatio} size="lg" />
             </Stat>
-            <Stat label="Break-even (units)" tone="ingot">
+            <Stat
+              label="Break-even (units)"
+              tone="ingot"
+              hint={
+                multiProduct && plant.value
+                  ? `At the planned mix: ${formatINR(marginal.fixedCosts.value)} of the plant's ${formatINR(plant.value.fixedCosts.value)} fixed costs, the share this product's contribution covers`
+                  : undefined
+              }
+            >
               <Figure of={marginal.breakEvenUnits} size="lg" tone="ingot" />
             </Stat>
             <Stat label="Break-even (&#8377;)">
@@ -201,7 +214,7 @@ export function BreakEven(): ReactElement {
                 </div>
               </Panel>
 
-              {basis ? <MarginalStatement marginal={marginal} basis={basis} /> : null}
+              {basis ? <MarginalStatement marginal={marginal} basis={basis} shared={multiProduct} /> : null}
 
               <Panel
                 title="Working"
@@ -216,14 +229,21 @@ export function BreakEven(): ReactElement {
                     <Row label="Selling price per unit" t={marginal.sellingPrice} />
                     <Row label="Marginal (variable) cost per unit" t={marginal.variableCost} />
                     <Row label="Contribution per unit" t={marginal.contributionPerUnit} bold />
-                    <Row label="Fixed costs" t={marginal.fixedCosts} />
+                    <Row label={multiProduct ? 'Fixed costs, this product’s share' : 'Fixed costs'} t={marginal.fixedCosts} />
                     <Row label="Break-even point (units)" t={marginal.breakEvenUnits} bold />
                     <Row label="Break-even point (&#8377;)" t={marginal.breakEvenRupees} />
                     {marginal.plannedContribution ? (
-                      <Row label="Planned contribution" t={marginal.plannedContribution} />
+                      <Row
+                        label={multiProduct ? 'Planned contribution, this product' : 'Planned contribution'}
+                        t={marginal.plannedContribution}
+                      />
                     ) : null}
                     {marginal.plannedProfit ? (
-                      <Row label="Planned profit" t={marginal.plannedProfit} bold />
+                      <Row
+                        label={multiProduct ? 'Planned profit, after its share of fixed costs' : 'Planned profit'}
+                        t={marginal.plannedProfit}
+                        bold
+                      />
                     ) : null}
                     {marginal.targetProfitUnits ? (
                       <Row label="Units for target profit" t={marginal.targetProfitUnits} bold />
@@ -306,7 +326,16 @@ export function BreakEven(): ReactElement {
  * break-even it closes at nil profit, and for the margin of safety its
  * contribution is the profit -- which is the method, shown rather than told. */
 
-function MarginalStatement({ marginal, basis }: { marginal: MarginalResult; basis: ResolvedBasis }): ReactElement {
+function MarginalStatement({
+  marginal,
+  basis,
+  shared,
+}: {
+  marginal: MarginalResult;
+  basis: ResolvedBasis;
+  /** Several products: the fixed costs here are this product's share, not the plant's. */
+  shared: boolean;
+}): ReactElement {
   if (basis.perUnit) {
     return (
       <Panel title="Marginal statement, per unit" flush className="mt">
@@ -340,7 +369,9 @@ function MarginalStatement({ marginal, basis }: { marginal: MarginalResult; basi
           <Row label="Sales" t={sales} />
           <Row label="Less: Marginal (variable) cost" t={variable} />
           <Row label="Contribution" t={contribution} bold />
-          {safety ? null : <Row label="Less: Fixed costs" t={marginal.fixedCosts} />}
+          {safety ? null : (
+            <Row label={shared ? 'Less: Its share of fixed costs' : 'Less: Fixed costs'} t={marginal.fixedCosts} />
+          )}
           <tr className="grand">
             <td>
               {safety ? 'Profit (the contribution of the margin of safety)' : profit.value < 0 ? 'Loss' : 'Profit'}

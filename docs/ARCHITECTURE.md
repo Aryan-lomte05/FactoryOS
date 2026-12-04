@@ -288,7 +288,8 @@ it is the single most persuasive thing in a live demo. Off entirely under `prefe
 packages/proof/test/proof.test.ts       every textbook problem — generated from runProofs()
 packages/engine/test/general.test.ts    what no slide exercise covers
 packages/rag/test/retrieval.test.ts     retrieval quality
-packages/foreman/test/foreman.test.ts   routing, prompt contents, the offline floor
+packages/foreman/test/foreman.test.ts   routing, prompt contents, the offline floor, the trail
+apps/web/src/state/state.test.ts        one company, one set of figures, across every screen
 ```
 
 The second file is where the engine is pushed past its source material: sub-assembly trees and cycle
@@ -296,8 +297,8 @@ refusal, scrap grossing, every class of validation error, multi-product capacity
 and a scale test — 40 departments, 8 mutually-serving service departments, a 200-line product.
 
 ```
- Test Files  4 passed (4)
-      Tests  143 passed (143)
+ Test Files  5 passed (5)
+      Tests  212 passed (212)
 ```
 
 ### Defects the tests actually caught

@@ -21,12 +21,14 @@ import {
   suggestionsFor,
   type Answer,
   type AnswerCache,
+  type LiveStep,
   type ProviderName,
   type ProviderSettings,
 } from '@factoryos/foreman';
 import { Button, Empty, Panel, Pill, Section, Select, TextInput } from '../components/ui';
 import { usePlan, useStore } from '../state/store';
 import { useFactory } from '../state/derive';
+import { ForemanTrail, LiveTrail } from './ForemanTrail';
 
 /* ------------------------------------------------------------- settings
  * v2: there is no key any more, so an old setting that carried one is
@@ -67,12 +69,15 @@ function saveSettings(s: ProviderSettings): void {
  * instantly and costs nothing. The key carries the company's fingerprint, so
  * any edit anywhere in the factory makes every old answer unreachable. */
 
-const CACHE_KEY = 'factoryos.foreman.cache.v1';
+// v2: answers carry their trail. Older cached answers have none, so they are
+// dropped rather than shown without one.
+const CACHE_KEY = 'factoryos.foreman.cache.v2';
 const CACHE_LIMIT = 60;
 
 function browserCache(): AnswerCache {
   let store: Record<string, Answer> = {};
   try {
+    localStorage.removeItem('factoryos.foreman.cache.v1');
     store = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, Answer>;
   } catch {
     store = {};
@@ -140,6 +145,7 @@ export function Foreman(): ReactElement {
   const [thread, setThread] = useState<Array<{ you: string; answer?: Answer }>>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState<LiveStep[]>([]);
   const [localModels, setLocalModels] = useState<string[]>([]);
   const [showSettings, setShowSettings] = useState(false);
   const abort = useRef<AbortController | null>(null);
@@ -173,13 +179,20 @@ export function Foreman(): ReactElement {
 
     setThread((t) => [...t, { you: question }]);
     setBusy(true);
+    setLive([]);
     abort.current = new AbortController();
 
     try {
       const answer = await ask(
         question,
         { factory, productId, plan },
-        { settings, signal: abort.current.signal, history, cache },
+        {
+          settings,
+          signal: abort.current.signal,
+          history,
+          cache,
+          onStep: (s) => setLive((l) => [...l, s]),
+        },
       );
       setThread((t) => t.map((m, i) => (i === t.length - 1 ? { ...m, answer } : m)));
     } catch {
@@ -353,6 +366,8 @@ export function Foreman(): ReactElement {
                     </span>
                   </p>
 
+                  {m.answer.trail ? <ForemanTrail trail={m.answer.trail} /> : null}
+
                   {m.answer.sources.length > 0 ? (
                     <div className="fm-sources">
                       <p className="fm-sources-head">Course material used</p>
@@ -369,14 +384,18 @@ export function Foreman(): ReactElement {
                   ) : null}
                 </div>
               ) : (
-                <p className="fm-who" aria-live="polite">
-                  Foreman
-                  <span className="fm-thinking" aria-label="thinking">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </p>
+                <div className="fm-msg fm-msg-foreman fm-msg-working">
+                  <p className="fm-who">Foreman, working</p>
+                  {live.length > 0 ? (
+                    <LiveTrail steps={live} />
+                  ) : (
+                    <span className="fm-thinking" aria-label="thinking">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           ))}

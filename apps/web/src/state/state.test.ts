@@ -76,7 +76,7 @@ describe('the plan', () => {
       products: [...f.products, { ...f.products[0]!, id: 'PRD-CHAIR', name: 'Teak Chair' }],
     }));
     const { plant, brief } = derived();
-    expect(plant.products.map((p) => p.productName)).toEqual(['Teak Bench', 'Teak Chair']);
+    expect(plant.products.map((p) => p.productName)).toEqual(['Teak Bench', 'Teak & Glass Coffee Table', 'Teak Chair']);
     expect(brief).toContain('Teak Chair');
   });
 });
@@ -93,10 +93,12 @@ describe('an edit reaches every screen', () => {
     }));
     const after = derived();
 
-    // 10 kg a bench, so ₹100 a bench more, everywhere at once.
+    // 10 kg a bench, and 10 kg issued for a table (9.5 kg plus 5% scrap), so
+    // ₹100 more on each, everywhere at once.
     expect(after.sc.standardCost.value).toBe(2400);
     expect(after.plant.products[0]?.standard.standardCost.value).toBe(2400);
-    expect(after.plant.profit.value).toBe(before.plant.profit.value - 100 * 500);
+    expect(after.plant.products[1]?.standard.standardCost.value).toBe(3500);
+    expect(after.plant.profit.value).toBe(before.plant.profit.value - 100 * 500 - 100 * 300);
     expect(after.sheet?.costOfSales.standard.value).toBe(2400 * 500 + (before.sheet!.costOfSales.standard.value - 2300 * 500));
     expect(after.brief).toContain('₹2,400.00');
     expect(after.brief).not.toContain('Standard cost: ₹2,300.00');
@@ -106,21 +108,36 @@ describe('an edit reaches every screen', () => {
     useStore.getState().setUnits('PRD-BENCH', 800);
     const { plant, sc, brief } = derived();
     expect(plant.products[0]?.units).toBe(800);
-    expect(plant.revenue.value).toBe(3200 * 800);
+    expect(plant.products[0]?.revenue.value).toBe(3200 * 800);
+    expect(plant.revenue.value).toBe(3200 * 800 + 5000 * 300);
     expect(sc.standardCost.value).toBe(2300);
-    expect(brief).toContain('₹25,60,000.00');
+    expect(brief).toContain('₹40,60,000.00');
   });
 
   it('a selling price moves break-even on every screen that shows it', () => {
+    const before = derived();
     useStore.getState().updateFactory((f) => ({
       ...f,
-      products: f.products.map((p) => ({ ...p, sellingPrice: 3100 })),
+      products: f.products.map((p) => (p.id === 'PRD-BENCH' ? { ...p, sellingPrice: 3100 } : p)),
     }));
     const { factory, plan, plant } = derived();
     const q = quantitiesFor(factory, 'PRD-BENCH', plan, plant);
-    // Contribution 3,100 - 2,100 = 1,000, so 1,00,000 / 1,000 = 100.
-    expect(q.breakeven.units).toBeCloseTo(100, 6);
-    expect(q.safety.units).toBeCloseTo(400, 6);
+    expect(plant.products[0]?.contributionPerUnit.value).toBe(1000);
+    expect(q.breakeven.units).toBe(plant.breakEvenByProduct.get('PRD-BENCH')?.value);
+    expect(q.breakeven.units).not.toBe(quantitiesFor(before.factory, 'PRD-BENCH', before.plan, before.plant).breakeven.units);
+    expect(q.safety.units).toBeCloseTo(500 - q.breakeven.units!, 9);
+  });
+
+  it("the Break-even screen's share of fixed costs lands on the plant's mix break-even", () => {
+    // The screen charges a product the share of fixed costs its planned
+    // contribution covers. Divided by its contribution, that must be the
+    // plant's break-even for it at the mix -- the number on the basis strip.
+    const { plant } = derived();
+    for (const p of plant.products) {
+      const share = p.totalContribution.value / plant.totalContribution.value;
+      const screen = (plant.fixedCosts.value * share) / p.contributionPerUnit.value;
+      expect(screen).toBeCloseTo(plant.breakEvenByProduct.get(p.productId)!.value, 5);
+    }
   });
 });
 
@@ -130,8 +147,9 @@ describe('the basis', () => {
     const q = quantitiesFor(factory, 'PRD-BENCH', plan, plant);
     expect(q.unit.units).toBe(1);
     expect(q.planned.units).toBe(500);
-    expect(q.breakeven.units).toBeCloseTo(90.909091, 5);
-    expect(q.safety.units).toBeCloseTo(409.090909, 5);
+    // 2,70,000 of fixed costs at the planned mix of 500 benches and 300 tables.
+    expect(q.breakeven.units).toBeCloseTo(123.853211, 5);
+    expect(q.safety.units).toBeCloseTo(376.146789, 5);
     expect(q.actual.units).toBe(500);
   });
 
@@ -140,11 +158,16 @@ describe('the basis', () => {
     const q = quantitiesFor(factory, 'PRD-BENCH', plan, plant);
     const c = plant.products[0]!.contributionPerUnit;
 
+    // The bench's share of fixed costs, as the Break-even screen charges it.
+    const own = plant.products[0]!;
+    const share = own.totalContribution.value / plant.totalContribution.value;
+    const fixed = plant.fixedCosts.value * share;
+
     const atBreakEven = scaleFigure(c, q.breakeven.units!, 'breakeven');
-    expect(atBreakEven.value).toBe(plant.fixedCosts.value);
+    expect(atBreakEven.value).toBeCloseTo(fixed, 2);
 
     const ofSafety = scaleFigure(c, q.safety.units!, 'safety');
-    expect(ofSafety.value).toBe(plant.profit.value);
+    expect(ofSafety.value).toBeCloseTo(own.totalContribution.value - fixed, 2);
   });
 
   it('states the standard cost for the plan as the plan costs it', () => {

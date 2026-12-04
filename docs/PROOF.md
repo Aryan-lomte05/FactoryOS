@@ -7,9 +7,9 @@ published answer. The same array drives Vitest, the in-app Proof screen and this
 case cannot pass in one and fail in another.
 
 ```
-Problems  15
-Checks    94
-Passed    94
+Problems  16
+Checks    108
+Passed    108
 Failed    0
 ```
 
@@ -52,10 +52,33 @@ Failed    0
 | Net variance | ₹50.00/unit (A) | ₹50.00/unit (A) | match |
 | Profit — standard | ₹900.00/unit | ₹900.00/unit | match |
 | Profit — actual (what the bank sees) | ₹850.00/unit | ₹850.00/unit | match |
-| Line variances add up to the variance on cost of sales | 1 units | 1 units | match |
-| Profit moves by exactly what sales and cost moved | 1 units | 1 units | match |
+| Line variances add up to the variance on cost of sales | holds | holds | match |
+| Profit moves by exactly what sales and cost moved | holds | holds | match |
 
-## 03 · Cloth company — allocation, apportionment, absorption
+## 03 · Teak & Co. in full — slide 21 survives a real plant
+
+**Module 3 — Slides 19–21, 38–39, 44** · 14 checks, all pass
+
+> Put the bench in a plant with a second product, a maintenance department and stocks on both sides of the month. Overheads must still reach ₹50 an hour, the bench must still cost ₹2,300 against ₹2,350, and both full cost sheets must reconcile.
+
+| Check | Published answer | FactoryOS | |
+|---|---:|---:|:--|
+| Bench Works absorption rate, after re-apportionment | ₹50.00/hr | ₹50.00/hr | match |
+| Table Works absorption rate | ₹40.00/hr | ₹40.00/hr | match |
+| Bench — standard cost (slide 21) | ₹2,300.00/unit | ₹2,300.00/unit | match |
+| Table — standard cost, with 5% scrap on teak | ₹3,400.00/unit | ₹3,400.00/unit | match |
+| Bench — material, standard (slide 21) | ₹1,700.00/unit | ₹1,700.00/unit | match |
+| Bench — material, actual (slide 21) | ₹1,800.00/unit | ₹1,800.00/unit | match |
+| Bench — labour, actual (slide 21) | ₹350.00/unit | ₹350.00/unit | match |
+| Bench — works cost, after WIP and scrap | ₹11,31,000.00 | ₹11,31,000.00 | match |
+| Bench — cost of sales, actual | ₹12,09,500.00 | ₹12,09,500.00 | match |
+| Table — net variance | ₹35,500.00 (A) | ₹35,500.00 (A) | match |
+| Bench sheet — line variances reach the bottom line | holds | holds | match |
+| Bench sheet — profit reconciles | holds | holds | match |
+| Table sheet — line variances reach the bottom line | holds | holds | match |
+| Table sheet — profit reconciles | holds | holds | match |
+
+## 04 · Cloth company — allocation, apportionment, absorption
 
 **Module 3 — Slides 44–46** · 12 checks, all pass
 
@@ -76,7 +99,7 @@ Failed    0
 | Direct labour per denim | ₹200.00/unit | ₹200.00/unit | match |
 | Total product cost per denim | ₹700.00/unit | ₹700.00/unit | match |
 
-## 04 · Depts A, B and X — overhead absorption rates
+## 05 · Depts A, B and X — overhead absorption rates
 
 **Module 3 — Slides 47–48** · 7 checks, all pass
 
@@ -92,7 +115,7 @@ Failed    0
 | Dept A — absorption rate per machine hour | ₹13.68/hr | ₹13.68/hr | match |
 | Dept B — absorption rate per machine hour | ₹18.64/hr | ₹18.64/hr | match |
 
-## 05 · Basic cost sheet — 1,000 units
+## 06 · Basic cost sheet — 1,000 units
 
 **Module 3 — Slides 36–38** · 8 checks, all pass
 
@@ -109,7 +132,7 @@ Failed    0
 | Cost of sales per unit | ₹1,075.00/unit | ₹1,075.00/unit | match |
 | Sales per unit | ₹1,200.00/unit | ₹1,200.00/unit | match |
 
-## 06 · Standard cost sheet with adjustments
+## 07 · Standard cost sheet with adjustments
 
 **Module 3 — Slide 39** · 7 checks, all pass
 
@@ -125,7 +148,7 @@ Failed    0
 | Cost of sales | ₹10,85,000.00 | ₹10,85,000.00 | match |
 | Sales | ₹12,35,000.00 | ₹12,35,000.00 | match |
 
-## 07 · Carbon fibre drone frame — classify and build the sheet
+## 08 · Carbon fibre drone frame — classify and build the sheet
 
 **Module 3 — Slide 37** · 4 checks, all pass
 
@@ -138,7 +161,7 @@ Failed    0
 | Cost of production | ₹27,00,000.00 | ₹27,00,000.00 | match |
 | Cost of sales | ₹28,50,000.00 | ₹28,50,000.00 | match |
 
-## 08 · Break-even point — classroom exercise
+## 09 · Break-even point — classroom exercise
 
 **Module 4 — Slide 40** · 3 checks, all pass
 
@@ -150,7 +173,7 @@ Failed    0
 | Contribution per unit | ₹3,000.00/unit | ₹3,000.00/unit | match |
 | Break-even point | 10 units | 10 units | match |
 
-## 09 · Steel water bottle — full marginal costing
+## 10 · Steel water bottle — full marginal costing
 
 **Module 4 — Slide 41** · 7 checks, all pass
 
@@ -166,7 +189,7 @@ Failed    0
 | Units for ₹60,000 target profit | 1,800 units | 1,800 units | match |
 | Revenue for ₹60,000 target profit | ₹9,00,000.00 | ₹9,00,000.00 | match |
 
-## 10 · School bags — material usage and price variances
+## 11 · School bags — material usage and price variances
 
 **Module 5 — Slide 31** · 5 checks, all pass
 
@@ -180,7 +203,7 @@ Failed    0
 | Material price variance | ₹21,000.00 (A) | ₹21,000.00 (A) | match |
 | Total material cost variance | ₹31,000.00 (A) | ₹31,000.00 (A) | match |
 
-## 11 · Study tables — labour efficiency and rate variances
+## 12 · Study tables — labour efficiency and rate variances
 
 **Module 5 — Slide 33** · 5 checks, all pass
 
@@ -194,7 +217,7 @@ Failed    0
 | Labour rate variance | ₹5,250.00 (A) | ₹5,250.00 (A) | match |
 | Total labour cost variance | ₹9,250.00 (A) | ₹9,250.00 (A) | match |
 
-## 12 · School notebooks — sales quantity and price variances
+## 13 · School notebooks — sales quantity and price variances
 
 **Module 5 — Slide 35** · 2 checks, all pass
 
@@ -205,7 +228,7 @@ Failed    0
 | Sales quantity variance | ₹10,000.00 (F) | ₹10,000.00 (F) | match |
 | Sales price variance | ₹6,000.00 (F) | ₹6,000.00 (F) | match |
 
-## 13 · Reciprocal service departments — beyond the slides
+## 14 · Reciprocal service departments — beyond the slides
 
 **Module 3 — Extension** · 5 checks, all pass
 
@@ -219,7 +242,7 @@ Failed    0
 | Assembly — final overhead | ₹20,918.37 | ₹20,918.37 | match |
 | Every rupee absorbed by production (nothing stranded) | ₹50,000.00 | ₹50,000.00 | match |
 
-## 14 · The chain holds — overheads really do reach the product
+## 15 · The chain holds — overheads really do reach the product
 
 **Module 3 — Integration** · 4 checks, all pass
 
@@ -232,7 +255,7 @@ Failed    0
 | Standard cost before | ₹2,300.00/unit | ₹2,300.00/unit | match |
 | Standard cost after (4 hrs x ₹10 more) | ₹2,340.00/unit | ₹2,340.00/unit | match |
 
-## 15 · Conservation — no overhead is created or lost
+## 16 · Conservation — no overhead is created or lost
 
 **Module 3 — Invariant** · 3 checks, all pass
 

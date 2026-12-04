@@ -23,13 +23,14 @@ import {
   productionDepartments,
 } from '@factoryos/engine';
 import type { ComparativeRow, Verdict } from '@factoryos/engine';
-import { abxFactory, benchFactory, clothFactory, reciprocalFactory } from './fixtures.js';
+import { abxFactory, benchFactory, clothFactory, reciprocalFactory, teakCompany } from './fixtures.js';
 
 export interface ProofCheck {
   readonly label: string;
   readonly expected: number;
   readonly actual: number;
-  readonly unit: 'INR' | 'INR/unit' | 'INR/hour' | 'units' | 'hours';
+  /** "holds" is an invariant: 1 if it holds, 0 if it does not. */
+  readonly unit: 'INR' | 'INR/unit' | 'INR/hour' | 'units' | 'hours' | 'holds';
   readonly expectedVerdict?: Verdict;
   readonly actualVerdict?: Verdict;
   /** Allowed absolute difference. Rates on the slides are printed to 2 dp. */
@@ -484,9 +485,9 @@ function benchStandardToActual(): ProofCase {
         'Line variances add up to the variance on cost of sales',
         1,
         elementVariancesReachTheBottomLine(cs) ? 1 : 0,
-        'units',
+        'holds',
       ),
-      chk('Profit moves by exactly what sales and cost moved', 1, profitReconciles(cs) ? 1 : 0, 'units'),
+      chk('Profit moves by exactly what sales and cost moved', 1, profitReconciles(cs) ? 1 : 0, 'holds'),
     ],
   };
 }
@@ -544,12 +545,66 @@ function productionDepartmentsAbsorbEverything(): ProofCase {
   };
 }
 
+function teakCompanyInFull(): ProofCase {
+  // The company the console opens on is not the bench fixture above: it is
+  // that bench inside a two-product plant with a service department and a
+  // month of stocks. This case is what entitles the console to call its
+  // bench slide 21's. The overheads have to travel through apportionment and
+  // re-apportionment to reach ₹50 an hour, and the bench's figures have to
+  // come out the other side unchanged.
+  const oh = runOverheads(teakCompany);
+  const rate = (id: string): number => oh.rates.get(id)?.rate.value ?? NaN;
+  const bench = standardCostOf(teakCompany, 'PRD-BENCH', oh);
+  const table = standardCostOf(teakCompany, 'PRD-TABLE', oh);
+
+  const sheet = (id: string) => {
+    const cs = comparativeCostSheetFor(teakCompany, id);
+    if (!cs) throw new Error(`Teak & Co. has lost the actuals for ${id}.`);
+    return cs;
+  };
+  const b = sheet('PRD-BENCH');
+  const t = sheet('PRD-TABLE');
+  const per = (v: number | undefined, n: number): number => (v ?? 0) / n;
+  const row = (cs: typeof b, label: string) => cs.rows.find((r) => r.label === label);
+
+  return {
+    id: 'm3-teak-company-in-full',
+    title: 'Teak & Co. in full — slide 21 survives a real plant',
+    module: 'Module 3',
+    slide: 'Slides 19–21, 38–39, 44',
+    question:
+      'Put the bench in a plant with a second product, a maintenance department and stocks on both sides of the month. Overheads must still reach ₹50 an hour, the bench must still cost ₹2,300 against ₹2,350, and both full cost sheets must reconcile.',
+    checks: [
+      chk('Bench Works absorption rate, after re-apportionment', 50, rate('DEP-BENCH'), 'INR/hour'),
+      chk('Table Works absorption rate', 40, rate('DEP-TABLE'), 'INR/hour'),
+      chk('Bench — standard cost (slide 21)', 2_300, bench.standardCost.value, 'INR/unit'),
+      chk('Table — standard cost, with 5% scrap on teak', 3_400, table.standardCost.value, 'INR/unit'),
+
+      chk('Bench — material, standard (slide 21)', 1_700, per(row(b, 'Direct materials')?.standard.value, 500), 'INR/unit'),
+      chk('Bench — material, actual (slide 21)', 1_800, per(row(b, 'Direct materials')?.actual?.value, 500), 'INR/unit'),
+      chk('Bench — labour, actual (slide 21)', 350, per(row(b, 'Direct labour')?.actual?.value, 500), 'INR/unit'),
+      chk('Bench — works cost, after WIP and scrap', 11_31_000, row(b, 'Works cost / Factory cost')?.standard.value ?? 0, 'INR'),
+      chk('Bench — cost of sales, actual', 12_09_500, b.costOfSales.actual?.value ?? 0, 'INR'),
+      chk('Table — net variance', 35_500, t.netVariance.value, 'INR', {
+        expectedVerdict: 'A',
+        actualVerdict: t.netVerdict,
+      }),
+
+      chk('Bench sheet — line variances reach the bottom line', 1, elementVariancesReachTheBottomLine(b) ? 1 : 0, 'holds'),
+      chk('Bench sheet — profit reconciles', 1, profitReconciles(b) ? 1 : 0, 'holds'),
+      chk('Table sheet — line variances reach the bottom line', 1, elementVariancesReachTheBottomLine(t) ? 1 : 0, 'holds'),
+      chk('Table sheet — profit reconciles', 1, profitReconciles(t) ? 1 : 0, 'holds'),
+    ],
+  };
+}
+
 /* ------------------------------------------------------------------- the suite */
 
 export function runProofs(): ProofCase[] {
   return [
     benchStandardCost(),
     benchStandardToActual(),
+    teakCompanyInFull(),
     clothOverheads(),
     abxAbsorptionRates(),
     basicCostSheet(),
@@ -585,4 +640,4 @@ export function summarise(cases: readonly ProofCase[]): ProofSummary {
   return { cases: cases.length, checks: all.length, passed, failed: all.length - passed };
 }
 
-export { abxFactory, benchFactory, clothFactory, reciprocalFactory } from './fixtures.js';
+export { abxFactory, benchFactory, clothFactory, reciprocalFactory, teakCompany } from './fixtures.js';
